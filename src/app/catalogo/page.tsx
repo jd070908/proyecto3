@@ -41,12 +41,12 @@ export default function CatalogPage() {
       <section className="border-b border-line">
         <Container className="py-20 lg:py-28">
           <p className="eyebrow">Catálogo</p>
-          <h1 className="mt-8 max-w-4xl font-display text-[clamp(3rem,8vw,7rem)] font-light leading-[0.9] tracking-[-0.04em] text-ivory">
+          <h1 className="mt-8 max-w-4xl font-display text-[clamp(3rem,8vw,7rem)] leading-[0.9] font-light tracking-[-0.04em] text-ivory">
             La selección está tomando forma.
           </h1>
           <p className="mt-8 max-w-xl text-base leading-relaxed text-muted">
-            Estamos cargando marcas, familias olfativas, tamaños y precios. Muy
-            pronto vas a poder filtrar y armar tu pedido desde acá.
+            Estamos cargando marcas, familias olfativas, tamaños y precios. Muy pronto vas
+            a poder filtrar y armar tu pedido desde acá.
           </p>
 
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
@@ -66,7 +66,7 @@ export default function CatalogPage() {
         <Container className="grid gap-px bg-line md:grid-cols-3">
           {blocks.map((block, index) => (
             <div key={block.title} className="bg-ink p-8 lg:p-10">
-              <span className="text-[0.55rem] uppercase tracking-[0.3em] text-gold">
+              <span className="text-[0.55rem] tracking-[0.3em] text-gold uppercase">
                 0{index + 1}
               </span>
               <h2 className="mt-8 font-display text-3xl font-light text-ivory">

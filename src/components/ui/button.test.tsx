@@ -7,9 +7,7 @@ describe("Button", () => {
   it("renderiza un botón accesible por su nombre", () => {
     render(<Button>Guardar cambios</Button>);
 
-    expect(
-      screen.getByRole("button", { name: "Guardar cambios" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Guardar cambios" })).toBeInTheDocument();
   });
 
   it("aplica la variante outline y clases propias", () => {

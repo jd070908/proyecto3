@@ -18,8 +18,7 @@ export const legalDocuments = {
   },
   cookies: {
     title: "Política de cookies",
-    intro:
-      "Qué tecnologías de almacenamiento usamos y cómo podés controlarlas.",
+    intro: "Qué tecnologías de almacenamiento usamos y cómo podés controlarlas.",
     sections: [
       "Cookies estrictamente necesarias",
       "Analítica sin cookies",
@@ -39,8 +38,7 @@ export const legalDocuments = {
   },
   envios: {
     title: "Envíos y devoluciones",
-    intro:
-      "Cobertura, plazos, costos y procedimiento para cambios o devoluciones.",
+    intro: "Cobertura, plazos, costos y procedimiento para cambios o devoluciones.",
     sections: [
       "Cobertura nacional",
       "Plazos y costos",

@@ -2,7 +2,7 @@
 
 - **Etapa:** 2 de 3 — mientras se construye
 - **Actualizado:** 2026-12-13
-- **Fase actual:** F1 — Fundaciones
+- **Fase actual:** F2 — Datos + Auth
 
 > Este archivo se actualiza en cada PR. Registra qué se hizo, qué se decidió,
 > qué se bloqueó y qué sigue. No reemplaza a los requisitos ni a los ADRs.
@@ -15,7 +15,7 @@
 | --- | --- | --- |
 | F0 Descubrimiento | ✅ Completada | Requisitos aprobados; preguntas bloqueantes respondidas |
 | F1 Fundaciones | ✅ Completada | Next.js 16, tokens, layout, env, tests y CI |
-| F2 Datos + Auth | ⚪ Pendiente | Lista para arrancar al cerrar F1 |
+| F2 Datos + Auth | ✅ Completada | Esquema, migraciones, seed demo y acceso admin protegido |
 | F3 Admin CRUD | ⚪ Pendiente | Usa placeholders de imagen |
 | F4 Catálogo | ⚪ Pendiente | Fotos reales se incorporan acá |
 | F5 Carrito + WhatsApp | ⚪ Pendiente | Falta número y métodos de pago (Q-20/Q-21) |
@@ -120,6 +120,62 @@
 1. Mergear F1 a `develop` previa revisión del PR.
 2. F2: esquema Drizzle, migraciones, Better Auth y seed inicial.
 3. Cerrar Q-20 (WhatsApp) antes de F5.
+
+---
+
+### 2026-12-13 — F2: datos y autenticación
+
+**Hecho**
+
+- PostgreSQL 16 local (instalado con winget) con rol `sesgo_app` y bases
+  `sesgo_perfum_dev` / `sesgo_perfum_test`; extensiones `unaccent` y `pg_trgm`.
+- Esquema Drizzle completo: `brands`, `olfactory_families`, `products`,
+  `product_variants`, `product_images`, `faqs`, `audit_log` y tablas de Better
+  Auth (`user`, `session`, `account`, `verification`).
+- Invariantes en la base: precio y stock con `CHECK`, slugs únicos, SKU único,
+  un tamaño por producto, una imagen principal por producto, FK `RESTRICT` en
+  marca/familia y `CASCADE` en variantes/imágenes.
+- Cliente `postgres-js` + Drizzle, validación de entorno de servidor con Zod y
+  configuración de Better Auth con email/contraseña, registro público
+  deshabilitado y campos `role`/`isActive` no editables desde el cliente.
+- Migración `drizzle/0000_stiff_tarantula.sql` aplicada y seed de demo:
+  4 marcas, 6 familias, 12 perfumes, 16 variantes, 12 imágenes y 10 FAQ.
+- Acceso `/admin` protegido por layout de servidor, login/logout y panel
+  placeholder; `noindex` en las rutas de administración.
+- Tests: 9 de integración contra Postgres real (constraints, cascadas, roles y
+  emails duplicados) y 4 e2e de auth (redirección, error, login/logout, axe).
+
+**Decisiones**
+
+- Better Auth se genera con `pnpm dlx auth@latest generate`; `@better-auth/cli`
+  quedó fuera porque está desactualizado.
+- `instant = false` en el panel: depende de la sesión en cada request y se
+  prefiere una navegación que bloquee antes que un shell vacío.
+- El cliente de auth infiere su `baseURL` del navegador y los orígenes
+  confiables se declaran en el servidor (`localhost` y `127.0.0.1`).
+- Los tests de integración usan una base separada y truncan entre casos; en CI
+  pueden compartir la base del job porque es descartable.
+- El owner de e2e se crea en `e2e/global-setup.ts`, nunca con el email real.
+
+**Errores corregidos**
+
+- ERR-017: variables opcionales del seed vacías rechazadas por Zod.
+- ERR-018: CLI/alias de Better Auth y deriva del esquema generado.
+- ERR-019: datos sin cachear en `/admin` bajo `cacheComponents`.
+- ERR-020: origen `127.0.0.1` vs `localhost` en el cliente de auth.
+- ERR-021: `format:check` fallaba por CRLF en Windows.
+
+**Bloqueos**
+
+- El owner real no se puede sembrar hasta que el desarrollador complete
+  `SEED_ADMIN_EMAIL` y `SEED_ADMIN_PASSWORD` en `.env.local`.
+- Q-09, Q-10, Q-12 a Q-23, Q-27 y Q-28 siguen abiertas para fases posteriores.
+
+**Siguiente**
+
+1. Mergear F2 a `develop` previa revisión del PR.
+2. F3: CRUD de catálogo, marcas, familias y FAQ en `/admin`.
+3. Definir método de autenticación de segundo factor para el owner (Q-04).
 
 ---
 

@@ -10,7 +10,7 @@ export function LegalPage({ document }: LegalPageProps) {
     <section className="border-b border-line">
       <Container className="py-20 lg:py-28">
         <p className="eyebrow">Legal</p>
-        <h1 className="mt-8 max-w-4xl font-display text-[clamp(2.8rem,6vw,5.5rem)] font-light leading-[0.95] tracking-[-0.04em] text-ivory">
+        <h1 className="mt-8 max-w-4xl font-display text-[clamp(2.8rem,6vw,5.5rem)] leading-[0.95] font-light tracking-[-0.04em] text-ivory">
           {document.title}
         </h1>
         <p className="mt-8 max-w-2xl text-base leading-relaxed text-muted">
@@ -18,13 +18,13 @@ export function LegalPage({ document }: LegalPageProps) {
         </p>
 
         <div className="mt-12 max-w-2xl border border-line bg-surface p-6 sm:p-8">
-          <p className="text-[0.58rem] font-semibold uppercase tracking-[0.3em] text-gold">
+          <p className="text-[0.58rem] font-semibold tracking-[0.3em] text-gold uppercase">
             Documento en preparación
           </p>
           <p className="mt-4 text-sm leading-relaxed text-muted">
-            Este texto se publicará antes del lanzamiento con los datos fiscales
-            y legales del negocio, revisados según la normativa venezolana. Hasta
-            entonces, esta página no debe considerarse el documento definitivo.
+            Este texto se publicará antes del lanzamiento con los datos fiscales y legales
+            del negocio, revisados según la normativa venezolana. Hasta entonces, esta
+            página no debe considerarse el documento definitivo.
           </p>
         </div>
 
