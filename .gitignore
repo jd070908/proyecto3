@@ -1,0 +1,53 @@
+# Dependencias
+node_modules/
+.pnpm-store/
+
+# Next.js
+.next/
+out/
+build/
+dist/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+
+# Variables de entorno (nunca commitear)
+.env
+.env.*
+!.env.example
+
+# Tests
+coverage/
+playwright-report/
+blob-report/
+test-results/
+.nyc_output/
+
+# Base de datos local
+*.db
+*.db-journal
+*.sqlite
+drizzle/meta/_journal.json.bak
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+
+# Sistema operativo / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Secretos y certificados
+*.pem
+*.key
+secrets/
+
+# Temporales
+tmp/
+temp/

@@ -1,0 +1,39 @@
+# Architecture Decision Records (ADR)
+
+Registro de decisiones de arquitectura. Una decisión por archivo, numerada y
+con estado. No se edita una decisión aceptada: se reemplaza por otra y se deja
+el enlace.
+
+| ID | Título | Estado | Fecha |
+| --- | --- | --- | --- |
+| [0001](0001-stack.md) | Stack de aplicación y servicios | propuesto | 2026-12-13 |
+| [0002](0002-checkout-whatsapp.md) | Checkout por WhatsApp con validación server-side | propuesto | 2026-12-13 |
+| [0003](0003-diseno-editorial.md) | Dirección de diseño editorial y componentes propios | propuesto | 2026-12-13 |
+
+## Plantilla
+
+```markdown
+# ADR-XXXX — <título>
+
+- Estado: propuesto | aceptado | reemplazado por ADR-YYYY | obsoleto
+- Fecha: YYYY-MM-DD
+- Decisores: <...>
+
+## Contexto
+<Fuerzas, restricciones, problema.>
+
+## Decisión
+<Qué se decide.>
+
+## Consecuencias
+- Positivas: <...>
+- Negativas: <...>
+- Neutrales: <...>
+
+## Alternativas consideradas
+| Alternativa | Por qué se descartó |
+| --- | --- |
+
+## Seguimiento
+- [ ] <tarea>
+```

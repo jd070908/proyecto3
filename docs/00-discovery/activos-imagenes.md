@@ -1,0 +1,110 @@
+# Activos e imágenes — estructura por ruta
+
+- **Estado:** propuesto
+- **Origen actual:** `IMG/WhatsApp Image 2026-12-13 at 5.41.25 PM.jpeg` (logo)
+- **Regla:** los originales pesados no se commitean; el repo solo guarda los
+  assets de marca y los placeholders de demo.
+
+---
+
+## 1. Carpetas
+
+```
+public/img/
+├── brand/                     Logo, favicon, isotipo, textura de marca
+│   ├── sesgo-logo.webp
+│   ├── sesgo-logo-transparent.png
+│   ├── favicon.ico
+│   └── og-default.jpg
+├── products/                  Portadas y galerías de demo/seed
+│   └── <brand-slug>/
+│       └── <product-slug>/
+│           ├── 01.webp
+│           ├── 02.webp
+│           └── 03.webp
+├── families/                  Imagen de cabecera por familia olfativa
+│   └── <family-slug>.webp
+├── brands/                    Logo o portada por marca (si aplica)
+│   └── <brand-slug>.webp
+├── ui/                        Hero, texturas, placeholders, patrones
+│   ├── hero-home.webp
+│   ├── placeholder-arabe.webp
+│   ├── placeholder-disenador.webp
+│   └── grain.webp
+└── og/                        Open Graph generadas o estáticas
+    └── <tipo>-<slug>.jpg
+```
+
+En producción, las fotos que sube el admin **no** van al repo: se guardan en
+UploadThing (o R2) y la base solo conserva `storage_key` + `url` + `alt`.
+
+## 2. Mapa por endpoint
+
+| Ruta | Imágenes que usa | Carpeta |
+| --- | --- | --- |
+| `/` (home) | Logo, hero, destacados | `brand/`, `ui/`, `products/` |
+| `/catalogo` | Portada de cada producto | `products/<marca>/<producto>/01.webp` |
+| `/perfumes/[slug]` | Galería completa + OG | `products/<marca>/<producto>/` + `og/` |
+| `/marcas/[slug]` | Logo/portada de marca | `brands/` |
+| `/familias/[slug]` | Cabecera de familia | `families/` |
+| `/faq` | Sin imágenes o textura sutil | `ui/` |
+| `/contacto` | Sin imágenes | — |
+| `/legal/[doc]` | Sin imágenes | — |
+| `/admin/*` | Placeholder de upload | `ui/` |
+| OG / redes | Imagen 1200×630 | `og/` (generada con `next/og`) |
+
+## 3. Nombres y formatos
+
+- Minúsculas, sin acentos, con guiones: `dior-sauvage-edp-01.webp`.
+- Dos dígitos para el orden: `01`, `02`, `03`.
+- Producto: 1600×2000 px (4:5), fondo consistente, sin texto incrustado.
+- Card: la misma imagen; `next/image` genera los tamaños.
+- OG: 1200×630 px.
+- Logo: SVG preferido; si no, PNG con transparencia + WebP.
+- Formatos servidos: AVIF/WebP; original JPEG/PNG aceptado en upload.
+- Peso objetivo: < 250 KB por imagen de ficha, < 120 KB por card.
+- Sin EXIF ni datos personales.
+
+## 4. Texto alternativo
+
+- Producto: `Frasco de <nombre> de <marca>, <tamaño> ml`.
+- Marca: `Logo de <marca>`.
+- Decorativa: `alt=""` y `aria-hidden`.
+- El admin no puede guardar una imagen de producto sin `alt`.
+
+## 5. Placeholders
+
+Mientras no haya fotos reales:
+
+- Fondo negro con textura dorada sutil.
+- Silueta de frasco genérica, distinta para árabe y diseñador.
+- Nombre y marca en serif, sin prometer un producto que no existe.
+- Se reemplazan por fotos reales antes del lanzamiento.
+
+## 6. Fases
+
+| Fase | Activos |
+| --- | --- |
+| F1 | Logo procesado, favicon, OG default, hero placeholder |
+| F3 | Placeholders de producto, flujo de upload, validación de `alt` |
+| F4 | Fotos reales de catálogo (el cliente las aporta), optimización |
+| F5 | Íconos de carrito/WhatsApp (SVG propios) |
+| F6 | Texturas/ilustraciones legales y FAQ (opcionales) |
+| F7 | OG por producto, auditoría de peso y LCP |
+
+## 7. Lo que se le pedirá al desarrollador
+
+1. Logo en SVG o PNG grande (el JPEG actual es de 945×945; sirve para empezar).
+2. Fotos de cada perfume: 2–4 por producto, 1600×2000, buena luz.
+3. Logo de cada marca (opcional, para filtros y páginas de marca).
+4. Autorización para usar placeholders hasta tener las fotos.
+5. Confirmación de si habrá foto de tienda física (para `LocalBusiness`).
+
+## 8. Reglas técnicas
+
+- `next/image` obligatorio; nunca `<img>` suelto en producto.
+- `sizes` correcto según grilla para evitar descargas gigantes en móvil.
+- `priority` solo en la imagen LCP de la ficha.
+- No se aceptan SVG subidos por admin (riesgo XSS).
+- Re-encode en el servidor antes de publicar.
+- Nada de nombres con espacios ni mayúsculas.
