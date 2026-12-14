@@ -80,17 +80,17 @@ export default function HomePage() {
 
             <h1
               id="hero-title"
-              className="mt-8 font-display text-[clamp(3.6rem,10vw,8.5rem)] font-light leading-[0.86] tracking-[-0.045em] text-ivory"
+              className="mt-8 font-display text-[clamp(3.6rem,10vw,8.5rem)] leading-[0.86] font-light tracking-[-0.045em] text-ivory"
             >
               El aroma
               <br />
-              <span className="italic text-gold">es el mensaje.</span>
+              <span className="text-gold italic">es el mensaje.</span>
             </h1>
 
             <p className="mt-8 max-w-lg text-base leading-relaxed text-muted sm:text-lg">
-              Una selección curada de fragancias árabes y de diseñador. Notas,
-              tamaños y precios claros para elegir con intención y concretar tu
-              pedido por WhatsApp sin vueltas.
+              Una selección curada de fragancias árabes y de diseñador. Notas, tamaños y
+              precios claros para elegir con intención y concretar tu pedido por WhatsApp
+              sin vueltas.
             </p>
 
             <div className="mt-10 flex flex-col gap-3 sm:flex-row">
@@ -107,12 +107,10 @@ export default function HomePage() {
             <dl className="mt-16 grid max-w-xl grid-cols-3 gap-6 border-t border-line pt-6">
               {["Árabes", "Diseñador", "Nicho"].map((label, index) => (
                 <div key={label}>
-                  <dt className="text-[0.55rem] font-semibold uppercase tracking-[0.3em] text-gold">
+                  <dt className="text-[0.55rem] font-semibold tracking-[0.3em] text-gold uppercase">
                     0{index + 1}
                   </dt>
-                  <dd className="mt-2 font-display text-lg text-ivory">
-                    {label}
-                  </dd>
+                  <dd className="mt-2 font-display text-lg text-ivory">{label}</dd>
                 </div>
               ))}
             </dl>
@@ -133,14 +131,14 @@ export default function HomePage() {
 
               <span
                 aria-hidden
-                className="absolute -left-3 top-1/2 hidden -translate-y-1/2 rotate-180 text-[0.5rem] uppercase tracking-[0.34em] text-gold [writing-mode:vertical-rl] lg:block"
+                className="absolute top-1/2 -left-3 hidden -translate-y-1/2 rotate-180 text-[0.5rem] tracking-[0.34em] text-gold uppercase [writing-mode:vertical-rl] lg:block"
               >
                 SESGO — Perfumería / Est. 2026
               </span>
 
               <span
                 aria-hidden
-                className="absolute -bottom-3 -right-3 hidden size-16 border-b border-r border-gold/60 sm:block"
+                className="absolute -right-3 -bottom-3 hidden size-16 border-r border-b border-gold/60 sm:block"
               />
             </div>
           </div>
@@ -151,10 +149,10 @@ export default function HomePage() {
         <Container className="grid grid-cols-2 divide-x divide-line md:grid-cols-4">
           {categories.map((category) => (
             <div key={category.index} className="px-4 py-7 sm:px-6">
-              <span className="text-[0.52rem] uppercase tracking-[0.3em] text-gold">
+              <span className="text-[0.52rem] tracking-[0.3em] text-gold uppercase">
                 {category.index}
               </span>
-              <p className="mt-2 text-[0.62rem] uppercase tracking-[0.2em] text-muted">
+              <p className="mt-2 text-[0.62rem] tracking-[0.2em] text-muted uppercase">
                 {category.label}
               </p>
             </div>
@@ -162,10 +160,7 @@ export default function HomePage() {
         </Container>
       </section>
 
-      <section
-        aria-labelledby="manifesto-title"
-        className="border-b border-line"
-      >
+      <section aria-labelledby="manifesto-title" className="border-b border-line">
         <Container className="grid gap-12 py-20 lg:grid-cols-12 lg:py-28">
           <div className="lg:col-span-3">
             <p className="eyebrow">La selección</p>
@@ -174,16 +169,15 @@ export default function HomePage() {
           <div className="lg:col-span-9">
             <h2
               id="manifesto-title"
-              className="max-w-5xl font-display text-[clamp(2rem,4.5vw,4.25rem)] font-light leading-[1.05] tracking-[-0.03em] text-ivory"
+              className="max-w-5xl font-display text-[clamp(2rem,4.5vw,4.25rem)] leading-[1.05] font-light tracking-[-0.03em] text-ivory"
             >
               No vendemos frascos.{" "}
-              <span className="italic text-gold">Traducimos intenciones</span> en
-              aroma.
+              <span className="text-gold italic">Traducimos intenciones</span> en aroma.
             </h2>
             <p className="mt-8 max-w-2xl text-base leading-relaxed text-muted">
-              Cada perfume de esta casa se elige por su carácter, no por su
-              etiqueta. Nos interesa cómo te hace sentir, cuánto dura y qué
-              historia cuenta cuando entrás a una habitación.
+              Cada perfume de esta casa se elige por su carácter, no por su etiqueta. Nos
+              interesa cómo te hace sentir, cuánto dura y qué historia cuenta cuando
+              entrás a una habitación.
             </p>
           </div>
         </Container>
@@ -202,8 +196,7 @@ export default function HomePage() {
               </h2>
             </div>
             <p className="max-w-xs text-sm leading-relaxed text-muted">
-              No hay una forma correcta de empezar. Hay una que se parece más a
-              vos.
+              No hay una forma correcta de empezar. Hay una que se parece más a vos.
             </p>
           </div>
 
@@ -225,7 +218,7 @@ export default function HomePage() {
                   <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
                     {path.description}
                   </p>
-                  <span className="mt-8 inline-flex items-center gap-3 text-[0.58rem] font-semibold uppercase tracking-[0.26em] text-gold">
+                  <span className="mt-8 inline-flex items-center gap-3 text-[0.58rem] font-semibold tracking-[0.26em] text-gold uppercase">
                     Explorar
                     <span
                       aria-hidden
@@ -239,10 +232,7 @@ export default function HomePage() {
         </Container>
       </section>
 
-      <section
-        aria-labelledby="families-title"
-        className="border-b border-line"
-      >
+      <section aria-labelledby="families-title" className="border-b border-line">
         <Container className="grid gap-12 py-20 lg:grid-cols-12 lg:py-28">
           <div className="lg:col-span-4">
             <p className="eyebrow">Familias olfativas</p>
@@ -253,8 +243,8 @@ export default function HomePage() {
               Un mapa para tu olfato
             </h2>
             <p className="mt-6 max-w-sm text-sm leading-relaxed text-muted">
-              Si no sabés qué buscar, empezá por la familia. Es la forma más
-              rápida de acercarte a un aroma que te represente.
+              Si no sabés qué buscar, empezá por la familia. Es la forma más rápida de
+              acercarte a un aroma que te represente.
             </p>
           </div>
 
@@ -265,7 +255,7 @@ export default function HomePage() {
                   href={family.href}
                   className="group flex items-baseline gap-5 border-t border-line py-6 sm:gap-8"
                 >
-                  <span className="text-[0.55rem] font-semibold uppercase tracking-[0.3em] text-gold">
+                  <span className="text-[0.55rem] font-semibold tracking-[0.3em] text-gold uppercase">
                     {family.index}
                   </span>
                   <span className="font-display text-2xl font-light text-ivory transition-colors group-hover:text-gold sm:text-3xl">
@@ -290,12 +280,12 @@ export default function HomePage() {
       <section aria-labelledby="advice-title" className="bg-ivory text-ink">
         <Container className="grid gap-10 py-20 lg:grid-cols-12 lg:py-24">
           <div className="lg:col-span-8">
-            <p className="text-[0.58rem] font-semibold uppercase tracking-[0.32em] text-ink/60">
+            <p className="text-[0.58rem] font-semibold tracking-[0.32em] text-ink/60 uppercase">
               Asesoría
             </p>
             <h2
               id="advice-title"
-              className="mt-5 max-w-4xl font-display text-[clamp(2.4rem,5vw,5rem)] font-light leading-[0.95] tracking-[-0.04em]"
+              className="mt-5 max-w-4xl font-display text-[clamp(2.4rem,5vw,5rem)] leading-[0.95] font-light tracking-[-0.04em]"
             >
               ¿No sabés por dónde empezar?
             </h2>
@@ -303,8 +293,8 @@ export default function HomePage() {
 
           <div className="flex flex-col justify-end lg:col-span-4">
             <p className="max-w-sm text-sm leading-relaxed text-ink/70">
-              Contanos qué te gusta, para qué ocasión lo buscás y cuánto querés
-              invertir. Te respondemos personalmente.
+              Contanos qué te gusta, para qué ocasión lo buscás y cuánto querés invertir.
+              Te respondemos personalmente.
             </p>
             <ButtonLink
               href={whatsappUrl ?? "/contacto"}

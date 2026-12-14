@@ -28,7 +28,7 @@ export function Logo({ className, size = "md", href = "/" }: LogoProps) {
     >
       <span className="sr-only">Inicio · </span>
       <span className="font-display font-light tracking-[0.3em]">SESGO</span>
-      <span className="mt-1.5 flex w-full items-center gap-2 text-[0.43em] font-semibold uppercase tracking-[0.34em] text-gold">
+      <span className="mt-1.5 flex w-full items-center gap-2 text-[0.43em] font-semibold tracking-[0.34em] text-gold uppercase">
         <span className="h-px flex-1 bg-gold/50" aria-hidden />
         Perfumería
         <span className="h-px flex-1 bg-gold/50" aria-hidden />

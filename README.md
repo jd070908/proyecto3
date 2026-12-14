@@ -8,18 +8,18 @@ checkout por WhatsApp, y un panel de administración separado del acceso públic
 
 ## Documentación
 
-| Documento | Qué contiene |
-| --- | --- |
-| [Índice de docs](docs/README.md) | Puerta de entrada a toda la documentación |
-| [Requisitos](docs/00-discovery/requerimientos-sesgo-perfum.md) | Alcance, RF, RNF y criterios de aceptación |
-| [Plantilla de requisitos](docs/00-discovery/plantilla-requerimientos.md) | Template reutilizable para futuros proyectos |
-| [Preguntas abiertas](docs/00-discovery/preguntas-abiertas.md) | Decisiones pendientes del desarrollador |
-| [Stack propuesto](docs/00-discovery/stack-propuesto.md) | Tecnologías, servicios y por qué |
-| [Modelo de datos](docs/00-discovery/modelo-datos.md) | Entidades, invariantes ACID e índices |
-| [Metodología ODD](docs/metodologia/odd.md) | Cómo se especifica, construye y verifica cada feature |
-| [Estrategia de ramas](docs/metodologia/branching.md) | `main` protegida, ramas por feature, releases |
-| [Testing](docs/metodologia/testing.md) | Pirámide de tests y matriz por feature |
-| [Entornos](docs/metodologia/entornos.md) | Local, test, preview, staging y producción |
+| Documento                                                                | Qué contiene                                          |
+| ------------------------------------------------------------------------ | ----------------------------------------------------- |
+| [Índice de docs](docs/README.md)                                         | Puerta de entrada a toda la documentación             |
+| [Requisitos](docs/00-discovery/requerimientos-sesgo-perfum.md)           | Alcance, RF, RNF y criterios de aceptación            |
+| [Plantilla de requisitos](docs/00-discovery/plantilla-requerimientos.md) | Template reutilizable para futuros proyectos          |
+| [Preguntas abiertas](docs/00-discovery/preguntas-abiertas.md)            | Decisiones pendientes del desarrollador               |
+| [Stack propuesto](docs/00-discovery/stack-propuesto.md)                  | Tecnologías, servicios y por qué                      |
+| [Modelo de datos](docs/00-discovery/modelo-datos.md)                     | Entidades, invariantes ACID e índices                 |
+| [Metodología ODD](docs/metodologia/odd.md)                               | Cómo se especifica, construye y verifica cada feature |
+| [Estrategia de ramas](docs/metodologia/branching.md)                     | `main` protegida, ramas por feature, releases         |
+| [Testing](docs/metodologia/testing.md)                                   | Pirámide de tests y matriz por feature                |
+| [Entornos](docs/metodologia/entornos.md)                                 | Local, test, preview, staging y producción            |
 
 ## Reglas no negociables
 

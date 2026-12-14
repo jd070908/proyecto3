@@ -26,19 +26,16 @@ export default function ContactPage() {
       <Container className="grid gap-12 py-20 lg:grid-cols-12 lg:py-28">
         <div className="lg:col-span-7">
           <p className="eyebrow">Contacto</p>
-          <h1 className="mt-8 max-w-3xl font-display text-[clamp(3rem,8vw,7rem)] font-light leading-[0.9] tracking-[-0.04em] text-ivory">
+          <h1 className="mt-8 max-w-3xl font-display text-[clamp(3rem,8vw,7rem)] leading-[0.9] font-light tracking-[-0.04em] text-ivory">
             Hablemos de aroma.
           </h1>
           <p className="mt-8 max-w-xl text-base leading-relaxed text-muted">
-            Contanos qué buscás, para qué ocasión y cuánto querés invertir. La
-            atención es personal y directa por WhatsApp.
+            Contanos qué buscás, para qué ocasión y cuánto querés invertir. La atención es
+            personal y directa por WhatsApp.
           </p>
 
           <div className="mt-10">
-            <ButtonLink
-              href={whatsappUrl ?? "/faq"}
-              external={Boolean(whatsappUrl)}
-            >
+            <ButtonLink href={whatsappUrl ?? "/faq"} external={Boolean(whatsappUrl)}>
               {whatsappUrl ? "Escribir por WhatsApp" : "Ver preguntas frecuentes"}
             </ButtonLink>
           </div>
@@ -46,22 +43,22 @@ export default function ContactPage() {
 
         <div className="lg:col-span-4 lg:col-start-9">
           <div className="border-t border-line pt-6">
-            <p className="text-[0.58rem] font-semibold uppercase tracking-[0.3em] text-gold">
+            <p className="text-[0.58rem] font-semibold tracking-[0.3em] text-gold uppercase">
               Cobertura
             </p>
             <p className="mt-4 text-sm leading-relaxed text-muted">
-              Venezuela · Envíos nacionales. El costo y el plazo se confirman
-              según el destino.
+              Venezuela · Envíos nacionales. El costo y el plazo se confirman según el
+              destino.
             </p>
           </div>
 
           <div className="mt-8 border-t border-line pt-6">
-            <p className="text-[0.58rem] font-semibold uppercase tracking-[0.3em] text-gold">
+            <p className="text-[0.58rem] font-semibold tracking-[0.3em] text-gold uppercase">
               Horario
             </p>
             <p className="mt-4 text-sm leading-relaxed text-muted">
-              Lunes a sábado. Las consultas recibidas fuera de horario se
-              responden al día siguiente.
+              Lunes a sábado. Las consultas recibidas fuera de horario se responden al día
+              siguiente.
             </p>
           </div>
         </div>

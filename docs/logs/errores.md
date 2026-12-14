@@ -137,6 +137,11 @@
 | ERR-014 | 2026-12-13 | F1 | Ruta dinámica incompatible con `cacheComponents` | corregido |
 | ERR-015 | 2026-12-13 | F1 | Peer dependency de ESLint 10 | corregido |
 | ERR-016 | 2026-12-13 | F1 | Contraste y nombre accesible detectados por axe | corregido |
+| ERR-017 | 2026-12-13 | F2 | Variables opcionales vacías rechazadas por Zod | corregido |
+| ERR-018 | 2026-12-13 | F2 | CLI y deriva del esquema de Better Auth | corregido |
+| ERR-019 | 2026-12-13 | F2 | Datos sin cachear en `/admin` con `cacheComponents` | corregido |
+| ERR-020 | 2026-12-13 | F2 | Origen `127.0.0.1` vs `localhost` en auth | corregido |
+| ERR-021 | 2026-12-13 | F2 | `format:check` fallaba por CRLF en Windows | corregido |
 
 ### ERR-013 — `new Date()` durante prerender
 - **Fecha:** 2026-12-13
@@ -195,6 +200,86 @@
   dejando que su contenido defina el nombre accesible con un `sr-only` de inicio.
 - **Prevención:** correr `pnpm test:a11y` en cada feature y no usar `aria-label`
   si el texto visible ya describe el enlace.
+
+### ERR-017 — Variables opcionales vacías rechazadas por Zod
+- **Fecha:** 2026-12-13
+- **Fase:** F2
+- **Estado:** corregido
+- **Patrón:** declarar `SEED_ADMIN_EMAIL: z.email().optional()` y dejar la
+  variable como `SEED_ADMIN_EMAIL=""` en `.env.local`.
+- **Síntoma:** `better-auth generate` y `pnpm db:seed` fallaban con “Invalid
+  email address” y “Too small” aunque el seed es opcional.
+- **Causa raíz:** `z.email().optional()` acepta `undefined`, pero no una cadena
+  vacía; `dotenv` entrega `""` para variables presentes sin valor.
+- **Fix:** normalizar con `z.preprocess` para convertir `""` en `undefined`
+  antes de validar.
+- **Prevención:** todo secreto opcional debe pasar por el mismo `emptyToUndefined`;
+  `.env.example` deja esas variables vacías a propósito.
+
+### ERR-018 — CLI y deriva del esquema de Better Auth
+- **Fecha:** 2026-12-13
+- **Fase:** F2
+- **Estado:** corregido
+- **Patrón:** generar el esquema con `@better-auth/cli` 1.4.21 (desactualizado
+  frente a `better-auth` 1.7.30) y usar el alias `@/` en módulos que el CLI
+  carga con `jiti`.
+- **Síntoma:** `Command "better-auth" not found`, luego
+  `Cannot find module '@/lib/env.server'` y un enum `admin_role` generado pero
+  nunca referenciado.
+- **Causa raíz:** el CLI correcto viaja dentro del paquete `better-auth`; `jiti`
+  no resuelve el alias del `tsconfig` y `drizzle-kit` convierte en enum cualquier
+  `pgEnum` exportado aunque no se use.
+- **Fix:** generar con `pnpm dlx auth@latest generate`, usar imports relativos en
+  la cadena de configuración y borrar el enum sin uso. Las columnas `role` e
+  `isActive` se ajustaron a `notNull` a mano.
+- **Prevención:** usar el CLI de la versión instalada; revisar cada migración
+  generada antes de aplicarla; no exportar enums sin uso.
+
+### ERR-019 — Datos sin cachear en `/admin` con `cacheComponents`
+- **Fecha:** 2026-12-13
+- **Fase:** F2
+- **Estado:** corregido
+- **Patrón:** leer `headers()` para resolver la sesión en un Server Component
+  sin declarar el segmento como bloqueante.
+- **Síntoma:** “Next.js encountered uncached data during prerendering or a
+  navigation” y la navegación posterior al login se quedaba en `/admin/login`.
+- **Causa raíz:** con `cacheComponents`, Next valida que cada navegación muestre
+  un shell instantáneo; el acceso a cookies/headers fuera de `<Suspense>` bloquea.
+- **Fix:** `export const instant = false` en el layout y la página del panel,
+  que dependen de la sesión en cada request.
+- **Prevención:** toda ruta que lea sesión, cookies o headers decide
+  explícitamente entre `<Suspense>`/`"use cache"` o `instant = false`; correr
+  e2e con el servidor de desarrollo y revisar la consola.
+
+### ERR-020 — Origen `127.0.0.1` vs `localhost` en auth
+- **Fecha:** 2026-12-13
+- **Fase:** F2
+- **Estado:** corregido
+- **Patrón:** fijar `baseURL` del cliente al `NEXT_PUBLIC_SITE_URL` con
+  `127.0.0.1` mientras Playwright abría `localhost`.
+- **Síntoma:** el login respondía 200 pero la sesión no se reflejaba de forma
+  consistente; warnings de origen no confiable.
+- **Causa raíz:** el origen del navegador y el `baseURL` declarado no coincidían.
+- **Fix:** dejar que el cliente infiera el origen desde `window.location` y
+  declarar `trustedOrigins` (`localhost` y `127.0.0.1`) en el servidor. En CI y
+  local se usa un único origen canónico (`http://localhost:3000`).
+- **Prevención:** un solo origen por entorno; no hardcodear el sitio público en
+  el cliente de auth; revisar cookies y `Origin` en los tests de login.
+
+### ERR-021 — `format:check` fallaba por CRLF en Windows
+- **Fecha:** 2026-12-13
+- **Fase:** F2
+- **Estado:** corregido
+- **Patrón:** trabajar en Windows con `core.autocrlf=true` y un Prettier que
+  espera `LF`; además, archivos de F1 no estaban normalizados.
+- **Síntoma:** `pnpm format:check` marcaba todos los archivos, incluso sin
+  cambios reales.
+- **Causa raíz:** el checkout escribía CRLF y Prettier reporta cada línea como
+  distinta; también había texto y clases de Tailwind sin reflow.
+- **Fix:** agregar `.gitattributes` con `* text=auto eol=lf`, correr
+  `pnpm format` una vez y sumar `format:check` al CI y a `test:ci`.
+- **Prevención:** no cambiar el final de línea del editor; el PR corre
+  `format:check` antes de lint.
 
 ## Checklist antes de cada commit
 

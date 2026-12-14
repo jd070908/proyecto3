@@ -84,12 +84,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es-VE"
+      data-scroll-behavior="smooth"
       className={`${fraunces.variable} ${manrope.variable}`}
     >
       <body className="min-h-dvh bg-ink font-sans text-ivory">
         <a
           href="#contenido"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-gold focus:px-4 focus:py-3 focus:text-[0.65rem] focus:font-semibold focus:uppercase focus:tracking-[0.2em] focus:text-ink"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:bg-gold focus:px-4 focus:py-3 focus:text-[0.65rem] focus:font-semibold focus:tracking-[0.2em] focus:text-ink focus:uppercase"
         >
           Saltar al contenido
         </a>

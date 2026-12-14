@@ -11,10 +11,32 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  DATABASE_URL: postgresql://sesgo_app:sesgo_app@127.0.0.1:5432/sesgo_perfum
+  # En CI la base es descartable: el test de integración puede usar la misma.
+  TEST_DATABASE_URL: postgresql://sesgo_app:sesgo_app@127.0.0.1:5432/sesgo_perfum
+  BETTER_AUTH_SECRET: ci-only-secret-with-at-least-32-characters
+  BETTER_AUTH_URL: http://localhost:3000
+  NEXT_PUBLIC_SITE_URL: http://localhost:3000
+
 jobs:
   quality:
     name: Lint, tipos, tests y build
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sesgo_app
+          POSTGRES_PASSWORD: sesgo_app
+          POSTGRES_DB: sesgo_perfum
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sesgo_app -d sesgo_perfum"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
     steps:
       - uses: actions/checkout@v4
 
@@ -28,9 +50,11 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm test:integration
       - run: pnpm build
 
   e2e:
@@ -52,9 +76,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm build
+      - run: pnpm db:migrate
       - run: pnpm test:e2e
-        env:
-          NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
 
       - uses: actions/upload-artifact@v4
         if: failure()
@@ -62,6 +85,20 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sesgo_app
+          POSTGRES_PASSWORD: sesgo_app
+          POSTGRES_DB: sesgo_perfum
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sesgo_app -d sesgo_perfum"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
 
   secrets:
     name: Escaneo de secretos

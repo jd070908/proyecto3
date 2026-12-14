@@ -16,6 +16,10 @@
 | Q-06 | Stack y servicios | **Aprobado**: Next.js + Neon + Drizzle + Better Auth + Vercel + UploadThing + Upstash + Umami + Sentry. | F1 |
 | Q-07 | FAQ | **Borrador de la IA**, el desarrollador edita. | F3/F6 |
 | Q-08 | Diseño | **Seguir el logo**: negro/dorado editorial, serif, grilla asimétrica. | F1 |
+| Q-11 | ¿Precios y stock visibles públicamente o “consultar”? | **Mostrar precio en USD y disponibilidad** (sin cantidad exacta de stock). | F2/F4 |
+| Q-24 | ¿Catálogo inicial? | **Seed de demo ahora** (marcas, familias y 12 perfumes); la lista real llega después. | F3/F4 |
+| Q-25 | ¿Campos de producto? | **Set completo**: género, concentración, SKU, stock, notas, descripción y variantes. | F2 |
+| Q-26 | ¿Email del owner? | **Cargado por el desarrollador en `.env.local`**; nunca en el repo. | F2 |
 
 ## Pendientes
 
@@ -23,7 +27,6 @@
 | --- | --- | --- | --- |
 | Q-09 | Datos legales/fiscales: razón social, RIF, dirección, jurisdicción. | Completar antes de publicar legales. | F6 |
 | Q-10 | ¿Dominio registrado? ¿Cuál? | `sesgoperfum.com` o similar. | F7 |
-| Q-11 | ¿Precios y stock visibles públicamente o “consultar”? | Mostrar precio USD y stock; reduce fricción. | F2/F4 |
 | Q-12 | ¿Filtros adicionales: género, concentración, rango de precio, disponibilidad? | Agregar género y disponibilidad; precio si el catálogo crece. | F4 |
 | Q-13 | ¿Búsqueda por texto en v1? | Sí, por nombre y marca con `pg_trgm`. | F4 |
 | Q-14 | ¿Solo español o multi-idioma? | Solo español; arquitectura preparada para i18n. | F4 |
@@ -36,9 +39,6 @@
 | Q-21 | **Pagos**: ¿cómo cobra el negocio? (Pago Móvil, transferencia en bolívares a tasa BCV, Zelle, efectivo USD, Binance, otro). | Definir métodos y si el precio USD se convierte a VES. | F5/legal |
 | Q-22 | **Envíos**: ¿qué courier (MRW, Zoom, Tealca, otro), cobertura nacional, costo y retiro en tienda? | Nacional con courier; costo a cargo del cliente; retiro si hay local. | F5/F6 |
 | Q-23 | **Impuestos/facturación**: ¿se emite factura? ¿IVA 16 %? ¿precios con IVA incluido? | Consultar con contador; mostrar “precio final”. | F6 |
-| Q-24 | **Catálogo inicial**: ¿tenés lista de marcas, perfumes, familias y notas? | Compartir en CSV o planilla; si no, usar seed de demo. | F3/F4 |
-| Q-25 | **Campos de producto**: ¿género, concentración, SKU, stock, notas, descripción? | Incluir todos; obligatorios nombre, marca, familia, tipo, variante, precio e imagen. | F2 |
-| Q-26 | **Email del owner** para crear el admin inicial. | Se carga por variable de entorno, no en el repo. | F2 |
 | Q-27 | **Datos del negocio para SEO local**: teléfono, ciudad, horario, redes. | Completar para `Organization`/`LocalBusiness`. | F6 |
 | Q-28 | ¿Aceptás que las imágenes de placeholder sean negras/doradas y se reemplacen antes del lanzamiento? | Sí. | F3 |
 
