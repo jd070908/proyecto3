@@ -1,10 +1,10 @@
 # Requerimientos — SESGO PERFUM
 
-- **Versión:** 0.1 (borrador para aprobación)
+- **Versión:** 0.2 (aprobado para F1)
 - **Fecha:** 2026-12-13
-- **Estado:** Fase 0 — Descubrimiento
+- **Estado:** Fase 0 cerrada — F1 habilitada
 - **Basado en:** [plantilla-requerimientos.md](plantilla-requerimientos.md)
-- **Decisiones pendientes:** ver [preguntas-abiertas.md](preguntas-abiertas.md)
+- **Decisiones pendientes:** solo las de fases posteriores ([preguntas-abiertas.md](preguntas-abiertas.md))
 
 > Este documento se aprueba antes de escribir código. Los valores marcados
 > `[POR CONFIRMAR]` bloquean la fase indicada en cada pregunta.
@@ -14,6 +14,7 @@
 ## 1. Resumen ejecutivo
 
 - **Nombre:** SESGO PERFUM
+- **Mercado:** Venezuela · precios en **USD** · envíos nacionales
 - **Descripción:** Perfumería online que vende fragancias árabes y de diseñador,
   con catálogo filtrable, carrito y cierre de compra por WhatsApp.
 - **Problema:** el negocio vende por redes sociales y WhatsApp sin catálogo
@@ -49,9 +50,11 @@
 
 - Catálogo público con filtros por marca, tipo (árabe/diseñador) y familia
   olfativa; búsqueda por nombre/marca.
-- Ficha de producto con imágenes, notas, concentración, tamaño, precio y stock.
+- Ficha de producto con imágenes, notas, concentración, variantes de tamaño,
+  precio y stock.
 - Carrito local persistente y checkout por WhatsApp con mensaje prellenado.
-- Panel de administración en `/admin`, separado del sitio público.
+- Panel de administración en `/admin`, separado del sitio público, preparado
+  para múltiples administradores.
 - CRUD de perfumes, marcas, familias olfativas, imágenes y FAQ.
 - Gestión de stock y visibilidad (borrador/publicado/archivado).
 - SEO técnico, datos estructurados, sitemap, robots.
@@ -67,14 +70,17 @@
 - Integración con ERP o proveedores.
 - Venta mayorista.
 
-### 3.3 Supuestos (a validar)
+### 3.3 Supuestos
 
-- El negocio opera en `[POR CONFIRMAR: país]` y vende en `[POR CONFIRMAR: moneda]`.
-- Una persona administra el catálogo (se puede ampliar a roles).
-- Las fotos de producto las aporta el negocio.
+- El negocio opera en **Venezuela** y vende en **USD**.
+- Todos los productos tienen al menos una variante de tamaño; algunos tienen
+  varias (30/50/100 ml).
+- Hoy administra una sola persona; el modelo soporta varias con roles.
+- Las fotos reales llegan más adelante; se usan placeholders mientras tanto.
 - El checkout se completa manualmente en WhatsApp; el stock se descuenta a mano
-  en v1 (o se ofrece ajuste automático si se aprueba).
-- Los precios se muestran con impuestos incluidos.
+  en v1.
+- Los precios se muestran en USD con impuestos incluidos; los métodos de pago y
+  la conversión a bolívares se confirman en Q-21.
 
 ## 4. Actores y roles
 
@@ -82,6 +88,7 @@
 | --- | --- | --- |
 | Visitante | Cualquier persona | Ver catálogo, filtrar, ver ficha, armar carrito, abrir WhatsApp, leer FAQ/legales |
 | Administrador | Dueño o encargado | Todo lo del visitante + acceso a `/admin`, CRUD de catálogo, imágenes, FAQ y stock |
+| Owner | Rol superior | Además: gestionar administradores y configuración |
 | Sistema | CI/CD, monitoreo | Tests, migraciones, backups, alertas |
 
 ## 5. Historias de usuario
@@ -101,6 +108,8 @@
 | HU-11 | Como administrador quiero publicar o archivar productos sin borrarlos. | Should |
 | HU-12 | Como administrador quiero editar la FAQ pública. | Should |
 | HU-13 | Como administrador quiero saber qué cambios se hicieron y quién los hizo. | Should |
+| HU-14 | Como visitante quiero elegir el tamaño (30/50/100 ml) y ver su precio y stock. | Must |
+| HU-15 | Como owner quiero poder sumar administradores en el futuro. | Could |
 
 ## 6. Requisitos funcionales
 
@@ -117,7 +126,8 @@
 | RF-04 | Filtrar por familia olfativa | Must | Dado el filtro `familia=ambarada`, entonces todos los resultados pertenecen a esa familia. | `e2e/filters.spec.ts` |
 | RF-05 | Combinar filtros y limpiarlos | Must | Dado dos filtros activos, cuando aplico un tercero, entonces se combinan con AND y “Limpiar” restaura el catálogo. | `e2e/filters.spec.ts` |
 | RF-06 | Buscar por nombre o marca | Should | Dado “Sauvage”, cuando busco, entonces veo coincidencias de nombre o marca, sin distinguir mayúsculas ni acentos. | `e2e/search.spec.ts` |
-| RF-07 | Ver ficha de producto | Must | Dado un producto publicado, cuando abro su URL, entonces veo imágenes, marca, notas, familia, concentración, tamaño, precio y stock. | `e2e/product.spec.ts` |
+| RF-07 | Ver ficha de producto | Must | Dado un producto publicado, cuando abro su URL, entonces veo imágenes, marca, notas, familia, concentración, variantes de tamaño, precio y stock. | `e2e/product.spec.ts` |
+| RF-38 | Seleccionar variante de tamaño | Must | Dado un producto con 2 variantes, cuando elijo 50 ml, entonces el precio y el stock se actualizan y el carrito guarda el `variant_id`. | `e2e/product-variants.spec.ts` |
 | RF-08 | Mostrar estado sin stock | Must | Dado stock 0, entonces el CTA de compra se deshabilita y se informa “Sin stock”. | `e2e/product.spec.ts` |
 | RF-09 | Producto inexistente o no publicado | Must | Dado un slug inválido o en borrador, entonces responde 404 (no filtra información). | `e2e/product.spec.ts` |
 | RF-10 | Estados vacío, carga y error | Must | Dado un filtro sin resultados o un fallo de red, entonces veo un mensaje claro y una acción de recuperación. | `component/catalog-states.test.tsx` |
@@ -151,6 +161,7 @@
 | RF-28 | Publicar / archivar | Should | Dado un borrador, cuando publico, entonces aparece en catálogo y sitemap; al archivar, desaparece. | `e2e/admin-publish.spec.ts` |
 | RF-29 | Gestionar FAQ | Should | Dado un cambio en una pregunta, entonces se refleja en `/faq` y en el JSON-LD `FAQPage`. | `e2e/admin-faq.spec.ts` |
 | RF-30 | Auditoría | Should | Dado un cambio admin, entonces se registra actor, acción, entidad y fecha. | `integration/audit.test.ts` |
+| RF-39 | Gestionar administradores | Could | Dado un owner, cuando invita a un admin, entonces puede iniciar sesión con su rol y no puede gestionar usuarios. | `e2e/admin-users.spec.ts` |
 
 ### Contenido, SEO y legal
 
@@ -187,7 +198,8 @@ Detalle completo en [modelo-datos.md](modelo-datos.md).
 | --- | --- | --- |
 | `brands` | id, name, slug, logo_url | `name` y `slug` únicos |
 | `olfactory_families` | id, name, slug, description | `name` y `slug` únicos |
-| `products` | id, name, slug, brand_id, family_id, type, gender, concentration, size_ml, price_cents, stock, sku, status, version | precio y stock ≥ 0; slug y sku únicos; publicado ⇒ ≥ 1 imagen y precio > 0 |
+| `products` | id, name, slug, brand_id, family_id, type, gender, concentration, notes, status, version | slug único; publicado ⇒ ≥ 1 imagen y ≥ 1 variante activa con precio > 0 |
+| `product_variants` | id, product_id, size_ml, price_cents, stock, sku, is_active, version | precio y stock ≥ 0; sku único; tamaño > 0 |
 | `product_images` | id, product_id, storage_key, alt, position, is_primary | una principal por producto |
 | `admin_users` | id, email, password_hash, role, is_active | email único; hash Argon2id |
 | `sessions` | id, user_id, token_hash, expires_at | expiración y revocación |
@@ -196,7 +208,7 @@ Detalle completo en [modelo-datos.md](modelo-datos.md).
 
 **Reglas ACID:** operaciones admin en transacción; `UNIQUE`/`CHECK`/`FK`;
 bloqueo optimista con `version`; auditoría en la misma transacción; borrado de
-marca/familia restringido si tiene productos.
+marca/familia restringido si tiene productos. Precios en **centavos de USD**.
 
 ## 9. Flujos principales
 
@@ -208,22 +220,22 @@ marca/familia restringido si tiene productos.
 4. **Publicación:** borrador → imágenes + datos → publicar → sitemap/SEO.
 5. **Baja:** archivar (conserva historial) o eliminar (con confirmación).
 
-## 10. Stack propuesto
+## 10. Stack aprobado
 
 Detalle y alternativas en [stack-propuesto.md](stack-propuesto.md).
 
-| Capa | Elección propuesta |
+| Capa | Elección |
 | --- | --- |
 | Framework | Next.js (App Router) + React + TypeScript strict |
 | Estilos | Tailwind CSS v4 + tokens CSS propios; Radix para accesibilidad |
-| Base de datos | PostgreSQL en Neon + Drizzle ORM |
-| Auth | Better Auth (email + contraseña, sesiones en DB) |
-| Imágenes | UploadThing (o Cloudflare R2) + `next/image` |
+| Base de datos | PostgreSQL en Neon (us-east) + Drizzle ORM |
+| Auth | Better Auth (email + contraseña, sesiones en DB, roles) |
+| Imágenes | UploadThing + `next/image` |
 | Rate limiting | Upstash Redis |
 | Email | Resend (solo contacto/alertas) |
 | Analítica | Umami Cloud (sin cookies) |
 | Errores | Sentry |
-| Hosting | Vercel |
+| Hosting | Vercel (región US East) |
 | Tests | Vitest + Testing Library + Playwright + axe + Lighthouse CI |
 | CI/CD | GitHub Actions |
 
@@ -243,27 +255,31 @@ Detalle y alternativas en [stack-propuesto.md](stack-propuesto.md).
 
 ## 12. SEO y contenido
 
-- Idioma `es`; mercado `[POR CONFIRMAR]`.
+- Idioma `es-VE`; mercado **Venezuela**; moneda **USD**.
 - URLs: `/`, `/catalogo`, `/perfumes/[slug]`, `/marcas/[slug]`,
   `/familias/[slug]`, `/faq`, `/contacto`, `/legal/[documento]`.
 - Filtros con `?marca=&tipo=&familia=&pagina=`; canonical a `/catalogo` y
   `noindex` en combinaciones que generen contenido duplicado.
 - `sitemap.xml` dinámico, `robots.txt` con bloqueo de `/admin` y `/api`.
-- JSON-LD: `Organization`, `WebSite`, `Product` + `Offer`, `BreadcrumbList`,
-  `FAQPage`.
+- JSON-LD: `Organization`, `WebSite`, `Product` + `Offer` (`priceCurrency: USD`,
+  `availability`), `BreadcrumbList`, `FAQPage`.
 - Open Graph e imagen OG generada por producto.
 - Contenido único: descripción, notas, marca y familia (no copiar de tiendas).
+- Envíos nacionales: política visible en ficha, carrito y FAQ.
 
 ## 13. Legal y privacidad
 
-- [ ] Política de privacidad
-- [ ] Política de cookies
+- [ ] Política de privacidad (datos de contacto, WhatsApp, analítica)
+- [ ] Política de cookies (Umami no usa cookies; informar igualmente)
 - [ ] Términos y condiciones
-- [ ] Envíos, cambios y devoluciones
-- [ ] Datos fiscales y de contacto del negocio `[POR CONFIRMAR]`
-- [ ] Jurisdicción `[POR CONFIRMAR]`
+- [ ] Envíos, cambios y devoluciones (courier y plazos de Venezuela)
+- [ ] Datos fiscales y de contacto del negocio: razón social, RIF, dirección
+      `[POR CONFIRMAR Q-09]`
+- [ ] Jurisdicción: **Venezuela**; validar textos con abogado local
+- [ ] Protección al consumidor (LOPCU) y derecho de retracto/cambios
+- [ ] Facturación e IVA según normativa del SENIAT `[CONFIRMAR Q-23]`
+- [ ] Métodos de pago y conversión USD/VES `[CONFIRMAR Q-21]`
 - [ ] Consentimiento de analítica (Umami no usa cookies; aun así se informa)
-- [ ] Derechos del consumidor según país
 
 ## 14. Diseño
 
@@ -271,8 +287,9 @@ Detalle y alternativas en [stack-propuesto.md](stack-propuesto.md).
   tipografía serif de inspiración clásica, mucho aire, líneas finas.
 - **Paleta base:** `#0A0A0A` (fondo), `#C6A15B` (dorado), `#F4EFE6` (marfil),
   `#1A1A1A` (superficie), `#8A8A8A` (texto secundario).
-- **Tipografías:** display serif (Cormorant Garamond / Fraunces / Instrument
-  Serif) + sans humanista para cuerpo (Satoshi / Manrope). `[POR CONFIRMAR]`
+- **Tipografías:** display serif **Fraunces** + sans **Manrope** (ambas OFL,
+  self-hosted). Se validan en F1 y se ajustan si el desarrollador aporta
+  referencias.
 - **Referencias:** logo aportado en `IMG/`.
 - **Anti-patrones prohibidos:** gradientes violetas genéricos, glassmorphism,
   hero con tres cards iguales, look por defecto de shadcn/ui, iconografía
@@ -285,8 +302,9 @@ Detalle y alternativas en [stack-propuesto.md](stack-propuesto.md).
 
 ## 15. FAQ
 
-La FAQ la define el desarrollador. Borrador inicial propuesto (a aprobar y
-editar desde `/admin/faq`):
+La FAQ la redacta la IA como borrador y el desarrollador la edita desde
+`/admin/faq`. Las respuestas definitivas se completan en F6 con datos reales de
+pagos, envíos y devoluciones.
 
 | ID | Pregunta | Categoría |
 | --- | --- | --- |
@@ -309,10 +327,12 @@ Ver [testing.md](../metodologia/testing.md). Resumen:
 | --- | --- | --- | --- | --- |
 | Catálogo y filtros | Filtros/serialización | Query con DB real | Sí | Sí |
 | Ficha de producto | Formato/JSON-LD | Producto publicado | Sí | Sí |
+| Variantes | Precio/stock por tamaño | Variante activa | Sí | Sí |
 | Carrito | Reducer + totales | Validación de precios | Sí | Sí |
 | WhatsApp | Constructor de mensaje | — | Sí | — |
 | Admin auth | Esquema de login | Sesión/rol | Sí | Sí |
 | CRUD perfumes | Zod | Transacción + constraints | Sí | Sí |
+| Admin usuarios | Roles | Invitación/desactivación | Sí | Sí |
 | Imágenes | Validación | Upload/optimización | Sí | — |
 | FAQ | Orden | Publicación | Sí | Sí |
 | SEO | JSON-LD | Sitemap | Sí | — |
@@ -352,7 +372,7 @@ squash merge, release etiquetado. **Nunca se commitea en `main`.**
 
 | Fase | Entregable | Criterio de salida |
 | --- | --- | --- |
-| **F0** | Este documento + preguntas + stack + modelo | Aprobación del desarrollador |
+| **F0** | Este documento + preguntas + stack + modelo | Aprobado el 2026-12-13 |
 | **F1** | Repo, Next.js, tokens, layout, CI, env, tests base | `pnpm build`, lint y test verdes |
 | **F2** | Esquema, migraciones, seed, auth admin, auditoría | Tests de integración de DB |
 | **F3** | CRUD admin de perfumes/marcas/familias/imágenes/FAQ | E2E admin completo |
@@ -365,5 +385,5 @@ squash merge, release etiquetado. **Nunca se commitea en `main`.**
 
 | Rol | Nombre | Fecha | Estado |
 | --- | --- | --- | --- |
-| Desarrollador | `[POR CONFIRMAR]` | — | Pendiente |
-| Cliente | `[POR CONFIRMAR]` | — | Pendiente |
+| Desarrollador | `[POR CONFIRMAR]` | 2026-12-13 | F0 aprobada; F1 habilitada |
+| Cliente | `[POR CONFIRMAR]` | — | Pendiente de datos legales |

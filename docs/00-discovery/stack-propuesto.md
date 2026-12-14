@@ -1,7 +1,8 @@
 # Stack y servicios propuestos — SESGO PERFUM
 
-- **Estado:** propuesto (pendiente Q-06)
+- **Estado:** aceptado (2026-12-13)
 - **Fecha:** 2026-12-13
+- **Mercado:** Venezuela · precios en USD · envíos nacionales
 - **Objetivo:** máxima simplicidad operativa, buen rendimiento, SEO sólido y
   seguridad por defecto, sin caer en un stack genérico de plantilla.
 
@@ -65,6 +66,7 @@ a `develop`. La promoción a `main` ocurre solo en F7.
 | Analítica | **Umami Cloud** | Sin cookies, privacy-first, simple | Plausible |
 | Errores | **Sentry** | Trazas y alertas | Highlight |
 | Hosting | **Vercel Pro** | Integración nativa con Next.js, previews por PR | Railway, Fly.io, VPS |
+| Región | **US East** (Vercel + Neon) | Menor latencia desde Venezuela | Región local (no disponible) |
 | CI/CD | **GitHub Actions** | Estándar, gratis en repos públicos/privados pequeños | GitLab CI |
 | Tests | **Vitest + Testing Library + Playwright + axe + Lighthouse CI** | Unitarias rápidas, E2E reales, a11y y performance | Jest + Cypress |
 
@@ -153,6 +155,10 @@ ignorado por git. La app valida el entorno con Zod al arrancar.
 
 ## 9. Decisiones que faltan
 
-Ver [preguntas-abiertas.md](preguntas-abiertas.md). Las que afectan este
-documento: Q-02 (país/moneda), Q-03 (variantes), Q-06 (stack/servicios),
-Q-08 (diseño) y Q-09 (legal).
+- **Q-21:** métodos de pago y conversión USD/VES (Pago Móvil, transferencia,
+  Zelle, efectivo). Afecta el mensaje de WhatsApp y los legales.
+- **Q-22:** courier, cobertura y costo de envío.
+- **Q-09/Q-23:** datos fiscales e IVA.
+
+El resto del stack queda aprobado. Las decisiones de diseño y datos ya están
+cerradas para F1/F2.

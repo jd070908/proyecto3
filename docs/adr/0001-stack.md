@@ -1,6 +1,6 @@
 # ADR-0001 — Stack de aplicación y servicios
 
-- **Estado:** propuesto (pendiente Q-06)
+- **Estado:** aceptado (2026-12-13)
 - **Fecha:** 2026-12-13
 - **Decisores:** desarrollador + IA
 
@@ -60,7 +60,7 @@ productos).
 
 ## Seguimiento
 
-- [ ] Confirmar Q-06.
+- [x] Confirmar Q-06.
 - [ ] Crear cuentas y proyectos (F1).
 - [ ] Validar Better Auth y su esquema real (F2).
 - [ ] Medir costos reales al mes 1.

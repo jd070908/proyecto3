@@ -1,6 +1,6 @@
 # ADR-0002 — Checkout por WhatsApp con validación server-side
 
-- **Estado:** propuesto
+- **Estado:** aceptado (2026-12-13)
 - **Fecha:** 2026-12-13
 - **Decisores:** desarrollador + IA
 

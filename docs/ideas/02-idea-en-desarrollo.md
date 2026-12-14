@@ -2,7 +2,7 @@
 
 - **Etapa:** 2 de 3 — mientras se construye
 - **Actualizado:** 2026-12-13
-- **Fase actual:** F0 — Descubrimiento (esperando respuestas)
+- **Fase actual:** F1 — Fundaciones
 
 > Este archivo se actualiza en cada PR. Registra qué se hizo, qué se decidió,
 > qué se bloqueó y qué sigue. No reemplaza a los requisitos ni a los ADRs.
@@ -13,13 +13,13 @@
 
 | Fase | Estado | Notas |
 | --- | --- | --- |
-| F0 Descubrimiento | 🟡 En curso | Documentos base creados; faltan respuestas |
-| F1 Fundaciones | ⚪ Pendiente | Bloqueada por Q-06 y Q-08 |
-| F2 Datos + Auth | ⚪ Pendiente | Bloqueada por Q-02, Q-03, Q-04 |
-| F3 Admin CRUD | ⚪ Pendiente | Bloqueada por Q-05, Q-07 |
-| F4 Catálogo | ⚪ Pendiente | Depende de F2/F3 |
-| F5 Carrito + WhatsApp | ⚪ Pendiente | Depende de F4 |
-| F6 Legal/SEO/Analytics | ⚪ Pendiente | Depende de Q-09, Q-15, Q-16 |
+| F0 Descubrimiento | ✅ Completada | Requisitos aprobados; preguntas bloqueantes respondidas |
+| F1 Fundaciones | 🟡 En curso | Repo, Next.js, tokens, CI, env y tests base |
+| F2 Datos + Auth | ⚪ Pendiente | Lista para arrancar al cerrar F1 |
+| F3 Admin CRUD | ⚪ Pendiente | Usa placeholders de imagen |
+| F4 Catálogo | ⚪ Pendiente | Fotos reales se incorporan acá |
+| F5 Carrito + WhatsApp | ⚪ Pendiente | Falta número y métodos de pago (Q-20/Q-21) |
+| F6 Legal/SEO/Analytics | ⚪ Pendiente | Falta datos fiscales (Q-09/Q-23) |
 | F7 QA + Release | ⚪ Pendiente | Depende de todo |
 
 ## Bitácora
@@ -44,16 +44,44 @@
 - Admin en `/admin`, sin enlace público.
 - Documentación en tres etapas de idea.
 
-**Bloqueos**
+**Cerrado**
 
-- Respuestas a Q-01…Q-08 antes de F1.
-- Confirmación de país/moneda antes de F2.
+- Q-01 a Q-08 respondidas: ODD, Venezuela/USD, variantes, multiusuario futuro,
+  placeholders, stack aprobado, FAQ por borrador y diseño del logo.
 
 **Siguiente**
 
-1. El desarrollador responde las preguntas.
-2. Aprobar requisitos y stack.
-3. Crear rama `feat/f1-foundation` y arrancar F1.
+1. Crear `develop` y mergear la documentación.
+2. Crear `feat/f1-foundation` y arrancar F1.
+
+---
+
+### 2026-12-13 — F0 cerrada, F1 habilitada
+
+**Respuestas del desarrollador**
+
+| Pregunta | Decisión |
+| --- | --- |
+| ODD | Outcome-Driven Development |
+| Mercado | Venezuela, precios en USD |
+| Variantes | Todos los productos con ≥ 1 variante; se soportan varias |
+| Admins | Multiusuario futuro; hoy una persona; roles + 2FA opcional |
+| Imágenes | Placeholders y luego fotos reales |
+| Stack | Aprobado completo |
+| FAQ | Borrador de la IA, edición del desarrollador |
+| Diseño | Seguir el logo (negro/dorado editorial) |
+
+**Impacto**
+
+- Requisitos v0.2 y modelo de datos con `product_variants`.
+- Moneda USD y legales orientados a Venezuela.
+- Sin bloqueos para F1/F2; quedan Q-09 a Q-28 para fases posteriores.
+
+**Siguiente**
+
+1. Implementar fundaciones (F1).
+2. Configurar CI y tests base.
+3. Pasar a F2 con esquema y auth.
 
 ---
 

@@ -1,6 +1,6 @@
 # ADR-0003 — Dirección de diseño editorial y componentes propios
 
-- **Estado:** propuesto (pendiente Q-08)
+- **Estado:** aceptado (2026-12-13)
 - **Fecha:** 2026-12-13
 - **Decisores:** desarrollador + IA
 

@@ -6,9 +6,9 @@ el enlace.
 
 | ID | Título | Estado | Fecha |
 | --- | --- | --- | --- |
-| [0001](0001-stack.md) | Stack de aplicación y servicios | propuesto | 2026-12-13 |
-| [0002](0002-checkout-whatsapp.md) | Checkout por WhatsApp con validación server-side | propuesto | 2026-12-13 |
-| [0003](0003-diseno-editorial.md) | Dirección de diseño editorial y componentes propios | propuesto | 2026-12-13 |
+| [0001](0001-stack.md) | Stack de aplicación y servicios | aceptado | 2026-12-13 |
+| [0002](0002-checkout-whatsapp.md) | Checkout por WhatsApp con validación server-side | aceptado | 2026-12-13 |
+| [0003](0003-diseno-editorial.md) | Dirección de diseño editorial y componentes propios | aceptado | 2026-12-13 |
 
 ## Plantilla
 

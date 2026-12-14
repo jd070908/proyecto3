@@ -2,7 +2,7 @@
 
 - **Motor:** PostgreSQL 16+ (Neon)
 - **ORM:** Drizzle ORM + Drizzle Kit
-- **Estado:** propuesto; depende de Q-03 (variantes) y Q-11 (precio/stock)
+- **Estado:** aprobado; variantes confirmadas (Q-03) y moneda USD (Q-02)
 - **Principios:** normalización razonable, integridad en la base, transacciones
   cortas, bloqueo optimista y auditoría.
 
@@ -104,12 +104,12 @@ erDiagram
 
 ## 2. Decisiones de modelado
 
-### 2.1 Variantes (Q-03)
+### 2.1 Variantes (Q-03 — aprobado)
 
-Se propone `products` + `product_variants` porque una misma fragancia suele
-venderse en 30/50/100 ml con precio y stock distintos. Si el negocio confirma
-que **todos** los productos tienen un único tamaño, la UI crea una variante
-implícita y se oculta el concepto; el modelo no cambia.
+Se usa `products` + `product_variants` porque una misma fragancia suele venderse
+en 30/50/100 ml con precio y stock distintos. **Todos** los productos tienen al
+menos una variante; la UI crea una variante única cuando hay un solo tamaño y
+muestra un selector cuando hay varias.
 
 - Precio y stock viven en la variante, no en el producto.
 - La ficha muestra “desde $X” cuando hay más de una variante.
@@ -118,9 +118,10 @@ implícita y se oculta el concepto; el modelo no cambia.
 
 ### 2.2 Precio
 
-- `price_cents` entero (nunca `float`), moneda en `products.currency` o global
-  según Q-02.
-- Se guarda el precio final con impuestos; si cambia la política, se documenta.
+- `price_cents` entero en **centavos de USD** (nunca `float`).
+- Se guarda el precio final con impuestos; la conversión a bolívares y los
+  métodos de pago se definen en Q-21.
+- Se muestra `USD` explícito para evitar ambigüedad.
 
 ### 2.3 Tipos y enums
 
@@ -150,9 +151,10 @@ navegar por nota, se agrega `product_notes` y un índice GIN en fase posterior.
 ### 2.6 Auth
 
 Better Auth administra `user`, `session`, `account` y `verification`. Se agrega
-una tabla de perfil `admin_users` (o columnas extra en `user`) para `role` e
-`is_active`. El detalle exacto se fija en F2 contra la versión instalada; no se
-inventa el esquema de la librería.
+una tabla de perfil `admin_users` (o columnas extra en `user`) para `role`
+(`owner`/`admin`) e `is_active`. **Soporta múltiples administradores desde el
+modelo**, aunque hoy haya una sola persona. El detalle exacto se fija en F2
+contra la versión instalada; no se inventa el esquema de la librería.
 
 ### 2.7 Auditoría
 
@@ -309,6 +311,7 @@ Reglas:
 | `constraints.test.ts` | CHECK/UNIQUE/FK rechazan datos inválidos |
 | `product-tx.test.ts` | Si falla la auditoría, no queda producto creado |
 | `publish.test.ts` | No se publica sin imagen ni variante con precio |
+| `variants.test.ts` | Precio/stock por tamaño y una variante activa mínima |
 | `optimistic-lock.test.ts` | Dos updates concurrentes → uno recibe 409 |
 | `stock-decrement.test.ts` | No se vende stock negativo en concurrencia |
 | `delete-restrict.test.ts` | No se borra marca/familia con productos |
