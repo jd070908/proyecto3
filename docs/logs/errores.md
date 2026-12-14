@@ -133,7 +133,68 @@
 
 | ID | Fecha | Fase | Título | Estado |
 | --- | --- | --- | --- | --- |
-| — | — | — | Sin errores reales registrados | — |
+| ERR-013 | 2026-12-13 | F1 | `new Date()` en prerender con cacheComponents | corregido |
+| ERR-014 | 2026-12-13 | F1 | Ruta dinámica incompatible con `cacheComponents` | corregido |
+| ERR-015 | 2026-12-13 | F1 | Peer dependency de ESLint 10 | corregido |
+| ERR-016 | 2026-12-13 | F1 | Contraste y nombre accesible detectados por axe | corregido |
+
+### ERR-013 — `new Date()` durante prerender
+- **Fecha:** 2026-12-13
+- **Fase:** F1
+- **Estado:** corregido
+- **Patrón:** usar `new Date()` o `Date.now()` para mostrar el año o `lastModified`
+  dentro de un Server Component estático.
+- **Síntoma:** el build falla con “Next.js encountered the unstable value
+  `new Date()` while prerendering”.
+- **Causa raíz:** Next.js 16 con `cacheComponents` no puede prerenderizar valores
+  que cambian entre renders.
+- **Fix:** mover `copyrightYear` y `lastUpdated` a `siteConfig` como constantes y
+  consumirlos en footer y sitemap.
+- **Prevención:** no leer reloj ni aleatoriedad en componentes prerenderizados;
+  usar constantes de configuración o `"use cache"` explícito.
+
+### ERR-014 — Ruta dinámica incompatible con `cacheComponents`
+- **Fecha:** 2026-12-13
+- **Fase:** F1
+- **Estado:** corregido
+- **Patrón:** `app/legal/[documento]/page.tsx` con `generateStaticParams` y
+  `dynamicParams = false` bajo `cacheComponents`.
+- **Síntoma:** error de build: “Route segment config `dynamicParams` is not
+  compatible with `nextConfig.cacheComponents`”.
+- **Causa raíz:** cacheComponents cambia las reglas de prerenderizado de rutas
+  dinámicas.
+- **Fix:** reemplazar la ruta dinámica por cuatro rutas estáticas que comparten un
+  componente `LegalPage` y un mapa `legalDocuments`.
+- **Prevención:** preferir rutas estáticas cuando el conjunto de páginas es
+  pequeño y conocido; si hace falta una ruta dinámica, envolver el acceso a
+  `params` en `<Suspense>`.
+
+### ERR-015 — Peer dependency de ESLint
+- **Fecha:** 2026-12-13
+- **Fase:** F1
+- **Estado:** corregido
+- **Patrón:** instalar ESLint 10 con `eslint-config-next` 16.5.1.
+- **Síntoma:** `pnpm peers check` reporta que los plugins de React, imports y
+  jsx-a11y piden ESLint ≤ 9.
+- **Causa raíz:** el ecosistema de plugins todavía no soporta ESLint 10.
+- **Fix:** fijar `eslint@^9.39.5`.
+- **Prevención:** revisar `pnpm peers check` después de cada actualización de
+  tooling y fijar versiones compatibles.
+
+### ERR-016 — Accesibilidad detectada por axe
+- **Fecha:** 2026-12-13
+- **Fase:** F1
+- **Estado:** corregido
+- **Patrón:** números decorativos con `text-gold/30` y logo con `aria-label`
+  distinto de su texto visible.
+- **Síntoma:** Playwright + axe marca `color-contrast` y
+  `label-content-name-mismatch` como violaciones serias.
+- **Causa raíz:** opacidad insuficiente y nombre accesible que no contiene el
+  texto visible.
+- **Fix:** subir el número a `text-gold/70` y quitar el `aria-label` del logo,
+  dejando que su contenido defina el nombre accesible con un `sr-only` de inicio.
+- **Prevención:** correr `pnpm test:a11y` en cada feature y no usar `aria-label`
+  si el texto visible ya describe el enlace.
 
 ## Checklist antes de cada commit
 
