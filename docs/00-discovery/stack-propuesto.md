@@ -174,10 +174,12 @@ ignorado por git. La app valida el entorno con Zod al arrancar
 
 ## 9. Decisiones que faltan
 
-- **Q-21:** métodos de pago y conversión USD/VES (Pago Móvil, transferencia,
-  Zelle, efectivo). Afecta el mensaje de WhatsApp y los legales.
-- **Q-22:** courier, cobertura y costo de envío.
-- **Q-09/Q-23:** datos fiscales e IVA.
+- **Q-21 (resuelta 2026-12-15):** pagos con **Pago Móvil, Binance y Divisa**;
+  datos y tasa aplicable se confirman por WhatsApp.
+- **Q-22:** courier, cobertura y costo de envío (se confirman por WhatsApp).
+- **Q-09/Q-23 (resueltas 2026-12-15):** datos legales/fiscales no requeridos
+  por el negocio.
+- **Q-20:** horario de atención (el número demo ya está configurado).
 
 El resto del stack queda aprobado. Las decisiones de diseño y datos ya están
 cerradas para F1/F2.

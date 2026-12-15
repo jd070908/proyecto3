@@ -8,6 +8,7 @@ import postgres from "postgres";
 import { z } from "zod";
 
 import * as schema from "./schema";
+import { PAYMENT_METHODS_TEXT } from "../lib/payments";
 
 config({ path: ".env.local" });
 
@@ -227,8 +228,7 @@ const faqs = [
   },
   {
     question: "¿Qué métodos de pago aceptan?",
-    answer:
-      "Los métodos de pago se confirman por WhatsApp al momento del pedido. Los precios se muestran en USD y cualquier conversión, si aplica, se acuerda antes de pagar.",
+    answer: `Aceptamos ${PAYMENT_METHODS_TEXT}. Los datos para pagar y la tasa aplicable, si corresponde, se confirman por WhatsApp antes de cerrar el pedido. Los precios se muestran en USD.`,
     category: "Pagos",
   },
   {

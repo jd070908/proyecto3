@@ -1,8 +1,8 @@
 # Requerimientos — SESGO PERFUM
 
-- **Versión:** 0.4 (actualizada tras F5)
-- **Fecha:** 2026-12-14
-- **Estado:** F0–F5 completadas — F4.1 / F6 / F7 pendientes
+- **Versión:** 0.5 (actualizada tras F6 funcional)
+- **Fecha:** 2026-12-15
+- **Estado:** F0–F5 completadas — F6 funcional completada — F4.1 / F7 pendientes
 - **Basado en:** [plantilla-requerimientos.md](plantilla-requerimientos.md)
 - **Trazabilidad actual:** [docs/features/README.md](../features/README.md)
 - **Decisiones pendientes:** solo las de fases posteriores ([preguntas-abiertas.md](preguntas-abiertas.md))
@@ -80,8 +80,9 @@
 - Las fotos reales llegan más adelante; se usan placeholders mientras tanto.
 - El checkout se completa manualmente en WhatsApp; el stock se descuenta a mano
   en v1.
-- Los precios se muestran en USD con impuestos incluidos; los métodos de pago y
-  la conversión a bolívares se confirman en Q-21.
+- Los precios se muestran en USD con impuestos incluidos; los métodos de pago
+  confirmados son **Pago Móvil, Binance y Divisa** y la tasa aplicable se
+  confirma por WhatsApp (Q-21).
 
 ## 4. Actores y roles
 
@@ -270,17 +271,18 @@ Detalle y alternativas en [stack-propuesto.md](stack-propuesto.md).
 
 ## 13. Legal y privacidad
 
-- [ ] Política de privacidad (datos de contacto, WhatsApp, analítica)
-- [ ] Política de cookies (Umami no usa cookies; informar igualmente)
-- [ ] Términos y condiciones
-- [ ] Envíos, cambios y devoluciones (courier y plazos de Venezuela)
-- [ ] Datos fiscales y de contacto del negocio: razón social, RIF, dirección
-      `[POR CONFIRMAR Q-09]`
-- [ ] Jurisdicción: **Venezuela**; validar textos con abogado local
-- [ ] Protección al consumidor (LOPCU) y derecho de retracto/cambios
-- [ ] Facturación e IVA según normativa del SENIAT `[CONFIRMAR Q-23]`
-- [ ] Métodos de pago y conversión USD/VES `[CONFIRMAR Q-21]`
-- [ ] Consentimiento de analítica (Umami no usa cookies; aun así se informa)
+- [x] Política de privacidad (datos de contacto, WhatsApp, almacenamiento local y analítica)
+- [x] Política de cookies (Umami sin cookies y localStorage del carrito)
+- [x] Términos y condiciones (incluye métodos de pago y disponibilidad sujeta a confirmación)
+- [x] Envíos, cambios y devoluciones (courier y plazos se confirman por WhatsApp)
+- [x] Datos fiscales y de contacto del negocio: **no requeridos** por decisión del
+      desarrollador (Q-09, 2026-12-15); los legales no incluyen RIF ni razón social
+- [x] Facturación e IVA: **no requeridos** para esta etapa (Q-23, 2026-12-15)
+- [x] Métodos de pago: **Pago Móvil, Binance y Divisa**; datos y tasa aplicable
+      se confirman por WhatsApp (Q-21, 2026-12-15)
+- [x] Consentimiento de analítica: Umami no usa cookies y se informa en las políticas
+- [ ] Revisión legal profesional y adecuación a LOPCU (recomendada antes de
+      escalar; no bloqueante para el desarrollador)
 
 ## 14. Diseño
 
@@ -304,8 +306,10 @@ Detalle y alternativas en [stack-propuesto.md](stack-propuesto.md).
 ## 15. FAQ
 
 La FAQ la redacta la IA como borrador y el desarrollador la edita desde
-`/admin/faq`. Las respuestas definitivas se completan en F6 con datos reales de
-pagos, envíos y devoluciones.
+`/admin/faq`. En F6 quedó pública desde la base con `FAQPage`; los métodos de
+pago confirmados (Pago Móvil, Binance y Divisa) se actualizaron en el seed y la
+respuesta sobre envíos/devoluciones se mantiene sujeta a confirmación por
+WhatsApp.
 
 | ID | Pregunta | Categoría |
 | --- | --- | --- |
@@ -342,7 +346,7 @@ requisito. Resumen:
 | Imágenes | `schemas.test.ts` | metadatos/orden/principal | `admin-crud.spec.ts` | — |
 | FAQ | `schemas.test.ts` | CRUD + publicación + `faq.integration.test.ts` | `admin-crud.spec.ts`, `faq.spec.ts` | Sí |
 | SEO | `jsonld.test.ts` | sitemap entries | `seo.spec.ts` | — |
-| Legal | — | — | `home.spec.ts` (enlaces) | Sí (F6 definitivo) |
+| Legal | `src/lib/legal.ts`, `LegalPage` | — | `e2e/legal.spec.ts` (contenido, pagos, enlaces y axe) | Sí |
 
 ## 17. Entornos
 
@@ -385,7 +389,7 @@ squash merge, release etiquetado. **Nunca se commitea en `main`.**
 | **F4** | Catálogo público, filtros, búsqueda, ficha, SEO, 404 y JSON-LD | E2E catálogo + ficha + SEO + axe | ✅ |
 | **F4.1** | Subida real de imágenes (UploadThing), hosts permitidos y optimización | Validación de MIME/tamaño, alt, reorden y principal en producción | ⚪ Bloqueada por `UPLOADTHING_TOKEN` y fotos reales |
 | **F5** | Carrito, validación, WhatsApp, API de salud y entornos | E2E compra + unit mensaje + integración de validación | ✅ (datos reales de número/pago por confirmar) |
-| **F6** | Legal, FAQ pública, contacto, analítica, headers completos | Revisión legal + a11y | 🟡 Parcial: FAQ pública/JSON-LD, contacto con número demo, headers básicos/HSTS y Umami condicional listos; faltan Q-09/Q-15/Q-16/Q-22/Q-23/Q-27 y CSP con nonce/Sentry |
+| **F6** | Legal, FAQ pública, contacto, analítica, headers completos | Revisión legal + a11y | ✅ Funcional: legales informativos sin datos fiscales, FAQ pública/JSON-LD, contacto con número demo, métodos de pago, headers/HSTS y Umami condicional; pendientes no bloqueantes Q-15/Q-16/Q-20/Q-22 y CSP con nonce/Sentry |
 | **F7** | QA, staging, carga, seguridad, release | UAT aprobado, merge a `main` | ⚪ Pendiente (dominio Q-10) |
 
 > **Cambio de plan 2026-12-14:** la subida real de imágenes se separa en F4.1
@@ -397,6 +401,11 @@ squash merge, release etiquetado. **Nunca se commitea en `main`.**
 > [ADR-0004](../adr/0004-catalogo-publico-cache-busqueda.md),
 > [ADR-0005](../adr/0005-ajustes-arquitectura-f3-f4.md) y
 > [ADR-0006](../adr/0006-api-entornos-y-validacion-carrito.md).
+>
+> **Actualización 2026-12-15:** Q-21 confirmada (Pago Móvil, Binance y Divisa;
+> datos y tasa por WhatsApp); Q-09/Q-23/Q-27 cerradas sin datos fiscales ni
+> `LocalBusiness`; F6 queda funcionalmente completada. El mensaje de WhatsApp
+> sigue sin métodos de pago: se muestran en contacto, carrito y legales.
 
 ## 21. Aprobación
 
@@ -404,4 +413,4 @@ squash merge, release etiquetado. **Nunca se commitea en `main`.**
 | --- | --- | --- | --- |
 | Desarrollador | `[POR CONFIRMAR]` | 2026-12-13 | F0 aprobada; F1 habilitada |
 | Desarrollador | — | 2026-12-14 | F3 y F4 implementadas y verificadas; pendiente confirmación de Q-12/Q-13/Q-14/Q-18/Q-19/Q-28 |
-| Cliente | `[POR CONFIRMAR]` | — | Pendiente de datos legales |
+| Desarrollador | — | 2026-12-15 | F6 funcional aprobada; pagos Pago Móvil/Binance/Divisa; datos legales/fiscales no requeridos |

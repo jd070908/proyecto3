@@ -32,13 +32,13 @@
 | Admin auth | `access.test.ts` | — | `e2e/admin.spec.ts` | axe login | — |
 | CRUD perfumes | `schemas.test.ts` | `admin.integration.test.ts` | `e2e/admin-crud.spec.ts` | axe panel | — |
 | Marcas/familias | `schemas.test.ts` | FK restrict + unicidad | `e2e/admin-crud.spec.ts` | axe panel | — |
-| FAQ | `schemas.test.ts` | CRUD + auditoría | `e2e/admin-crud.spec.ts` | axe panel | — |
+| FAQ | `schemas.test.ts` | CRUD + auditoría + `faq.integration.test.ts` | `e2e/admin-crud.spec.ts`, `e2e/faq.spec.ts` | axe panel/FAQ | — |
 | Imágenes | `schemas.test.ts` | orden/principal/borrado (metadatos) | `e2e/admin-crud.spec.ts` | — | subida real F4.1 |
 | Publicar/archivar | `schemas.test.ts` | invariantes + `updateTag` vía acción | `e2e/admin-crud.spec.ts`, `e2e/seo.spec.ts` | — | — |
 | 404 de producto | — | — | `e2e/product.spec.ts` (status HTTP real) | — | — |
 | Carrito | `storage.test.ts` | `validate.integration.test.ts` | `e2e/cart.spec.ts` | axe drawer | — |
 | API/entornos | `rate-limit.test.ts` | `validate.integration.test.ts` | `e2e/api.spec.ts` | — | — |
-| Legal/FAQ pública | — | — | — | — | F6 |
+| Legal/FAQ pública | `jsonld.test.ts` | `faq.integration.test.ts` | `e2e/legal.spec.ts`, `e2e/faq.spec.ts` | axe legales/FAQ | — |
 
 ## 3. Unit tests
 
@@ -151,15 +151,16 @@ Flujos cubiertos hoy:
 6. Admin: CRUD de FAQ con orden y publicación.
 7. SEO: metadata/canónica, JSON-LD, sitemap, robots, noindex de filtros,
    publicación y archivado desde admin.
-8. Legal: footer enlaza privacidad/cookies/términos/envíos (contenido borrador).
+8. Legal: footer enlaza privacidad/cookies/términos/envíos; contenido publicado
+   sin “documento en preparación”, métodos de pago y axe.
 9. Productos en borrador/archivados/inexistentes → 404 HTTP real.
 10. Carrito: vacío, agregar desde ficha, persistir tras recargar, editar
-    cantidades, quitar, vaciar, rechazo por stock, checkout `wa.me` y axe del
-    drawer.
+    cantidades, quitar, vaciar, rechazo por stock, nota de pagos, checkout
+    `wa.me` y axe del drawer.
 11. API: `/api/health`, contrato de `/api/cart/validate` (405/415/400/200),
     headers de seguridad y `no-store`.
-12. Pendientes F6/F7: filtros móviles en hoja, FAQ pública, contacto, analítica,
-    CSP completa, Lighthouse y ZAP.
+12. Pendientes F6/F7: filtros móviles en hoja, analytics configurada, CSP
+    completa, Lighthouse y ZAP.
 
 ## 7. Accesibilidad
 
@@ -246,7 +247,8 @@ Antes del release:
 - [ ] Admin crea, edita, publica, archiva y elimina.
 - [ ] Imágenes pesadas y lentas.
 - [ ] WhatsApp abre con el mensaje correcto en móvil y desktop.
-- [ ] Legales y FAQ revisados por el negocio.
+- [x] Legales y FAQ revisados por el negocio (datos fiscales no requeridos,
+      2026-12-15).
 - [ ] Correo de contacto (si aplica) llega.
 - [ ] Analítica registra sin cookies.
 - [ ] Restauración de backup probada.

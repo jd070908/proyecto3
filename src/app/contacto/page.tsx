@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { PAYMENT_METHODS_TEXT } from "@/lib/payments";
 import { siteConfig } from "@/lib/site";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
@@ -62,6 +63,16 @@ export default function ContactPage() {
             <p className="mt-4 text-sm leading-relaxed text-muted">
               El horario de atención se confirmará próximamente. Mientras tanto,
               escribinos por WhatsApp y te respondemos lo antes posible.
+            </p>
+          </div>
+
+          <div className="mt-8 border-t border-line pt-6">
+            <p className="text-[0.58rem] font-semibold tracking-[0.3em] text-gold uppercase">
+              Pagos
+            </p>
+            <p className="mt-4 text-sm leading-relaxed text-muted">
+              {PAYMENT_METHODS_TEXT}. Los datos para pagar y la tasa aplicable, si
+              corresponde, se confirman por WhatsApp al momento del pedido.
             </p>
           </div>
         </div>

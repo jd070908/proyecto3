@@ -531,6 +531,23 @@
   locator de texto o `data-testid` en una vista con PPR/Suspense debe filtrar
   visibles y evitar `.first()` como solución permanente.
 
+### ERR-036 — Aserción e2e de privacidad buscaba una frase que el copy no usaba
+- **Fecha:** 2026-12-15
+- **Fase:** F6
+- **Estado:** corregido
+- **Patrón:** escribir un test e2e con una frase recordada (“almacenamiento
+  local”) mientras el documento final decía “el carrito guarda en tu navegador”.
+- **Síntoma:** `e2e/legal.spec.ts` falló en producción buscando
+  `/almacenamiento local/i` en `/legal/privacidad`; la sección de cookies sí
+  usaba esa frase.
+- **Causa raíz:** la aserción se redactó antes de fijar el texto definitivo de
+  privacidad; la frase existía en otro documento legal.
+- **Fix:** la aserción verifica el texto real de privacidad (“el carrito guarda
+  en tu navegador”). Suite completa en producción: 34 tests verdes.
+- **Prevención:** en tests de contenido legal, usar frases literales del
+  documento o encabezados estables; si el copy cambia, actualizar el test en el
+  mismo cambio.
+
 ## Checklist antes de cada commit
 
 - [ ] No hay secretos ni `.env` en el diff.

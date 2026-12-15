@@ -7,6 +7,7 @@ import { ProductImage } from "@/components/catalog/product-image";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { CART_MAX_QUANTITY } from "@/lib/cart/storage";
 import { formatSizeMl, formatUsd } from "@/lib/money";
+import { PAYMENT_METHODS_TEXT } from "@/lib/payments";
 
 import { useCart } from "./cart-provider";
 
@@ -322,6 +323,10 @@ export function CartDrawer() {
                 </>
               )}
             </div>
+
+            <p className="mt-3 text-xs leading-relaxed text-muted">
+              Pagos: {PAYMENT_METHODS_TEXT}. Los datos se confirman por WhatsApp.
+            </p>
 
             <button
               type="button"

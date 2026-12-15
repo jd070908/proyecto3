@@ -1,8 +1,8 @@
 # Idea en desarrollo — bitácora
 
 - **Etapa:** 2 de 3 — mientras se construye
-- **Actualizado:** 2026-12-14
-- **Fase actual:** F6 parcial + catálogo demo de `IMG/` (F4.1 local)
+- **Actualizado:** 2026-12-15
+- **Fase actual:** F6 funcional completada (legales, FAQ, contacto, pagos, headers/Umami condicional); próximas F4.1 / F7
 
 > Este archivo se actualiza en cada PR. Registra qué se hizo, qué se decidió,
 > qué se bloqueó y qué sigue. No reemplaza a los requisitos ni a los ADRs.
@@ -19,8 +19,8 @@
 | F3 Admin CRUD | ✅ Completada | CRUD de catálogo, taxonomía y FAQ con auditoría |
 | F4 Catálogo público | ✅ Completada | Listado, filtros, búsqueda, ficha, SEO, JSON-LD y 404 HTTP |
 | F4.1 Uploads reales | ⚪ Pendiente | UploadThing, hosts permitidos y fotos reales (bloqueada por token/fotos) |
-| F5 Carrito + WhatsApp | ✅ Completada | Carrito persistente, `/api/cart/validate`, WhatsApp y `/api/health`; número real y pagos pendientes de confirmar |
-| F6 Legal/SEO/FAQ/Analytics | 🟡 Parcial | FAQ pública, contacto demo y headers listos; faltan legales, horario, pagos, courier y analítica configurada |
+| F5 Carrito + WhatsApp | ✅ Completada | Carrito persistente, `/api/cart/validate`, WhatsApp y `/api/health`; métodos de pago confirmados en F6 |
+| F6 Legal/SEO/FAQ/Analytics | ✅ Funcional | Legales informativos sin datos fiscales, FAQ pública, contacto, pagos, headers/HSTS y Umami condicional; restan configuraciones no bloqueantes (horario, courier, Umami/Sentry, CSP nonce) |
 | F7 QA + Release | ⚪ Pendiente | Depende de todo; dominio Q-10 |
 
 ## Bitácora
@@ -483,6 +483,65 @@
 1. Mergear `feat/f6-faq-demo-catalogo` a `develop`.
 2. Esperar datos de negocio para legal/FAQ/pagos/horario o continuar F7 con
    Lighthouse/ZAP/backup y staging.
+
+---
+
+### 2026-12-15 — Pagos confirmados y legales publicados sin datos fiscales
+
+**Respuestas del desarrollador**
+
+- **Pagos (Q-21):** Pago Móvil, Binance y Divisa (de momento).
+- **Datos legales/fiscales (Q-09/Q-23/Q-27):** no hacen falta; no se bloquea F6
+  por razón social, RIF, dirección ni jurisdicción fiscal.
+
+**Hecho**
+
+- **Pagos:**
+  - Constante compartida `src/lib/payments.ts` con
+    `Pago Móvil, Binance y Divisa`.
+  - `/contacto` agrega bloque **Pagos** con los métodos y aclaración de que
+    datos/tasa se confirman por WhatsApp.
+  - El carrito muestra una nota de pagos junto al checkout.
+  - La FAQ del seed actualiza “¿Qué métodos de pago aceptan?” (y en la base
+    local se actualiza la respuesta existente).
+  - No se publican cuentas, credenciales ni tasa fija.
+- **Legales:**
+  - `src/lib/legal.ts` y `LegalPage` publican contenido informativo real para
+    privacidad, cookies, términos y envíos/devoluciones; se elimina el aviso
+    “Documento en preparación”.
+  - Privacidad/cookies reflejan el sitio actual: sin cuentas de clientes,
+    carrito en `localStorage`, compras por WhatsApp, Umami sin cookies y
+    cookies técnicas solo para el panel admin.
+  - Términos incluye métodos de pago, disponibilidad sujeta a confirmación y
+    envíos/cambios coordinados por WhatsApp; no incluye RIF ni razón social.
+  - Envíos/devoluciones evita inventar courier, costos o plazos: se confirman
+    por WhatsApp.
+- **Tests:** nuevo `e2e/legal.spec.ts` (contenido, pagos, enlaces y axe); se
+  amplían `e2e/faq.spec.ts` (pagos en contacto) y `e2e/cart.spec.ts` (nota de
+  pagos en carrito).
+- **Documentación:** preguntas abiertas (Q-09/Q-21/Q-23/Q-27 respondidas),
+  requisitos, features, AGENTS, README y esta bitácora.
+
+**Verificación**
+
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (58),
+  `pnpm test:integration` (44), `pnpm build` y `pnpm test:e2e` en producción
+  (34) pasan.
+
+**Pendientes**
+
+- Horario (Q-20), courier/costos/retiro (Q-22), tienda física (Q-15), analítica
+  sin banner (Q-16), intents (Q-17) y dominio (Q-10).
+- F4.1 UploadThing; configuración real de Umami/Sentry; CSP con nonce; F7
+  (Lighthouse, ZAP, staging y release).
+- Revisión legal profesional recomendada antes de escalar (no bloqueante para
+  el desarrollador).
+
+**Siguiente**
+
+1. Mergear `feat/f6-pagos-legales` a `develop`.
+2. Continuar con F4.1 (si hay token/fotos) o iniciar F7 con lo que no dependa
+   del dominio ni de credenciales externas.
 
 ---
 
