@@ -49,6 +49,8 @@ pnpm test:lighthouse
 | [Preguntas abiertas](docs/00-discovery/preguntas-abiertas.md)  | Decisiones pendientes del desarrollador               |
 | [Modelo de datos](docs/00-discovery/modelo-datos.md)           | Entidades, invariantes ACID, índices y migraciones    |
 | [Catálogo demo](docs/00-discovery/catalogo-demo.md)            | Fragancias de `IMG/`, notas investigadas y fuentes    |
+| [Plan funcional](docs/00-discovery/plan-funcional.md)          | Roadmap de funciones pendientes, dependencias y UI    |
+| [Herramientas UI](docs/metodologia/ui-design-tools.md)         | Flujo con Nano Banana 3 y Google Stitch               |
 | [Features y trazabilidad](docs/features/README.md)             | RF → implementación → tests por fase                  |
 | [Bitácora](docs/ideas/02-idea-en-desarrollo.md)                | Qué se hizo, decisiones, bloqueos y siguiente paso    |
 | [ADRs](docs/adr/README.md)                                     | Decisiones de arquitectura (stack, diseño, catálogo)  |

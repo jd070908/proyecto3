@@ -12,6 +12,7 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | F5 — Carrito, validación y WhatsApp | [f5-carrito-whatsapp.md](f5-carrito-whatsapp.md) | Completada (checkout WhatsApp; pagos confirmados en F6) |
 | F6 — Legal, FAQ pública, contacto y analítica | [f6-legal-faq-analytics.md](f6-legal-faq-analytics.md) | Funcional completada (legales informativos sin datos fiscales, FAQ, contacto, pagos, headers y Umami condicional; restan configuraciones no bloqueantes) |
 | F7 — QA, rendimiento, operación y release | [f7-qa-release.md](f7-qa-release.md) | Parcial (Lighthouse CI, audit y runbooks listos; faltan staging, ZAP, UAT y release) |
+| Plan funcional de pendientes | [plan-funcional.md](../00-discovery/plan-funcional.md) | Planificación (F4.1, Q-17, RF-39/2FA, Q-12, admin, UI/UX) |
 
 ## Trazabilidad de requisitos
 

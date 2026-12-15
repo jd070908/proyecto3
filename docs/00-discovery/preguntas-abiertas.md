@@ -46,6 +46,7 @@
 | Q-20 | ¿Número de WhatsApp y horario de atención? | **Número demo confirmado:** `04249732967` → `584249732967` en `NEXT_PUBLIC_WHATSAPP_PHONE`. Horario: se verá más adelante. | Horario y confirmación del número definitivo antes del lanzamiento |
 | Q-22 | **Envíos**: ¿qué courier (MRW, Zoom, Tealca, otro), cobertura nacional, costo y retiro en tienda? | Nacional con courier; costo a cargo del cliente; retiro si hay local. | F5/F6 |
 | Q-28 | ¿Aceptás que las imágenes de placeholder sean negras/doradas y se reemplacen antes del lanzamiento? | Sí. | F3/F4 (placeholder en uso) |
+| Q-29 | **Herramientas UI:** ¿cómo se accede/exporta Google Stitch y qué modelo exacto corresponde a “Nano Banana 3”? | Coordinar acceso/export y modelo al iniciar la pasada de UI; el agente no tiene integración automática de Stitch. | UI/UX y assets (no bloquea backend) |
 
 ## Implementado con la recomendación (pendiente de confirmación explícita)
 
