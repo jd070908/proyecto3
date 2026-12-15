@@ -8,6 +8,9 @@ const document = legalDocuments.envios;
 export const metadata: Metadata = {
   title: document.title,
   description: document.intro,
+  alternates: {
+    canonical: "/legal/envios",
+  },
   robots: {
     index: false,
     follow: true,

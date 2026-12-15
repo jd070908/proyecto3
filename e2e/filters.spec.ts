@@ -1,0 +1,105 @@
+import { expect, test } from "@playwright/test";
+
+import {
+  cleanupCatalogFixtures,
+  createTestBrand,
+  createTestFamily,
+  createTestProduct,
+  uniqueSuffix,
+} from "./helpers/catalog-fixtures";
+
+test.describe("filtros del catálogo", () => {
+  test("combina marca, tipo y familia con AND y limpia los filtros", async ({ page }) => {
+    const suffix = uniqueSuffix();
+    const brand = await createTestBrand();
+    const oriental = await createTestFamily({ name: "Oriental Filtros E2E" });
+    const fresca = await createTestFamily({ name: "Fresca Filtros E2E" });
+
+    const arabeOriental = await createTestProduct({
+      brand,
+      family: oriental,
+      name: `Árabe oriental filtros ${suffix}`,
+      type: "arabe",
+      notesTop: ["Oud"],
+    });
+    const arabeFresca = await createTestProduct({
+      brand,
+      family: fresca,
+      name: `Árabe fresco filtros ${suffix}`,
+      type: "arabe",
+      notesTop: ["Cítricos"],
+    });
+    const disenadorOriental = await createTestProduct({
+      brand,
+      family: oriental,
+      name: `Diseñador oriental filtros ${suffix}`,
+      type: "disenador",
+      notesTop: ["Iris"],
+    });
+
+    try {
+      await page.goto("/catalogo");
+      const form = page.locator('form[aria-label="Filtrar catálogo"]:visible');
+
+      await form.getByLabel("Marca").selectOption({ label: brand.name });
+      await form.getByLabel("Tipo").selectOption("arabe");
+      await form.getByRole("button", { name: "Aplicar filtros" }).click();
+
+      await expect(page).toHaveURL(new RegExp(`marca=${brand.slug}`));
+      await expect(page).toHaveURL(/tipo=arabe/);
+      await expect(page.getByTestId("catalog-count")).toContainText("2 perfumes");
+      await expect(page.getByText("Árabe oriental filtros")).toBeVisible();
+      await expect(page.getByText("Árabe fresco filtros")).toBeVisible();
+      await expect(page.getByText("Diseñador oriental filtros")).toHaveCount(0);
+
+      const secondForm = page.locator('form[aria-label="Filtrar catálogo"]:visible');
+      await secondForm
+        .getByLabel("Familia olfativa")
+        .selectOption({ label: oriental.name });
+      await secondForm.getByRole("button", { name: "Aplicar filtros" }).click();
+
+      await expect(page).toHaveURL(new RegExp(`familia=${oriental.slug}`));
+      await expect(page).toHaveURL(/tipo=arabe/);
+      await expect(page.getByTestId("catalog-count")).toContainText("1 perfume");
+      await expect(page.getByText("Árabe oriental filtros")).toBeVisible();
+      await expect(page.getByText("Árabe fresco filtros")).toHaveCount(0);
+
+      const thirdForm = page.locator('form[aria-label="Filtrar catálogo"]:visible');
+      await thirdForm.getByRole("link", { name: "Limpiar" }).click();
+
+      await expect(page).toHaveURL(/\/catalogo$/);
+      await expect(page.getByLabel("Marca")).toHaveValue("");
+      await expect(page.getByLabel("Tipo")).toHaveValue("");
+      await expect(page.getByLabel("Familia olfativa")).toHaveValue("");
+      await expect(page.getByText(arabeOriental.name)).toBeVisible();
+      await expect(page.getByText(arabeFresca.name)).toBeVisible();
+      await expect(page.getByText(disenadorOriental.name)).toBeVisible();
+    } finally {
+      await cleanupCatalogFixtures({
+        productIds: [arabeOriental.id, arabeFresca.id, disenadorOriental.id],
+        brandIds: [brand.id],
+        familyIds: [oriental.id, fresca.id],
+      });
+    }
+  });
+
+  test("aplica filtros desde la URL", async ({ page }) => {
+    const brand = await createTestBrand();
+    const family = await createTestFamily();
+    const product = await createTestProduct({ brand, family });
+
+    try {
+      await page.goto(`/catalogo?marca=${brand.slug}&tipo=arabe&familia=${family.slug}`);
+
+      await expect(page.getByTestId("product-card")).toHaveCount(1);
+      await expect(page.getByText(product.name)).toBeVisible();
+      await expect(page.getByTestId("catalog-count")).toContainText("1 perfume");
+    } finally {
+      await cleanupCatalogFixtures({
+        productIds: [product.id],
+        brandIds: [brand.id],
+        familyIds: [family.id],
+      });
+    }
+  });
+});

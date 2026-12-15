@@ -38,12 +38,11 @@ aprobación.
 
 ```
 F0 Descubrimiento ──► F1 Fundaciones ──► F2 Datos + Auth ──► F3 Admin CRUD
-        │                                                            │
-        └──────────── preguntas y aprobaciones ◄─────────────────────┘
-                                                                     ▼
-F7 Release ◄── F6 Legal/SEO/Analytics ◄── F5 Carrito/WhatsApp ◄── F4 Catálogo
-   │
-   └── staging + UAT + merge a main
+                                                                    │
+                                                                    ▼
+F7 Release ◄── F6 Legal/FAQ/Analytics ◄── F5 Carrito/WhatsApp ◄── F4 Catálogo público
+   │                                                                │
+   └── staging + UAT + merge a main                    F4.1 Uploads reales (pendiente)
 ```
 
 Cada fase termina con: tests verdes, documentación actualizada, evidencia y PR
@@ -54,12 +53,12 @@ a `develop`. La promoción a `main` ocurre solo en F7.
 | Capa | Elección | Por qué | Alternativa |
 | --- | --- | --- | --- |
 | Framework | **Next.js (App Router) + React + TypeScript strict** | SSR/ISR para SEO, Server Actions, un solo deploy | Astro + islas (más simple, menos ecosistema admin) |
-| Estilos | **Tailwind CSS v4 + tokens CSS propios + Radix primitives** | Control total del diseño, accesibilidad sin look genérico | CSS Modules, Panda CSS |
+| Estilos | **Tailwind CSS v4 + tokens CSS propios + primitivas accesibles propias** | Control total del diseño, accesibilidad sin look genérico; Radix se evaluará si un componente lo justifica | CSS Modules, Panda CSS |
 | UI | Componentes propios; **no** shadcn por defecto | Evita la estética clonada | shadcn/ui personalizado |
 | ORM | **Drizzle ORM + Drizzle Kit** | SQL-first, tipado, migraciones versionadas, poco runtime | Prisma (más pesado, buen DX) |
 | Base de datos | **PostgreSQL en Neon** | ACID, ramas efímeras para tests, PITR, serverless | Supabase Postgres, RDS |
 | Auth | **Better Auth** (email + contraseña, sesiones en DB, plugin admin) | Seguridad probada, 2FA, sin servicio externo | Auth.js v5, Clerk |
-| Imágenes | **UploadThing** + `next/image` | Subida directa, storage S3, pocas líneas | Cloudinary (transformaciones), R2 |
+| Imágenes | **UploadThing** + `next/image` (F4.1; en F3/F4 placeholders y metadatos) | Subida directa, storage S3, pocas líneas | Cloudinary (transformaciones), R2 |
 | Búsqueda | **Postgres `pg_trgm` + `unaccent`** | Sin servicio extra, suficiente hasta ~5k productos | Algolia, Meilisearch |
 | Rate limit | **Upstash Redis** | Serverless, gratis para el volumen esperado | Redis propio |
 | Email | **Resend** (opcional) | Contacto y alertas; WhatsApp sigue siendo el canal principal | Postmark |
@@ -101,7 +100,9 @@ a `develop`. La promoción a `main` ocurre solo en F7.
 ## 6. Variables de entorno
 
 Todas se documentan en `.env.example` **sin valores reales**. `.env*` está
-ignorado por git. La app valida el entorno con Zod al arrancar.
+ignorado por git. La app valida el entorno con Zod al arrancar
+(`src/lib/env.ts` y `src/lib/env.server.ts`); las variables exclusivas de
+`pnpm db:seed` se validan dentro del script y no afectan el arranque.
 
 | Variable | Ámbito | Uso |
 | --- | --- | --- |
@@ -130,9 +131,17 @@ ignorado por git. La app valida el entorno con Zod al arrancar.
 
 ## 7. Escalabilidad
 
-- **Datos:** índices en `status`, `brand_id`, `family_id`, `type`, `price_cents`;
-  paginación por cursor; búsqueda con `pg_trgm`.
-- **Caché:** ISR + `revalidateTag` al mutar productos; imágenes en CDN.
+- **Datos:** índices en `status`, `brand_id`, `family_id`, `type`, `price_cents`
+  y GIN trigram con `immutable_search_text` para búsqueda sin acentos.
+- **Paginación:** 12 por página en el catálogo público (`?pagina=`, F4); el
+  cursor `(published_at, id)` queda como evolución para catálogos grandes.
+- **Caché:** en F4 el listado y los filtros consultan la base en cada request
+  detrás de `<Suspense>`; la ficha de producto y el sitemap usan `use cache` con
+  etiqueta `catalog` y se invalidan con `updateTag` desde las Server Actions
+  admin. Las imágenes se optimizan con `next/image` (locales) y las externas se
+  sirven sin optimizar hasta configurar UploadThing y `remotePatterns`.
+- **404 de producto:** `src/proxy.ts` verifica el slug publicado para devolver
+  un 404 HTTP real antes del streaming de Cache Components.
 - **Lectura:** Neon escala vertical y con réplicas de lectura si hiciera falta.
 - **Escritura:** las mutaciones admin son de baja frecuencia; transacciones
   cortas y bloqueo optimista evitan cuellos de botella.

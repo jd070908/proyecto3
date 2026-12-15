@@ -1,9 +1,10 @@
 # Requerimientos — SESGO PERFUM
 
-- **Versión:** 0.2 (aprobado para F1)
-- **Fecha:** 2026-12-13
-- **Estado:** Fase 0 cerrada — F1 habilitada
+- **Versión:** 0.3 (actualizada tras F4)
+- **Fecha:** 2026-12-14
+- **Estado:** F0–F4 completadas — F4.1 y F5–F7 pendientes
 - **Basado en:** [plantilla-requerimientos.md](plantilla-requerimientos.md)
+- **Trazabilidad actual:** [docs/features/README.md](../features/README.md)
 - **Decisiones pendientes:** solo las de fases posteriores ([preguntas-abiertas.md](preguntas-abiertas.md))
 
 > Este documento se aprueba antes de escribir código. Los valores marcados
@@ -321,22 +322,26 @@ pagos, envíos y devoluciones.
 
 ## 16. Testing por feature
 
-Ver [testing.md](../metodologia/testing.md). Resumen:
+Ver [testing.md](../metodologia/testing.md) y la matriz de trazabilidad
+[docs/features/README.md](../features/README.md) con los archivos reales por
+requisito. Resumen:
 
 | Feature | Unit | Integración | E2E | A11y |
 | --- | --- | --- | --- | --- |
-| Catálogo y filtros | Filtros/serialización | Query con DB real | Sí | Sí |
-| Ficha de producto | Formato/JSON-LD | Producto publicado | Sí | Sí |
-| Variantes | Precio/stock por tamaño | Variante activa | Sí | Sí |
-| Carrito | Reducer + totales | Validación de precios | Sí | Sí |
-| WhatsApp | Constructor de mensaje | — | Sí | — |
-| Admin auth | Esquema de login | Sesión/rol | Sí | Sí |
-| CRUD perfumes | Zod | Transacción + constraints | Sí | Sí |
-| Admin usuarios | Roles | Invitación/desactivación | Sí | Sí |
-| Imágenes | Validación | Upload/optimización | Sí | — |
-| FAQ | Orden | Publicación | Sí | Sí |
-| SEO | JSON-LD | Sitemap | Sí | — |
-| Legal | — | — | Sí | Sí |
+| Catálogo y filtros | `filters.test.ts` | `catalog.integration.test.ts` | `catalog/filters.spec.ts` | Sí |
+| Búsqueda | normalización de filtros | `catalog.integration.test.ts` (`pg_trgm`) | `search.spec.ts` | Sí |
+| Ficha de producto | `jsonld.test.ts` | `catalog.integration.test.ts` | `product.spec.ts` | Sí |
+| Variantes | `filters`/`jsonld` + integración | variante activa/precio/stock | `product.spec.ts` | Sí |
+| Estados del catálogo | `catalog-states.test.tsx` | — | `catalog.spec.ts` | Sí |
+| Carrito | Reducer + totales | Validación de precios | `cart.spec.ts` | Sí (F5) |
+| WhatsApp | `whatsapp.test.ts` | — | `whatsapp.spec.ts` | — (F5) |
+| Admin auth | `access.test.ts` | sesión/rol | `admin.spec.ts` | Sí |
+| CRUD perfumes | `schemas.test.ts` | `admin.integration.test.ts` | `admin-crud.spec.ts` | Sí |
+| Admin usuarios | Roles | Invitación/desactivación | `admin-users.spec.ts` | Sí (futuro) |
+| Imágenes | `schemas.test.ts` | metadatos/orden/principal | `admin-crud.spec.ts` | — |
+| FAQ | `schemas.test.ts` | CRUD + publicación | `admin-crud.spec.ts` | Sí (pública F6) |
+| SEO | `jsonld.test.ts` | sitemap entries | `seo.spec.ts` | — |
+| Legal | — | — | `home.spec.ts` (enlaces) | Sí (F6 definitivo) |
 
 ## 17. Entornos
 
@@ -370,20 +375,29 @@ squash merge, release etiquetado. **Nunca se commitea en `main`.**
 
 ## 20. Fases
 
-| Fase | Entregable | Criterio de salida |
-| --- | --- | --- |
-| **F0** | Este documento + preguntas + stack + modelo | Aprobado el 2026-12-13 |
-| **F1** | Repo, Next.js, tokens, layout, CI, env, tests base | `pnpm build`, lint y test verdes |
-| **F2** | Esquema, migraciones, seed, auth admin, auditoría | Tests de integración de DB |
-| **F3** | CRUD admin de perfumes/marcas/familias/imágenes/FAQ | E2E admin completo |
-| **F4** | Catálogo público, filtros, ficha, SEO, imágenes | E2E catálogo + Lighthouse |
-| **F5** | Carrito, validación y WhatsApp | E2E compra + unit mensaje |
-| **F6** | Legal, FAQ, contacto, analítica, headers | Revisión legal + a11y |
-| **F7** | QA, staging, carga, seguridad, release | UAT aprobado, merge a `main` |
+| Fase | Entregable | Criterio de salida | Estado |
+| --- | --- | --- | --- |
+| **F0** | Este documento + preguntas + stack + modelo | Aprobado el 2026-12-13 | ✅ |
+| **F1** | Repo, Next.js, tokens, layout, CI, env, tests base | `pnpm build`, lint y test verdes | ✅ |
+| **F2** | Esquema, migraciones, seed, auth admin, auditoría | Tests de integración de DB | ✅ |
+| **F3** | CRUD admin de perfumes/marcas/familias/imágenes/FAQ | E2E admin completo | ✅ |
+| **F4** | Catálogo público, filtros, búsqueda, ficha, SEO, 404 y JSON-LD | E2E catálogo + ficha + SEO + axe | ✅ |
+| **F4.1** | Subida real de imágenes (UploadThing), hosts permitidos y optimización | Validación de MIME/tamaño, alt, reorden y principal en producción | ⚪ Bloqueada por `UPLOADTHING_TOKEN` y fotos reales |
+| **F5** | Carrito, validación y WhatsApp | E2E compra + unit mensaje | ⚪ Bloqueada por Q-20/Q-21 |
+| **F6** | Legal, FAQ pública, contacto, analítica, headers | Revisión legal + a11y | ⚪ Parcialmente bloqueada por Q-09/Q-15/Q-16/Q-22/Q-23/Q-27 |
+| **F7** | QA, staging, carga, seguridad, release | UAT aprobado, merge a `main` | ⚪ Pendiente (dominio Q-10) |
+
+> **Cambio de plan 2026-12-14:** la subida real de imágenes se separa en F4.1
+> porque no hay credenciales de UploadThing ni fotos reales todavía; F4 entrega
+> el catálogo público con placeholders y metadatos. La paginación pública usa
+> `?pagina=` (12 por página) en lugar de cursor para cumplir RF-01. Ver
+> [ADR-0004](../adr/0004-catalogo-publico-cache-busqueda.md) y
+> [ADR-0005](../adr/0005-ajustes-arquitectura-f3-f4.md).
 
 ## 21. Aprobación
 
 | Rol | Nombre | Fecha | Estado |
 | --- | --- | --- | --- |
 | Desarrollador | `[POR CONFIRMAR]` | 2026-12-13 | F0 aprobada; F1 habilitada |
+| Desarrollador | — | 2026-12-14 | F3 y F4 implementadas y verificadas; pendiente confirmación de Q-12/Q-13/Q-14/Q-18/Q-19/Q-28 |
 | Cliente | `[POR CONFIRMAR]` | — | Pendiente de datos legales |

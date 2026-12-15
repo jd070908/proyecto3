@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   title: "Preguntas frecuentes",
   description:
     "Preguntas frecuentes sobre productos, pedidos, pagos, envíos y devoluciones en SESGO PERFUM.",
+  alternates: {
+    canonical: "/faq",
+  },
   robots: {
     index: false,
     follow: true,

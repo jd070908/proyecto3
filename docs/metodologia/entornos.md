@@ -44,10 +44,12 @@ feature → PR → preview (Vercel + Neon branch)
 
 ## 4. Migraciones
 
-1. Se generan con Drizzle Kit y se revisan a mano.
-2. Se aplican en local y test.
+1. Se generan con Drizzle Kit y se revisan a mano (SQL manual con
+   `generate --custom`).
+2. Se aplican en local y test; el build consulta la base, así que **migrar
+   antes de `pnpm build`** (también en CI y Vercel).
 3. Se prueban en una rama Neon con copia de staging.
-4. En producción: backup → migración → smoke tests.
+4. En producción: backup → `pnpm db:migrate` → smoke tests.
 5. Si falla: rollback de app; migración inversa solo si está probada.
 
 ## 5. Smoke tests post-deploy

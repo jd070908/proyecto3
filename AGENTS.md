@@ -382,11 +382,13 @@ Ramas remotas: `main`, `develop`, features y docs.
 
 ## 12. Estado actual y variables de entorno
 
-- **Fases:** F0 y F1 y F2 completas. Siguiente: F3 (CRUD del catálogo en
-  `/admin`).
-- **Pendiente del desarrollador:** completar en `.env.local`
-  `SEED_ADMIN_EMAIL` y `SEED_ADMIN_PASSWORD`, y ejecutar `pnpm db:seed` para
-  crear el owner real.
-- **Preguntas abiertas:** ver `docs/00-discovery/preguntas-abiertas.md`
-  (Q-09, Q-10, Q-12 a Q-23, Q-27, Q-28).
+- **Fases:** F0–F4 completas. Siguiente: F4.1 (subida real de imágenes, bloqueada
+  por `UPLOADTHING_TOKEN`) o F5 (carrito/WhatsApp, bloqueada por Q-20/Q-21).
+- **F4 entregado:** catálogo, filtros, búsqueda, ficha, SEO/JSON-LD, sitemap y
+  404 HTTP; la subida real de imágenes (RF-26) queda en F4.1.
+- **Pendiente del desarrollador:** completar `SEED_ADMIN_EMAIL` y un
+  `SEED_ADMIN_PASSWORD` de al menos 10 caracteres en `.env.local` y correr
+  `pnpm db:seed` para el owner real; configurar `UPLOADTHING_TOKEN` y confirmar
+  Q-12/Q-13/Q-14/Q-18/Q-19/Q-28 al retomar las siguientes fases.
+- **Preguntas abiertas:** ver `docs/00-discovery/preguntas-abiertas.md`.
 - **Regla de oro:** si no está documentado ni confirmado, no se asume.

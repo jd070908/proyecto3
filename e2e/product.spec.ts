@@ -1,0 +1,164 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+import {
+  cleanupCatalogFixtures,
+  createTestBrand,
+  createTestFamily,
+  createTestProduct,
+} from "./helpers/catalog-fixtures";
+
+test.describe("ficha de producto", () => {
+  test("muestra datos, variantes, precio y stock sin exponer cantidad", async ({
+    page,
+  }) => {
+    const brand = await createTestBrand();
+    const family = await createTestFamily();
+    const product = await createTestProduct({
+      brand,
+      family,
+      name: "Oud Mood E2E",
+      description: "Un oud cálido ideal para la noche.",
+      notesTop: ["Oud", "Azafrán"],
+      notesHeart: ["Rosa"],
+      notesBase: ["Ámbar"],
+      gender: "unisex",
+      concentration: "edp",
+      variants: [
+        { sizeMl: 50, priceCents: 4500, stock: 5 },
+        { sizeMl: 100, priceCents: 7500, stock: 0 },
+      ],
+      images: [
+        { alt: "Imagen principal de Oud Mood E2E", isPrimary: true },
+        { alt: "Imagen secundaria de Oud Mood E2E", isPrimary: false },
+      ],
+    });
+
+    try {
+      await page.goto(`/perfumes/${product.slug}`);
+
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(product.name);
+      await expect(page.getByText(brand.name).first()).toBeVisible();
+      await expect(page.getByText(family.name).first()).toBeVisible();
+      await expect(page.getByText("Un oud cálido ideal para la noche.")).toBeVisible();
+      await expect(page.getByText("Oud", { exact: true })).toBeVisible();
+      await expect(page.getByText("Rosa", { exact: true })).toBeVisible();
+      await expect(page.getByText("Ámbar", { exact: true })).toBeVisible();
+      await expect(page.getByTestId("product-gallery").locator("img")).toHaveCount(2);
+
+      const firstVariant = page.getByRole("radio", { name: /50 ml/ });
+      const secondVariant = page.getByRole("radio", { name: /100 ml/ });
+      await expect(firstVariant).toBeChecked();
+      await expect(page.getByTestId("selected-price")).toHaveText("US$ 45.00");
+      await expect(page.getByTestId("selected-availability")).toHaveText("Disponible");
+      await expect(page.getByTestId("product-cta")).toBeEnabled();
+
+      await secondVariant.check();
+      await expect(page.getByTestId("selected-price")).toHaveText("US$ 75.00");
+      await expect(page.getByTestId("selected-availability")).toHaveText("Sin stock");
+      await expect(page.getByTestId("product-cta")).toBeDisabled();
+      await expect(page.getByTestId("product-cta")).toHaveText("Sin stock");
+
+      await expect(page.getByText(/Stock\s+\d+/i)).toHaveCount(0);
+    } finally {
+      await cleanupCatalogFixtures({
+        productIds: [product.id],
+        brandIds: [brand.id],
+        familyIds: [family.id],
+      });
+    }
+  });
+
+  test("deshabilita el CTA cuando todas las variantes están sin stock", async ({
+    page,
+  }) => {
+    const brand = await createTestBrand();
+    const family = await createTestFamily();
+    const product = await createTestProduct({
+      brand,
+      family,
+      name: "Sin stock E2E",
+      variants: [{ sizeMl: 50, priceCents: 4000, stock: 0 }],
+    });
+
+    try {
+      await page.goto(`/perfumes/${product.slug}`);
+
+      await expect(page.getByTestId("selected-availability")).toHaveText("Sin stock");
+      await expect(page.getByTestId("product-cta")).toBeDisabled();
+      await expect(page.getByTestId("product-cta")).toHaveText("Sin stock");
+    } finally {
+      await cleanupCatalogFixtures({
+        productIds: [product.id],
+        brandIds: [brand.id],
+        familyIds: [family.id],
+      });
+    }
+  });
+
+  test("responde 404 para borradores, archivados e inexistentes", async ({ page }) => {
+    const brand = await createTestBrand();
+    const family = await createTestFamily();
+    const draft = await createTestProduct({
+      brand,
+      family,
+      name: "Borrador 404 E2E",
+      status: "draft",
+    });
+    const archived = await createTestProduct({
+      brand,
+      family,
+      name: "Archivado 404 E2E",
+      status: "archived",
+    });
+
+    try {
+      const draftResponse = await page.goto(`/perfumes/${draft.slug}`);
+      expect(draftResponse?.status()).toBe(404);
+      await expect(page.getByRole("heading", { level: 1 })).toContainText("no está");
+
+      const archivedResponse = await page.goto(`/perfumes/${archived.slug}`);
+      expect(archivedResponse?.status()).toBe(404);
+
+      const missingResponse = await page.goto("/perfumes/no-existe-e2e-xyz");
+      expect(missingResponse?.status()).toBe(404);
+    } finally {
+      await cleanupCatalogFixtures({
+        productIds: [draft.id, archived.id],
+        brandIds: [brand.id],
+        familyIds: [family.id],
+      });
+    }
+  });
+
+  test("@a11y la ficha de producto no tiene violaciones críticas", async ({ page }) => {
+    const brand = await createTestBrand();
+    const family = await createTestFamily();
+    const product = await createTestProduct({
+      brand,
+      family,
+      variants: [
+        { sizeMl: 50, priceCents: 4500, stock: 5 },
+        { sizeMl: 100, priceCents: 7500, stock: 0 },
+      ],
+    });
+
+    try {
+      await page.goto(`/perfumes/${product.slug}`);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(product.name);
+
+      const results = await new AxeBuilder({ page }).analyze();
+      const blocking = results.violations.filter(
+        (violation) => violation.impact === "critical" || violation.impact === "serious",
+      );
+
+      expect(blocking).toEqual([]);
+    } finally {
+      await cleanupCatalogFixtures({
+        productIds: [product.id],
+        brandIds: [brand.id],
+        familyIds: [family.id],
+      });
+    }
+  });
+});

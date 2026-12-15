@@ -1,7 +1,7 @@
 # Metodología ODD — SESGO PERFUM
 
 - **Definición adoptada:** *Outcome-Driven Development* (desarrollo guiado por
-  resultados). **Pendiente confirmar Q-01.**
+  resultados). Confirmado en Q-01.
 - **Principio:** no se escribe código hasta que exista un resultado observable,
   un criterio de aceptación y un test que lo demuestre.
 
@@ -104,14 +104,17 @@ Un feature puede empezar solo si:
 
 ## 6. Trazabilidad
 
-| Requisito | Feature doc | Tests | Evidencia |
-| --- | --- | --- | --- |
-| RF-05 | `features/rf-05-filtros.md` | `e2e/filters.spec.ts` | video + CI |
-| RF-14 | `features/rf-14-cart-validate.md` | `integration/cart-validate.test.ts` | CI |
-| RF-20 | `features/rf-20-admin-create.md` | `e2e/admin-products.spec.ts` | captura |
+La matriz completa y actualizada vive en
+[docs/features/README.md](../features/README.md), con un documento por fase en
+`docs/features/`:
 
-La tabla se completa a medida que avanza el proyecto. Un requisito sin test no
-está implementado.
+| Feature | Feature doc | Tests | Evidencia |
+| --- | --- | --- | --- |
+| F3 Admin CRUD | `features/f3-admin-crud.md` | `admin.integration.test.ts`, `admin-crud.spec.ts`, `admin.spec.ts` | CI + bitácora |
+| F4 Catálogo público | `features/f4-catalogo-publico.md` | `filters.test.ts`, `jsonld.test.ts`, `catalog-states.test.tsx`, `catalog.integration.test.ts`, `catalog/filters/search/product/seo.spec.ts` | CI + bitácora |
+
+Regla: un requisito sin test no está implementado; las filas pendientes quedan
+explícitas en la matriz con su fase objetivo (`F4.1`, `F5`, `F6`, `F7`).
 
 ## 7. Preguntas que la IA se hace antes de codificar
 

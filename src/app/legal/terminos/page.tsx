@@ -8,6 +8,9 @@ const document = legalDocuments.terminos;
 export const metadata: Metadata = {
   title: document.title,
   description: document.intro,
+  alternates: {
+    canonical: "/legal/terminos",
+  },
   robots: {
     index: false,
     follow: true,

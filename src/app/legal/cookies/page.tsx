@@ -8,6 +8,9 @@ const document = legalDocuments.cookies;
 export const metadata: Metadata = {
   title: document.title,
   description: document.intro,
+  alternates: {
+    canonical: "/legal/cookies",
+  },
   robots: {
     index: false,
     follow: true,

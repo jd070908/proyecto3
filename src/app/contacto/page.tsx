@@ -14,6 +14,9 @@ export const metadata: Metadata = {
   title: "Contacto",
   description:
     "Contactá a SESGO PERFUM por WhatsApp para asesoría, disponibilidad y pedidos.",
+  alternates: {
+    canonical: "/contacto",
+  },
   robots: {
     index: false,
     follow: true,

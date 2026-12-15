@@ -10,6 +10,7 @@ import { toActionError, toFieldFormState } from "@/lib/admin/errors";
 import type { AdminFormState } from "@/lib/admin/form-types";
 import { requireAdminUser } from "@/lib/admin/guard";
 import { brandSchema, slugify } from "@/lib/admin/schemas";
+import { invalidatePublicCatalog } from "@/lib/catalog/invalidate";
 
 function readBrandForm(formData: FormData) {
   const name = readString(formData, "name");
@@ -28,6 +29,7 @@ function revalidateBrands(brandId?: string) {
   if (brandId) {
     revalidatePath(`/admin/marcas/${brandId}`);
   }
+  invalidatePublicCatalog();
 }
 
 export async function createBrandAction(

@@ -38,13 +38,9 @@ export const metadata: Metadata = {
     "fragancias de lujo",
     "SESGO PERFUM",
   ],
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     type: "website",
     locale: "es_VE",
-    url: "/",
     siteName: siteConfig.name,
     title: "SESGO PERFUM — Perfumería árabe y de diseñador",
     description: siteConfig.description,

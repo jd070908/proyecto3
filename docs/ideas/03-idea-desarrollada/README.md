@@ -1,27 +1,27 @@
 # Wiki — SESGO PERFUM desarrollado
 
 - **Etapa:** 3 de 3 — cuando la idea ya está construida
-- **Estado:** vacía hasta completar las fases
+- **Estado:** parcial — F0–F4 documentadas; F4.1 y F5–F7 pendientes
+- **Actualizado:** 2026-12-14
 
-> Esta wiki es el manual operativo del proyecto terminado: cómo funciona, cómo
-> se mantiene y cómo se resuelven problemas. Cada página se completa al cerrar
-> la fase correspondiente.
+> Esta wiki es el manual operativo del proyecto. Cada página se completa al
+> cerrar la fase correspondiente; las pendientes indican su bloqueo.
 
 ---
 
 ## Índice
 
-| Página | Contenido | Se completa en |
-| --- | --- | --- |
-| `arquitectura.md` | Capas, carpetas, decisiones y flujos | F1 |
-| `modelo-datos.md` | Tablas, relaciones e invariantes finales | F2 |
-| `admin.md` | Login, roles, CRUD, imágenes y auditoría | F3 |
-| `catalogo.md` | Filtros, búsqueda, paginación y SEO | F4 |
-| `carrito-whatsapp.md` | Estado, validación y mensaje | F5 |
-| `legal-seo.md` | Páginas legales, metadata y datos estructurados | F6 |
-| `operaciones.md` | Deploy, backups, monitoreo y rollback | F7 |
-| `troubleshooting.md` | Errores conocidos y solución | Continuo |
-| `glosario.md` | Términos del dominio y del stack | F1 |
+| Página | Contenido | Fase | Estado |
+| --- | --- | --- | --- |
+| [arquitectura.md](arquitectura.md) | Capas, carpetas, decisiones, env y flujos | F1/F4 | vigente |
+| [modelo-datos.md](modelo-datos.md) | Tablas, relaciones, invariantes, migraciones | F2/F4 | vigente |
+| [admin.md](admin.md) | Login, roles, CRUD, imágenes, auditoría | F3 | vigente (uploads reales F4.1) |
+| [catalogo.md](catalogo.md) | Filtros, búsqueda, paginación, caché y SEO | F4 | vigente |
+| [carrito-whatsapp.md](carrito-whatsapp.md) | Estado, validación y mensaje | F5 | pendiente — Q-20/Q-21 |
+| [legal-seo.md](legal-seo.md) | Legales, metadata, JSON-LD, FAQ pública y analítica | F6 | parcial — Q-09/Q-15/Q-16/Q-22/Q-23/Q-27 |
+| [operaciones.md](operaciones.md) | Deploy, backups, monitoreo y rollback | F7 | pendiente — Q-10 |
+| [troubleshooting.md](troubleshooting.md) | Errores conocidos y solución | continuo | vigente |
+| [glosario.md](glosario.md) | Términos del dominio y del stack | continuo | vigente |
 
 ## Convenciones de la wiki
 
@@ -30,13 +30,5 @@
 - Los enlaces internos son relativos.
 - Si una página queda obsoleta, se marca `obsoleto` y se enlaza el reemplazo.
 - Los secretos se referencian por nombre, nunca por valor.
-
-## Cómo se genera
-
-Al cerrar cada fase:
-
-1. Se copia la documentación técnica relevante.
-2. Se resume el “cómo funciona” en lenguaje claro.
-3. Se agregan troubleshooting y decisiones.
-4. Se revisa que los enlaces y comandos funcionen.
-5. Se actualiza este índice.
+- La documentación de descubrimiento, ADRs, bitácora y logs sigue siendo la
+  fuente de verdad; la wiki resume cómo opera el sistema construido.

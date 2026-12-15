@@ -85,9 +85,10 @@ Mientras no haya fotos reales:
 
 | Fase | Activos |
 | --- | --- |
-| F1 | Logo procesado, favicon, OG default, hero placeholder |
-| F3 | Placeholders de producto, flujo de upload, validación de `alt` |
-| F4 | Fotos reales de catálogo (el cliente las aporta), optimización |
+| F1 | Logo procesado (`public/img/brand/sesgo-logo.jpg`), favicon, OG default, hero placeholder |
+| F3 | Placeholder de producto (`public/img/products/placeholder.jpg`), validación de `alt` y metadatos de imagen |
+| F4 | Render de imágenes en catálogo y ficha con `next/image`; URLs externas `unoptimized` hasta F4.1 |
+| F4.1 | Subida real a UploadThing, hosts permitidos en `next.config.ts` y fotos reales aportadas por el cliente |
 | F5 | Íconos de carrito/WhatsApp (SVG propios) |
 | F6 | Texturas/ilustraciones legales y FAQ (opcionales) |
 | F7 | OG por producto, auditoría de peso y LCP |
@@ -102,9 +103,11 @@ Mientras no haya fotos reales:
 
 ## 8. Reglas técnicas
 
-- `next/image` obligatorio; nunca `<img>` suelto en producto.
+- `next/image` obligatorio en producto salvo URLs externas sin configurar, que
+  se sirven con `unoptimized` hasta F4.1.
 - `sizes` correcto según grilla para evitar descargas gigantes en móvil.
-- `priority` solo en la imagen LCP de la ficha.
+- `preload` solo en la imagen LCP de la ficha (el antiguo `priority` está
+  deprecado en Next 16).
 - No se aceptan SVG subidos por admin (riesgo XSS).
 - Re-encode en el servidor antes de publicar.
 - Nada de nombres con espacios ni mayúsculas.

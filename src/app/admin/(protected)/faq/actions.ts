@@ -10,6 +10,7 @@ import { createFaq, deleteFaq, updateFaq } from "@/lib/admin/faqs";
 import type { AdminFormState } from "@/lib/admin/form-types";
 import { requireAdminUser } from "@/lib/admin/guard";
 import { faqSchema } from "@/lib/admin/schemas";
+import { invalidatePublicCatalog } from "@/lib/catalog/invalidate";
 
 function readFaqForm(formData: FormData) {
   return {
@@ -27,6 +28,7 @@ function revalidateFaqs(faqId?: string) {
   if (faqId) {
     revalidatePath(`/admin/faq/${faqId}`);
   }
+  invalidatePublicCatalog();
 }
 
 export async function createFaqAction(

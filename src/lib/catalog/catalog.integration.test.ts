@@ -1,0 +1,356 @@
+import { randomUUID } from "node:crypto";
+
+import { eq, sql } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/postgres-js";
+import { migrate } from "drizzle-orm/postgres-js/migrator";
+import postgres from "postgres";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+
+import * as schema from "@/db/schema";
+
+import { normalizeCatalogFilters, parseCatalogFilters } from "./filters";
+import {
+  getCatalogProductBySlug,
+  listCatalogFilterOptions,
+  listCatalogProducts,
+  listPublishedProductSlugs,
+  listPublishedProductSitemapEntries,
+} from "./queries";
+
+const connectionString = process.env.TEST_DATABASE_URL;
+
+if (!connectionString) {
+  throw new Error("TEST_DATABASE_URL no está definida. Agregala en .env.local.");
+}
+
+const client = postgres(connectionString, { prepare: false, max: 1 });
+const db = drizzle(client, { schema });
+
+let brandId: string;
+let familyId: string;
+let otherBrandId: string;
+let otherFamilyId: string;
+
+async function resetDatabase() {
+  await db.execute(sql`
+    TRUNCATE TABLE
+      audit_log,
+      product_images,
+      product_variants,
+      products,
+      brands,
+      olfactory_families,
+      faqs,
+      session,
+      account,
+      verification,
+      "user"
+    RESTART IDENTITY CASCADE
+  `);
+
+  const [brand] = await db
+    .insert(schema.brands)
+    .values({ name: "Lattafa", slug: "lattafa" })
+    .returning();
+  const [otherBrand] = await db
+    .insert(schema.brands)
+    .values({ name: "Dior", slug: "dior" })
+    .returning();
+  const [family] = await db
+    .insert(schema.olfactoryFamilies)
+    .values({ name: "Oriental", slug: "oriental" })
+    .returning();
+  const [otherFamily] = await db
+    .insert(schema.olfactoryFamilies)
+    .values({ name: "Fresca", slug: "fresca" })
+    .returning();
+
+  brandId = brand.id;
+  otherBrandId = otherBrand.id;
+  familyId = family.id;
+  otherFamilyId = otherFamily.id;
+}
+
+type ProductFixture = {
+  name: string;
+  slug: string;
+  brandId?: string;
+  familyId?: string;
+  type?: "arabe" | "disenador";
+  status?: "draft" | "published" | "archived";
+  publishedAt?: Date | null;
+  description?: string | null;
+  notesTop?: string[];
+  variants?: {
+    sizeMl: number;
+    priceCents: number;
+    stock: number;
+    sku?: string;
+    isActive?: boolean;
+  }[];
+  images?: { alt: string; position?: number; isPrimary?: boolean }[];
+};
+
+async function insertFixture(fixture: ProductFixture) {
+  const [product] = await db
+    .insert(schema.products)
+    .values({
+      name: fixture.name,
+      slug: fixture.slug,
+      brandId: fixture.brandId ?? brandId,
+      familyId: fixture.familyId ?? familyId,
+      type: fixture.type ?? "arabe",
+      status: fixture.status ?? "published",
+      publishedAt:
+        fixture.status === "draft"
+          ? null
+          : (fixture.publishedAt ?? new Date("2026-12-13T12:00:00Z")),
+      description: fixture.description ?? "Descripción de prueba.",
+      notesTop: fixture.notesTop ?? ["Oud"],
+      notesHeart: ["Rosa"],
+      notesBase: ["Ámbar"],
+    })
+    .returning();
+
+  const variants = fixture.variants ?? [
+    { sizeMl: 50, priceCents: 4500, stock: 5, sku: `SKU-${randomUUID()}` },
+  ];
+
+  for (const variant of variants) {
+    await db.insert(schema.productVariants).values({
+      productId: product.id,
+      sizeMl: variant.sizeMl,
+      priceCents: variant.priceCents,
+      stock: variant.stock,
+      sku: variant.sku ?? `SKU-${randomUUID()}`,
+      isActive: variant.isActive ?? true,
+    });
+  }
+
+  const images = fixture.images ?? [{ alt: `Imagen de ${fixture.name}` }];
+  for (const [index, image] of images.entries()) {
+    await db.insert(schema.productImages).values({
+      productId: product.id,
+      storageKey: `products/test/${randomUUID()}`,
+      url: "/img/products/placeholder.jpg",
+      alt: image.alt,
+      position: image.position ?? index,
+      isPrimary: image.isPrimary ?? index === 0,
+    });
+  }
+
+  return product;
+}
+
+beforeAll(async () => {
+  await migrate(db, { migrationsFolder: "./drizzle" });
+});
+
+beforeEach(async () => {
+  await resetDatabase();
+});
+
+afterAll(async () => {
+  await client.end();
+});
+
+describe("consultas públicas del catálogo", () => {
+  it("solo devuelve productos publicados con precio mínimo y disponibilidad", async () => {
+    await insertFixture({ name: "Oud Mood", slug: "publicado" });
+    await insertFixture({ name: "Borrador", slug: "borrador", status: "draft" });
+    await insertFixture({ name: "Archivado", slug: "archivado", status: "archived" });
+
+    const page = await listCatalogProducts(db, { page: 1 });
+
+    expect(page.total).toBe(1);
+    expect(page.items).toHaveLength(1);
+    expect(page.items[0]).toMatchObject({
+      name: "Oud Mood",
+      slug: "publicado",
+      brandName: "Lattafa",
+      familyName: "Oriental",
+      priceFromCents: 4500,
+      variantCount: 1,
+      inStock: true,
+      primaryImage: { url: "/img/products/placeholder.jpg" },
+    });
+    expect(page.items[0]).not.toHaveProperty("stock");
+  });
+
+  it("combina filtros de marca, tipo y familia con AND", async () => {
+    await insertFixture({ name: "Árabe oriental", slug: "arabe-oriental" });
+    await insertFixture({
+      name: "Árabe fresco",
+      slug: "arabe-fresco",
+      familyId: otherFamilyId,
+    });
+    await insertFixture({
+      name: "Diseñador oriental",
+      slug: "disenador-oriental",
+      brandId: otherBrandId,
+      type: "disenador",
+    });
+
+    const byBrand = await listCatalogProducts(
+      db,
+      parseCatalogFilters({ marca: "lattafa" }),
+    );
+    expect(byBrand.items.map((item) => item.slug).sort()).toEqual([
+      "arabe-fresco",
+      "arabe-oriental",
+    ]);
+
+    const combined = await listCatalogProducts(
+      db,
+      parseCatalogFilters({
+        marca: "lattafa",
+        tipo: "arabe",
+        familia: "oriental",
+      }),
+    );
+    expect(combined.items.map((item) => item.slug)).toEqual(["arabe-oriental"]);
+
+    const designer = await listCatalogProducts(
+      db,
+      parseCatalogFilters({ tipo: "disenador" }),
+    );
+    expect(designer.items.map((item) => item.slug)).toEqual(["disenador-oriental"]);
+  });
+
+  it("busca por nombre o marca sin distinguir mayúsculas ni acentos", async () => {
+    await insertFixture({ name: "J'adore", slug: "dior-jadore", brandId: otherBrandId });
+    await insertFixture({ name: "Sauvage", slug: "dior-sauvage", brandId: otherBrandId });
+    await insertFixture({ name: "Ámbar Real", slug: "lattafa-ambar" });
+
+    const byName = await listCatalogProducts(
+      db,
+      normalizeCatalogFilters({ q: "JADORE" }),
+    );
+    expect(byName.items.map((item) => item.slug)).toEqual(["dior-jadore"]);
+
+    const byAccent = await listCatalogProducts(
+      db,
+      normalizeCatalogFilters({ q: "ambar" }),
+    );
+    expect(byAccent.items.map((item) => item.slug)).toEqual(["lattafa-ambar"]);
+
+    const byBrand = await listCatalogProducts(
+      db,
+      normalizeCatalogFilters({ q: "lattafa" }),
+    );
+    expect(byBrand.items.map((item) => item.slug)).toEqual(["lattafa-ambar"]);
+
+    const withWildcard = await listCatalogProducts(
+      db,
+      normalizeCatalogFilters({ q: "%" }),
+    );
+    expect(withWildcard.total).toBe(0);
+  });
+
+  it("pagina de 12 en 12 sin duplicados y ordena por publicación", async () => {
+    for (let index = 0; index < 13; index += 1) {
+      await insertFixture({
+        name: `Perfume ${String(index).padStart(2, "0")}`,
+        slug: `perfume-${String(index).padStart(2, "0")}`,
+        publishedAt: new Date(Date.UTC(2026, 11, 1, 12, index)),
+      });
+    }
+
+    const first = await listCatalogProducts(db, { page: 1 });
+    const second = await listCatalogProducts(db, { page: 2 });
+    const third = await listCatalogProducts(db, { page: 3 });
+
+    expect(first.total).toBe(13);
+    expect(first.pageCount).toBe(2);
+    expect(first.items).toHaveLength(12);
+    expect(second.items).toHaveLength(1);
+    expect(third.items).toHaveLength(0);
+
+    const allSlugs = [...first.items, ...second.items].map((item) => item.slug);
+    expect(new Set(allSlugs).size).toBe(13);
+    expect(allSlugs[0]).toBe("perfume-12");
+    expect(allSlugs[12]).toBe("perfume-00");
+  });
+
+  it("arma la ficha solo con variantes activas y precios mayores a cero", async () => {
+    await insertFixture({
+      name: "Oud Mood",
+      slug: "lattafa-oud-mood",
+      variants: [
+        { sizeMl: 100, priceCents: 7500, stock: 0 },
+        { sizeMl: 50, priceCents: 4500, stock: 4 },
+        { sizeMl: 30, priceCents: 0, stock: 4 },
+        { sizeMl: 200, priceCents: 12000, stock: 2, isActive: false },
+      ],
+      images: [
+        { alt: "Imagen principal", isPrimary: true, position: 0 },
+        { alt: "Imagen secundaria", isPrimary: false, position: 1 },
+      ],
+    });
+    await insertFixture({ name: "Borrador", slug: "solo-borrador", status: "draft" });
+    await insertFixture({
+      name: "Archivado",
+      slug: "solo-archivado",
+      status: "archived",
+    });
+
+    const detail = await getCatalogProductBySlug(db, "lattafa-oud-mood");
+
+    expect(detail).not.toBeNull();
+    expect(detail?.variants).toEqual([
+      { id: expect.any(String), sizeMl: 50, priceCents: 4500, available: true },
+      { id: expect.any(String), sizeMl: 100, priceCents: 7500, available: false },
+    ]);
+    expect(detail?.variants[0]).not.toHaveProperty("stock");
+    expect(detail?.images[0]?.alt).toBe("Imagen principal");
+    expect(detail?.images[1]?.isPrimary).toBe(false);
+
+    expect(await getCatalogProductBySlug(db, "solo-borrador")).toBeNull();
+    expect(await getCatalogProductBySlug(db, "solo-archivado")).toBeNull();
+    expect(await getCatalogProductBySlug(db, "no-existe")).toBeNull();
+  });
+
+  it("lista solo marcas y familias con productos publicados", async () => {
+    await insertFixture({ name: "Oud Mood", slug: "oud-mood" });
+    await insertFixture({
+      name: "Sauvage",
+      slug: "sauvage",
+      brandId: otherBrandId,
+      familyId: otherFamilyId,
+      status: "draft",
+    });
+
+    const options = await listCatalogFilterOptions(db);
+
+    expect(options.brands).toEqual([{ name: "Lattafa", slug: "lattafa" }]);
+    expect(options.families).toEqual([{ name: "Oriental", slug: "oriental" }]);
+  });
+
+  it("expone slugs y entradas de sitemap solo de publicados", async () => {
+    await insertFixture({ name: "Oud Mood", slug: "oud-mood" });
+    await insertFixture({ name: "Borrador", slug: "borrador", status: "draft" });
+    await insertFixture({ name: "Archivado", slug: "archivado", status: "archived" });
+
+    expect(await listPublishedProductSlugs(db)).toEqual(["oud-mood"]);
+    const entries = await listPublishedProductSitemapEntries(db);
+    expect(entries.map((entry) => entry.slug)).toEqual(["oud-mood"]);
+    expect(typeof entries[0]?.updatedAt).toBe("string");
+  });
+
+  it("soporta actualizar el estado y ver el cambio en consultas", async () => {
+    const product = await insertFixture({
+      name: "Oud Mood",
+      slug: "oud-mood",
+      status: "draft",
+    });
+
+    expect((await listCatalogProducts(db, { page: 1 })).total).toBe(0);
+
+    await db
+      .update(schema.products)
+      .set({ status: "published", publishedAt: new Date() })
+      .where(eq(schema.products.id, product.id));
+
+    expect((await listCatalogProducts(db, { page: 1 })).total).toBe(1);
+  });
+});

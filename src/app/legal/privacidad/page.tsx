@@ -8,6 +8,9 @@ const document = legalDocuments.privacidad;
 export const metadata: Metadata = {
   title: document.title,
   description: document.intro,
+  alternates: {
+    canonical: "/legal/privacidad",
+  },
   robots: {
     index: false,
     follow: true,
