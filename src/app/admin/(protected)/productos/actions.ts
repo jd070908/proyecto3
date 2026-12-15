@@ -1,0 +1,478 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+
+import { db } from "@/db/client";
+import { readCheckbox, readId, readString, readVersion } from "@/lib/admin/action-utils";
+import { toActionError, toFieldFormState } from "@/lib/admin/errors";
+import type { AdminFormState } from "@/lib/admin/form-types";
+import { requireAdminUser } from "@/lib/admin/guard";
+import {
+  archiveProduct,
+  createImage,
+  createProduct,
+  createVariant,
+  deleteImage,
+  deleteProduct,
+  deleteVariant,
+  moveImage,
+  publishProduct,
+  setPrimaryImage,
+  unpublishProduct,
+  updateImage,
+  updateProduct,
+  updateVariant,
+} from "@/lib/admin/products";
+import { imageSchema, productSchema, slugify, variantSchema } from "@/lib/admin/schemas";
+
+function readProductForm(formData: FormData) {
+  const name = readString(formData, "name");
+  const slug = readString(formData, "slug") || slugify(name);
+
+  return {
+    name,
+    slug,
+    brandId: readString(formData, "brandId"),
+    familyId: readString(formData, "familyId"),
+    type: readString(formData, "type"),
+    gender: readString(formData, "gender"),
+    concentration: readString(formData, "concentration"),
+    notesTop: readString(formData, "notesTop"),
+    notesHeart: readString(formData, "notesHeart"),
+    notesBase: readString(formData, "notesBase"),
+    description: readString(formData, "description"),
+    featured: readCheckbox(formData, "featured"),
+  };
+}
+
+function readVariantForm(formData: FormData) {
+  return {
+    sizeMl: readString(formData, "sizeMl"),
+    priceCents: readString(formData, "priceCents"),
+    stock: readString(formData, "stock"),
+    sku: readString(formData, "sku"),
+    isActive: readCheckbox(formData, "isActive"),
+  };
+}
+
+function readImageForm(formData: FormData) {
+  return {
+    url: readString(formData, "url"),
+    alt: readString(formData, "alt"),
+    isPrimary: readCheckbox(formData, "isPrimary"),
+  };
+}
+
+function combineFieldStates(...states: AdminFormState[]): AdminFormState {
+  const fieldErrors: Record<string, string[]> = {};
+
+  for (const state of states) {
+    if (state?.fieldErrors) {
+      Object.assign(fieldErrors, state.fieldErrors);
+    }
+  }
+
+  return {
+    ok: false,
+    error: "Revisá los campos marcados.",
+    fieldErrors,
+  };
+}
+
+function revalidateProductPaths(productId?: string) {
+  revalidatePath("/admin");
+  revalidatePath("/admin/productos");
+  if (productId) {
+    revalidatePath(`/admin/productos/${productId}`);
+  }
+}
+
+function invalidProductId(): AdminFormState {
+  return { ok: false, error: "El producto indicado no es válido." };
+}
+
+function invalidVersion(): AdminFormState {
+  return { ok: false, error: "La versión enviada no es válida. Recargá la página." };
+}
+
+export async function createProductAction(
+  _previous: AdminFormState,
+  formData: FormData,
+): Promise<AdminFormState> {
+  const actor = await requireAdminUser();
+  const productParsed = productSchema.safeParse(readProductForm(formData));
+  const variantParsed = variantSchema.safeParse(readVariantForm(formData));
+
+  if (!productParsed.success || !variantParsed.success) {
+    return combineFieldStates(
+      productParsed.success ? null : toFieldFormState(productParsed.error),
+      variantParsed.success ? null : toFieldFormState(variantParsed.error),
+    );
+  }
+
+  const result = await createProduct(db, actor.id, {
+    product: productParsed.data,
+    variant: variantParsed.data,
+  });
+
+  if (!result.ok) {
+    return toActionError(result);
+  }
+
+  revalidateProductPaths(result.data.id);
+  redirect(`/admin/productos/${result.data.id}`);
+}
+
+export async function updateProductAction(
+  _previous: AdminFormState,
+  formData: FormData,
+): Promise<AdminFormState> {
+  const actor = await requireAdminUser();
+  const productId = readId(formData, "id");
+  const version = readVersion(formData);
+
+  if (!productId) {
+    return invalidProductId();
+  }
+  if (!version) {
+    return invalidVersion();
+  }
+
+  const parsed = productSchema.safeParse(readProductForm(formData));
+
+  if (!parsed.success) {
+    return toFieldFormState(parsed.error);
+  }
+
+  const result = await updateProduct(db, actor.id, productId, version, parsed.data);
+
+  if (!result.ok) {
+    return toActionError(result);
+  }
+
+  revalidateProductPaths(productId);
+  return { ok: true, message: "Datos del producto actualizados." };
+}
+
+async function runProductStatusAction(
+  formData: FormData,
+  action: (
+    database: typeof db,
+    actorId: string,
+    productId: string,
+    version: number,
+  ) => ReturnType<typeof publishProduct>,
+  successMessage: string,
+): Promise<AdminFormState> {
+  const actor = await requireAdminUser();
+  const productId = readId(formData, "id");
+  const version = readVersion(formData);
+
+  if (!productId) {
+    return invalidProductId();
+  }
+  if (!version) {
+    return invalidVersion();
+  }
+
+  const result = await action(db, actor.id, productId, version);
+
+  if (!result.ok) {
+    return toActionError(result);
+  }
+
+  revalidateProductPaths(productId);
+  return { ok: true, message: successMessage };
+}
+
+export async function publishProductAction(
+  _previous: AdminFormState,
+  formData: FormData,
+): Promise<AdminFormState> {
+  return runProductStatusAction(formData, publishProduct, "Producto publicado.");
+}
+
+export async function unpublishProductAction(
+  _previous: AdminFormState,
+  formData: FormData,
+): Promise<AdminFormState> {
+  return runProductStatusAction(
+    formData,
+    unpublishProduct,
+    "El producto volvió a borrador.",
+  );
+}
+
+export async function archiveProductAction(
+  _previous: AdminFormState,
+  formData: FormData,
+): Promise<AdminFormState> {
+  return runProductStatusAction(formData, archiveProduct, "Producto archivado.");
+}
+
+export async function deleteProductAction(
+  _previous: AdminFormState,
+  formData: FormData,
+): Promise<AdminFormState> {
+  const actor = await requireAdminUser();
+  const productId = readId(formData, "id");
+
+  if (!productId) {
+    return invalidProductId();
+  }
+
+  const result = await deleteProduct(
+    db,
+    actor.id,
+    productId,
+    readString(formData, "confirmation"),
+  );
+
+  if (!result.ok) {
+    return toActionError(result);
+  }
+
+  revalidateProductPaths();
+  redirect("/admin/productos");
+}
+
+export async function createVariantAction(
+  _previous: AdminFormState,
+  formData: FormData,
+): Promise<AdminFormState> {
+  const actor = await requireAdminUser();
+  const productId = readId(formData, "productId");
+
+  if (!productId) {
+    return invalidProductId();
+  }
+
+  const parsed = variantSchema.safeParse(readVariantForm(formData));
+
+  if (!parsed.success) {
+    return toFieldFormState(parsed.error);
+  }
+
+  const result = await createVariant(db, actor.id, productId, parsed.data);
+
+  if (!result.ok) {
+    return toActionError(result);
+  }
+
+  revalidateProductPaths(productId);
+  return { ok: true, message: "Variante agregada." };
+}
+
+export async function updateVariantAction(
+  _previous: AdminFormState,
+  formData: FormData,
+): Promise<AdminFormState> {
+  const actor = await requireAdminUser();
+  const productId = readId(formData, "productId");
+  const variantId = readId(formData, "id");
+  const version = readVersion(formData);
+
+  if (!productId) {
+    return invalidProductId();
+  }
+  if (!variantId) {
+    return { ok: false, error: "La variante indicada no es válida." };
+  }
+  if (!version) {
+    return invalidVersion();
+  }
+
+  const parsed = variantSchema.safeParse(readVariantForm(formData));
+
+  if (!parsed.success) {
+    return toFieldFormState(parsed.error);
+  }
+
+  const result = await updateVariant(db, actor.id, variantId, version, parsed.data);
+
+  if (!result.ok) {
+    return toActionError(result);
+  }
+
+  revalidateProductPaths(productId);
+  return { ok: true, message: "Variante actualizada." };
+}
+
+export async function deleteVariantAction(
+  _previous: AdminFormState,
+  formData: FormData,
+): Promise<AdminFormState> {
+  const actor = await requireAdminUser();
+  const productId = readId(formData, "productId");
+  const variantId = readId(formData, "id");
+
+  if (!productId) {
+    return invalidProductId();
+  }
+  if (!variantId) {
+    return { ok: false, error: "La variante indicada no es válida." };
+  }
+
+  if (readString(formData, "confirmation") !== "ELIMINAR") {
+    return {
+      ok: false,
+      error: "Escribí ELIMINAR para confirmar la eliminación.",
+      fieldErrors: { confirmation: ["La confirmación no coincide."] },
+    };
+  }
+
+  const result = await deleteVariant(db, actor.id, variantId);
+
+  if (!result.ok) {
+    return toActionError(result);
+  }
+
+  revalidateProductPaths(productId);
+  return { ok: true, message: "Variante eliminada." };
+}
+
+export async function createImageAction(
+  _previous: AdminFormState,
+  formData: FormData,
+): Promise<AdminFormState> {
+  const actor = await requireAdminUser();
+  const productId = readId(formData, "productId");
+
+  if (!productId) {
+    return invalidProductId();
+  }
+
+  const parsed = imageSchema.safeParse(readImageForm(formData));
+
+  if (!parsed.success) {
+    return toFieldFormState(parsed.error);
+  }
+
+  const result = await createImage(db, actor.id, productId, parsed.data);
+
+  if (!result.ok) {
+    return toActionError(result);
+  }
+
+  revalidateProductPaths(productId);
+  return { ok: true, message: "Imagen agregada." };
+}
+
+export async function updateImageAction(
+  _previous: AdminFormState,
+  formData: FormData,
+): Promise<AdminFormState> {
+  const actor = await requireAdminUser();
+  const productId = readId(formData, "productId");
+  const imageId = readId(formData, "id");
+
+  if (!productId) {
+    return invalidProductId();
+  }
+  if (!imageId) {
+    return { ok: false, error: "La imagen indicada no es válida." };
+  }
+
+  const parsed = imageSchema.safeParse(readImageForm(formData));
+
+  if (!parsed.success) {
+    return toFieldFormState(parsed.error);
+  }
+
+  const result = await updateImage(db, actor.id, imageId, parsed.data);
+
+  if (!result.ok) {
+    return toActionError(result);
+  }
+
+  revalidateProductPaths(productId);
+  return { ok: true, message: "Imagen actualizada." };
+}
+
+export async function setPrimaryImageAction(
+  _previous: AdminFormState,
+  formData: FormData,
+): Promise<AdminFormState> {
+  const actor = await requireAdminUser();
+  const productId = readId(formData, "productId");
+  const imageId = readId(formData, "id");
+
+  if (!productId) {
+    return invalidProductId();
+  }
+  if (!imageId) {
+    return { ok: false, error: "La imagen indicada no es válida." };
+  }
+
+  const result = await setPrimaryImage(db, actor.id, imageId);
+
+  if (!result.ok) {
+    return toActionError(result);
+  }
+
+  revalidateProductPaths(productId);
+  return { ok: true, message: "Imagen principal actualizada." };
+}
+
+export async function moveImageAction(
+  _previous: AdminFormState,
+  formData: FormData,
+): Promise<AdminFormState> {
+  const actor = await requireAdminUser();
+  const productId = readId(formData, "productId");
+  const imageId = readId(formData, "id");
+  const direction = readString(formData, "direction");
+
+  if (!productId) {
+    return invalidProductId();
+  }
+  if (!imageId) {
+    return { ok: false, error: "La imagen indicada no es válida." };
+  }
+  if (direction !== "up" && direction !== "down") {
+    return { ok: false, error: "La dirección indicada no es válida." };
+  }
+
+  const result = await moveImage(db, actor.id, imageId, direction);
+
+  if (!result.ok) {
+    return toActionError(result);
+  }
+
+  revalidateProductPaths(productId);
+  return { ok: true, message: "Orden actualizado." };
+}
+
+export async function deleteImageAction(
+  _previous: AdminFormState,
+  formData: FormData,
+): Promise<AdminFormState> {
+  const actor = await requireAdminUser();
+  const productId = readId(formData, "productId");
+  const imageId = readId(formData, "id");
+
+  if (!productId) {
+    return invalidProductId();
+  }
+  if (!imageId) {
+    return { ok: false, error: "La imagen indicada no es válida." };
+  }
+
+  if (readString(formData, "confirmation") !== "ELIMINAR") {
+    return {
+      ok: false,
+      error: "Escribí ELIMINAR para confirmar la eliminación.",
+      fieldErrors: { confirmation: ["La confirmación no coincide."] },
+    };
+  }
+
+  const result = await deleteImage(db, actor.id, imageId);
+
+  if (!result.ok) {
+    return toActionError(result);
+  }
+
+  revalidateProductPaths(productId);
+  return { ok: true, message: "Imagen eliminada." };
+}

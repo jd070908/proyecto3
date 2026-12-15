@@ -281,6 +281,42 @@
 - **Prevención:** no cambiar el final de línea del editor; el PR corre
   `format:check` antes de lint.
 
+### ERR-022 — Errores de Postgres envueltos por Drizzle
+- **Fecha:** 2026-12-14
+- **Fase:** F3
+- **Estado:** corregido
+- **Patrón:** mapear los códigos `23505` / `23503` / `23514` leyendo `error.code`
+  directamente del error que devuelve la mutación.
+- **Síntoma:** un slug duplicado, una marca inexistente o una marca con productos
+  mostraban el mensaje genérico “No se pudo completar la operación” en vez del
+  mensaje accionable.
+- **Causa raíz:** Drizzle envuelve el error de `postgres-js` en
+  `DrizzleQueryError`; el `code` y `constraint_name` reales viven en `.cause`.
+- **Fix:** `findPgError` recorre la cadena de `cause` (hasta 5 niveles) y el
+  mapeo usa el nombre del constraint para distinguir duplicados, FKs de
+  validación (marca/familia inexistente) y FKs en uso (marca/familia con
+  productos). Si el actor de auditoría ya no existe, se responde como sesión
+  inválida.
+- **Prevención:** los tests de integración cubren cada constraint con su mensaje
+  esperado; al agregar una constraint nueva se agrega su traducción al mapa.
+
+### ERR-023 — Formularios duplicados durante la transición de rutas
+- **Fecha:** 2026-12-14
+- **Fase:** F3
+- **Estado:** corregido
+- **Patrón:** en Playwright, ubicar campos con `page.getByLabel("Nombre")` después
+  de un `redirect()` de Server Action.
+- **Síntoma:** “strict mode violation”: dos formularios con el mismo label, uno
+  del segmento anterior y otro del nuevo.
+- **Causa raíz:** Next conserva temporalmente el DOM del segmento anterior
+  mientras completa la navegación; Playwright cuenta también los nodos ocultos.
+- **Fix:** acotar cada interacción al formulario que contiene el botón de la
+  acción (`page.locator("form").filter({ has: ... })`) y a los `<details>`
+  correspondientes; no usar labels globales en páginas con varios formularios.
+- **Prevención:** regla para e2e del panel: toda acción se busca dentro de su
+  formulario y la aserción de éxito usa el estado revalidado (test ids, filas,
+  botones), no solo un mensaje transitorio.
+
 ## Checklist antes de cada commit
 
 - [ ] No hay secretos ni `.env` en el diff.
