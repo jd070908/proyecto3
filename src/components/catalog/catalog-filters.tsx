@@ -6,12 +6,15 @@ import { useId, useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
+  PRODUCT_GENDERS,
   PRODUCT_TYPES,
   buildCatalogHref,
   hasActiveFilters,
   type CatalogFilters,
+  type ProductGenderFilter,
   type ProductTypeFilter,
 } from "@/lib/catalog/filters";
+import { genderLabels } from "@/lib/catalog/labels";
 import type { CatalogFilterOption } from "@/lib/catalog/types";
 
 type CatalogFiltersProps = {
@@ -28,6 +31,8 @@ export function CatalogFilters({ filters, options }: CatalogFiltersProps) {
   const [brand, setBrand] = useState(filters.brand ?? "");
   const [type, setType] = useState<ProductTypeFilter | "">(filters.type ?? "");
   const [family, setFamily] = useState(filters.family ?? "");
+  const [gender, setGender] = useState<ProductGenderFilter | "">(filters.gender ?? "");
+  const [availableOnly, setAvailableOnly] = useState(Boolean(filters.available));
   const [query, setQuery] = useState(filters.q ?? "");
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -37,6 +42,8 @@ export function CatalogFilters({ filters, options }: CatalogFiltersProps) {
         brand: brand || undefined,
         type: type || undefined,
         family: family || undefined,
+        gender: gender || undefined,
+        available: availableOnly ? "1" : undefined,
         q: query || undefined,
       }),
     );
@@ -150,6 +157,48 @@ export function CatalogFilters({ filters, options }: CatalogFiltersProps) {
               {option.name}
             </option>
           ))}
+        </select>
+      </div>
+
+      <div>
+        <label
+          htmlFor={`${prefix}-gender`}
+          className="block text-[0.58rem] font-semibold tracking-[0.26em] text-gold uppercase"
+        >
+          Género
+        </label>
+        <select
+          id={`${prefix}-gender`}
+          name="genero"
+          value={gender}
+          onChange={(event) => setGender(event.target.value as ProductGenderFilter | "")}
+          className="mt-2 w-full border border-line bg-ink px-4 py-3 text-sm text-ivory transition-colors outline-none focus:border-gold"
+        >
+          <option value="">Todos los géneros</option>
+          {PRODUCT_GENDERS.map((option) => (
+            <option key={option} value={option}>
+              {genderLabels[option]}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div>
+        <label
+          htmlFor={`${prefix}-available`}
+          className="block text-[0.58rem] font-semibold tracking-[0.26em] text-gold uppercase"
+        >
+          Disponibilidad
+        </label>
+        <select
+          id={`${prefix}-available`}
+          name="disponible"
+          value={availableOnly ? "1" : ""}
+          onChange={(event) => setAvailableOnly(event.target.value === "1")}
+          className="mt-2 w-full border border-line bg-ink px-4 py-3 text-sm text-ivory transition-colors outline-none focus:border-gold"
+        >
+          <option value="">Todos los productos</option>
+          <option value="1">Solo disponibles</option>
         </select>
       </div>
 

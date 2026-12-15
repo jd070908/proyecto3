@@ -43,23 +43,27 @@
 - `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`: rate limit compartido en
   producción/staging; si faltan se usa límite en memoria por instancia.
 - Límite de `/api/cart/validate`: 30 requests/60 s por IP hasheada (SHA-256).
+- Registro de intención de compra (Q-17): `cart_validated` en la validación de
+  carrito y `whatsapp_click` en `POST /api/intents/whatsapp-click` (30/60 s);
+  sin datos personales, retención 90 días.
 - `GET /api/health`: chequeo de base para smoke tests/monitoreo.
 
 ## Tests
 
 - `src/lib/cart/storage.test.ts` (localStorage, saneamiento, límites).
 - `src/lib/cart/validate.integration.test.ts` (DB real, rechazos, total, URL).
+- `src/lib/intents/schema.test.ts`, `intents.integration.test.ts` (intents y retención).
 - `src/lib/api/rate-limit.test.ts` (entorno lógico, memoria, hash/IP).
 - `e2e/cart.spec.ts` (flujo completo, persistencia, stock, nota de pagos, axe).
-- `e2e/api.spec.ts` (health, contrato de errores, headers, ítems canónicos).
+- `e2e/api.spec.ts` (health, contrato de errores, headers, ítems canónicos, intents).
 - `src/lib/whatsapp.test.ts` (mensaje/URL/encoding).
 
 ## Pendientes
 
 - Q-20: horario de atención y confirmación del número definitivo.
 - Q-22: courier, costos y retiro (se confirman por WhatsApp).
-- Q-17: intents de compra (no implementado).
+- Q-17: implementado; el panel admin de métricas de intents queda como mejora
+  futura de UI si se decide.
 - Q-21: métodos confirmados; si se decide publicar cuentas/credenciales o una
   tasa fija, actualizar contacto, carrito, FAQ y legales.
-- F6/F7: CSP completa con nonce, Sentry, rate limit de contacto con Upstash en
-  producción.
+- F6/F7: CSP completa con nonce, Sentry y Upstash en producción.

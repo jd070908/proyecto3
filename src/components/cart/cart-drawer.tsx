@@ -52,6 +52,21 @@ export function CartDrawer() {
   const isValidating = validation.status === "loading";
   const hasLocalItems = items.length > 0;
 
+  function trackWhatsAppClick() {
+    if (!data || !data.canCheckout) return;
+    void fetch("/api/intents/whatsapp-click", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        itemCount: data.itemCount,
+        totalCents: data.totalCents,
+      }),
+      keepalive: true,
+    }).catch(() => {
+      // La analítica de intents no debe bloquear ni alterar el checkout.
+    });
+  }
+
   return (
     <dialog
       ref={dialogRef}
@@ -292,7 +307,12 @@ export function CartDrawer() {
 
             <div className="mt-5">
               {data?.canCheckout && data.whatsappUrl ? (
-                <ButtonLink href={data.whatsappUrl} external className="w-full">
+                <ButtonLink
+                  href={data.whatsappUrl}
+                  external
+                  className="w-full"
+                  onClick={trackWhatsAppClick}
+                >
                   Comprar por WhatsApp
                 </ButtonLink>
               ) : (

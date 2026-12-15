@@ -100,6 +100,65 @@ test.describe("filtros del catálogo", () => {
     }
   });
 
+  test("filtra por género y disponibilidad desde la UI y la URL", async ({ page }) => {
+    const suffix = uniqueSuffix();
+    const brand = await createTestBrand();
+    const family = await createTestFamily();
+
+    const femeninoDisponible = await createTestProduct({
+      brand,
+      family,
+      name: `Femenino disponible ${suffix}`,
+      gender: "femenino",
+      variants: [{ sizeMl: 50, priceCents: 4500, stock: 5 }],
+    });
+    const masculinoSinStock = await createTestProduct({
+      brand,
+      family,
+      name: `Masculino sin stock ${suffix}`,
+      gender: "masculino",
+      variants: [{ sizeMl: 50, priceCents: 4500, stock: 0 }],
+    });
+
+    try {
+      await page.goto(`/catalogo?marca=${brand.slug}`);
+      const form = page.locator('form[aria-label="Filtrar catálogo"]:visible');
+
+      await form.getByLabel("Género").selectOption("femenino");
+      await form.getByLabel("Disponibilidad").selectOption("1");
+      await form.getByRole("button", { name: "Aplicar filtros" }).click();
+
+      await expect(page).toHaveURL(new RegExp(`marca=${brand.slug}`));
+      await expect(page).toHaveURL(/genero=femenino/);
+      await expect(page).toHaveURL(/disponible=1/);
+      await expect(
+        page.getByTestId("catalog-count").filter({ visible: true }),
+      ).toContainText("1 perfume");
+      await expect(
+        page.getByText(femeninoDisponible.name).filter({ visible: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByText(masculinoSinStock.name).filter({ visible: true }),
+      ).toHaveCount(0);
+
+      await page.goto(`/catalogo?marca=${brand.slug}&genero=masculino&disponible=1`);
+      await expect(
+        page.getByRole("heading", { name: /No encontramos perfumes con esos filtros/i }),
+      ).toBeVisible();
+
+      await page.goto(`/catalogo?marca=${brand.slug}`);
+      const resetForm = page.locator('form[aria-label="Filtrar catálogo"]:visible');
+      await expect(resetForm.getByLabel("Género")).toHaveValue("");
+      await expect(resetForm.getByLabel("Disponibilidad")).toHaveValue("");
+    } finally {
+      await cleanupCatalogFixtures({
+        productIds: [femeninoDisponible.id, masculinoSinStock.id],
+        brandIds: [brand.id],
+        familyIds: [family.id],
+      });
+    }
+  });
+
   test("aplica filtros desde la URL", async ({ page }) => {
     const brand = await createTestBrand();
     const family = await createTestFamily();

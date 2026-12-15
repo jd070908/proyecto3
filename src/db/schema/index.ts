@@ -5,5 +5,6 @@ export * from "./enums";
 export * from "./families";
 export * from "./faqs";
 export * from "./images";
+export * from "./intents";
 export * from "./products";
 export * from "./variants";

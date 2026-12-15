@@ -121,6 +121,9 @@ Reglas Zod: 1–50 ítems, variantes UUID únicas, cantidad entera 1–99.
   de stock.
 - `whatsappUrl` solo se genera si todos los ítems son válidos y el número de
   WhatsApp es válido; `canCheckout` es `true` solo en ese caso.
+- Cuando hay ítems válidos y ningún rechazo, registra el evento agregado
+  `cart_validated` en `order_intents` (sin datos personales); un fallo de
+  analítica se ignora y no altera la respuesta del carrito.
 - Errores uniformes:
 
 | HTTP | code | Cuándo |
@@ -135,6 +138,21 @@ Reglas Zod: 1–50 ítems, variantes UUID únicas, cantidad entera 1–99.
 Todas las respuestas llevan `Cache-Control: no-store` y
 `X-Content-Type-Options: nosniff`.
 
+### `POST /api/intents/whatsapp-click`
+
+- Público, same-origin, sin sesión y sin CORS abierto.
+- Registra el evento agregado `whatsapp_click` cuando el usuario pulsa
+  “Comprar por WhatsApp” en el carrito; no guarda datos personales, IPs ni
+  sesiones. Si falla, el checkout igual continúa.
+- Rate limit por IP hasheada: **30 req / 60 s** (`bucket: whatsapp-intent`).
+- Requiere `Content-Type: application/json`, cuerpo máximo 1 KB:
+  `{ "itemCount": 2, "totalCents": 9000 }`.
+- Validación Zod: `itemCount` entero 1–4950; `totalCents` entero ≥ 0 y acotado.
+- Respuesta 200: `{ "ok": true, "data": { "recorded": true } }`.
+- Errores: 400 `validation_error`, 405 `method_not_allowed` (`Allow: POST`),
+  413 `payload_too_large`, 415 `unsupported_media_type`, 429 `rate_limited`
+  con `Retry-After`, 500 `server_error` genérico.
+
 ## 3. Rate limit
 
 - Local/test/desarrollo: fallback en memoria (`createMemoryRateLimiter`), con
@@ -148,6 +166,7 @@ Todas las respuestas llevan `Cache-Control: no-store` y
 - Reglas centralizadas en `src/lib/api/rate-limit-rules.ts`:
   - `cart-validate`: 30 req / 60 s.
   - `health`: 30 req / 60 s.
+  - `whatsapp-intent`: 30 req / 60 s.
   - `auth`: 20 req / 60 s; Better Auth suma login 5/60 s y cambios sensibles
     3/60 s.
 - IP: se priorizan `x-vercel-forwarded-for`, `x-real-ip` y `x-forwarded-for`

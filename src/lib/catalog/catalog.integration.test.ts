@@ -77,6 +77,7 @@ type ProductFixture = {
   brandId?: string;
   familyId?: string;
   type?: "arabe" | "disenador";
+  gender?: "femenino" | "masculino" | "unisex" | null;
   status?: "draft" | "published" | "archived";
   publishedAt?: Date | null;
   description?: string | null;
@@ -100,6 +101,7 @@ async function insertFixture(fixture: ProductFixture) {
       brandId: fixture.brandId ?? brandId,
       familyId: fixture.familyId ?? familyId,
       type: fixture.type ?? "arabe",
+      gender: fixture.gender ?? null,
       status: fixture.status ?? "published",
       publishedAt:
         fixture.status === "draft"
@@ -245,6 +247,54 @@ describe("consultas públicas del catálogo", () => {
       normalizeCatalogFilters({ q: "%" }),
     );
     expect(withWildcard.total).toBe(0);
+  });
+
+  it("filtra por género y disponibilidad real de variantes activas", async () => {
+    await insertFixture({
+      name: "Femenino disponible",
+      slug: "femenino-disponible",
+      gender: "femenino",
+    });
+    await insertFixture({
+      name: "Masculino sin stock",
+      slug: "masculino-sin-stock",
+      gender: "masculino",
+      variants: [{ sizeMl: 50, priceCents: 4500, stock: 0 }],
+    });
+    await insertFixture({
+      name: "Unisex inactivo",
+      slug: "unisex-inactivo",
+      gender: "unisex",
+      variants: [{ sizeMl: 50, priceCents: 4500, stock: 5, isActive: false }],
+    });
+    await insertFixture({
+      name: "Femenino precio cero",
+      slug: "femenino-precio-cero",
+      gender: "femenino",
+      variants: [{ sizeMl: 50, priceCents: 0, stock: 5 }],
+    });
+
+    const byGender = await listCatalogProducts(
+      db,
+      parseCatalogFilters({ genero: "femenino" }),
+    );
+    expect(byGender.items.map((item) => item.slug).sort()).toEqual([
+      "femenino-disponible",
+      "femenino-precio-cero",
+    ]);
+
+    const available = await listCatalogProducts(
+      db,
+      parseCatalogFilters({ disponible: "1" }),
+    );
+    expect(available.items.map((item) => item.slug)).toEqual(["femenino-disponible"]);
+    expect(available.items[0]?.inStock).toBe(true);
+
+    const combined = await listCatalogProducts(
+      db,
+      parseCatalogFilters({ genero: "femenino", disponible: "true" }),
+    );
+    expect(combined.items.map((item) => item.slug)).toEqual(["femenino-disponible"]);
   });
 
   it("neutraliza intentos de inyección SQL en búsqueda y filtros", async () => {

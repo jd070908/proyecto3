@@ -1,8 +1,10 @@
 export const CATALOG_PAGE_SIZE = 12;
 export const CATALOG_MAX_PAGE = 9999;
 export const PRODUCT_TYPES = ["arabe", "disenador"] as const;
+export const PRODUCT_GENDERS = ["femenino", "masculino", "unisex"] as const;
 
 export type ProductTypeFilter = (typeof PRODUCT_TYPES)[number];
+export type ProductGenderFilter = (typeof PRODUCT_GENDERS)[number];
 
 export type CatalogSearchParams = Record<string, string | string[] | undefined>;
 
@@ -10,6 +12,8 @@ export type CatalogFilters = {
   brand?: string;
   type?: ProductTypeFilter;
   family?: string;
+  gender?: ProductGenderFilter;
+  available?: boolean;
   q?: string;
   page: number;
 };
@@ -18,6 +22,8 @@ export type CatalogFilterInput = {
   brand?: string | null;
   type?: string | null;
   family?: string | null;
+  gender?: string | null;
+  available?: string | boolean | null;
   q?: string | null;
   page?: number | string | null;
 };
@@ -64,6 +70,33 @@ export function normalizeProductType(
     : undefined;
 }
 
+export function normalizeProductGender(
+  value: string | null | undefined,
+): ProductGenderFilter | undefined {
+  if (typeof value !== "string") {
+    return undefined;
+  }
+
+  const normalized = value.trim().toLowerCase();
+  return (PRODUCT_GENDERS as readonly string[]).includes(normalized)
+    ? (normalized as ProductGenderFilter)
+    : undefined;
+}
+
+export function normalizeAvailability(
+  value: string | boolean | null | undefined,
+): boolean | undefined {
+  if (typeof value === "boolean") {
+    return value ? true : undefined;
+  }
+  if (typeof value !== "string") {
+    return undefined;
+  }
+
+  const normalized = value.trim().toLowerCase();
+  return normalized === "1" || normalized === "true" ? true : undefined;
+}
+
 export function normalizeSearchQuery(
   value: string | null | undefined,
 ): string | undefined {
@@ -98,11 +131,15 @@ export function normalizeCatalogFilters(input: CatalogFilterInput): CatalogFilte
   const brand = normalizeCatalogSlug(input.brand);
   const type = normalizeProductType(input.type);
   const family = normalizeCatalogSlug(input.family);
+  const gender = normalizeProductGender(input.gender);
+  const available = normalizeAvailability(input.available);
   const q = normalizeSearchQuery(input.q);
 
   if (brand) filters.brand = brand;
   if (type) filters.type = type;
   if (family) filters.family = family;
+  if (gender) filters.gender = gender;
+  if (available) filters.available = true;
   if (q) filters.q = q;
 
   return filters;
@@ -115,13 +152,22 @@ export function parseCatalogFilters(
     brand: firstValue(searchParams.marca),
     type: firstValue(searchParams.tipo),
     family: firstValue(searchParams.familia),
+    gender: firstValue(searchParams.genero),
+    available: firstValue(searchParams.disponible),
     q: firstValue(searchParams.q),
     page: firstValue(searchParams.pagina),
   });
 }
 
 export function hasActiveFilters(filters: Partial<CatalogFilters>): boolean {
-  return Boolean(filters.brand || filters.type || filters.family || filters.q);
+  return Boolean(
+    filters.brand ||
+    filters.type ||
+    filters.family ||
+    filters.gender ||
+    filters.available ||
+    filters.q,
+  );
 }
 
 export function buildCatalogHref(input: CatalogFilterInput = {}): string {
@@ -131,6 +177,8 @@ export function buildCatalogHref(input: CatalogFilterInput = {}): string {
   if (filters.brand) params.set("marca", filters.brand);
   if (filters.type) params.set("tipo", filters.type);
   if (filters.family) params.set("familia", filters.family);
+  if (filters.gender) params.set("genero", filters.gender);
+  if (filters.available) params.set("disponible", "1");
   if (filters.q) params.set("q", filters.q);
   if (filters.page > 1) params.set("pagina", String(filters.page));
 

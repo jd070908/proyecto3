@@ -225,6 +225,15 @@ y eliminar. La lectura pública desde la base y su JSON-LD `FAQPage` quedaron
 implementados en F6 (`/faq`, `src/lib/faq/`), filtrados por `is_published` y
 ordenados por posición/fecha.
 
+### 2.9 Intents de compra (Q-17)
+
+`order_intents` (migración `0002_cloudy_johnny_storm.sql`) guarda eventos
+agregados `cart_validated` y `whatsapp_click` con `item_count`, `total_cents`,
+`currency = 'USD'`, `created_at`, checks de valores válidos e índices por fecha
+y evento. No guarda datos personales, IPs, sesiones ni contenido de mensajes.
+La retención máxima es de 90 días: `recordOrderIntent` purga los eventos
+vencidos antes de insertar. El registro nunca bloquea el checkout.
+
 ## 3. Invariantes y restricciones
 
 | Regla | Implementación | Nombre / detalle |

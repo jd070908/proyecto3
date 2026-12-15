@@ -14,6 +14,8 @@ describe("filtros del catálogo", () => {
       marca: " Lattafa ",
       tipo: "ARABE",
       familia: "Oriental",
+      genero: "FEMENINO",
+      disponible: "1",
       q: "  Oud   Mood  ",
       pagina: "2",
     });
@@ -22,6 +24,8 @@ describe("filtros del catálogo", () => {
       brand: "lattafa",
       type: "arabe",
       family: "oriental",
+      gender: "femenino",
+      available: true,
       q: "Oud Mood",
       page: 2,
     });
@@ -42,6 +46,8 @@ describe("filtros del catálogo", () => {
       marca: "Marca con espacios",
       tipo: "nicho",
       familia: "x",
+      genero: "otro",
+      disponible: "quizas",
       pagina: "-3",
     });
 
@@ -61,6 +67,8 @@ describe("filtros del catálogo", () => {
   it("detecta filtros activos", () => {
     expect(hasActiveFilters({ page: 1 })).toBe(false);
     expect(hasActiveFilters({ brand: "lattafa", page: 1 })).toBe(true);
+    expect(hasActiveFilters({ gender: "unisex", page: 1 })).toBe(true);
+    expect(hasActiveFilters({ available: true, page: 1 })).toBe(true);
     expect(hasActiveFilters({ q: "oud", page: 1 })).toBe(true);
   });
 
@@ -75,6 +83,12 @@ describe("filtros del catálogo", () => {
         page: 2,
       }),
     ).toBe("/catalogo?marca=lattafa&tipo=arabe&familia=oriental&q=Oud+Mood&pagina=2");
+    expect(
+      buildCatalogHref({
+        gender: "femenino",
+        available: "1",
+      }),
+    ).toBe("/catalogo?genero=femenino&disponible=1");
     expect(buildCatalogHref({ brand: "", q: "   ", page: 1 })).toBe("/catalogo");
   });
 

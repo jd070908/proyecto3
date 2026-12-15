@@ -66,7 +66,7 @@ Auditoría y controles verificados en `docs/operaciones/seguridad.md` y
 | Control | Implementación / prueba | Estado |
 | --- | --- | --- |
 | Inyección SQL | Drizzle parametrizado + `catalog.integration.test.ts` con payloads maliciosos | ✅ |
-| Rate limit de endpoints | `cart/validate` 30/60 s, `health` 30/60 s, `/api/auth/*` 20/60 s + reglas Better Auth; `rate-limit.test.ts`, `e2e/security.spec.ts` | ✅ |
+| Rate limit de endpoints | `cart/validate` 30/60 s, `health` 30/60 s, `whatsapp-click` 30/60 s, `/api/auth/*` 20/60 s + reglas Better Auth; `rate-limit.test.ts`, `e2e/security.spec.ts` | ✅ |
 | Secretos fuera del frontend | `server-only` en DB/env/auth/sesión; `e2e/security.spec.ts` inspecciona HTML/JS y valores privados | ✅ |
 | Tablas y errores no expuestos | Solo endpoints de dominio, errores genéricos, DB modular en `src/db/*` y `src/lib/*/queries.ts` | ✅ |
 | Cookies de sesión | `HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS, prefijo propio; test e2e de `document.cookie` | ✅ |

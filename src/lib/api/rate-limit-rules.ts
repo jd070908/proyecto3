@@ -14,3 +14,8 @@ export const AUTH_RATE_LIMIT: RateLimitRule = {
   windowMs: 60_000,
   max: 20,
 };
+
+export const WHATSAPP_INTENT_RATE_LIMIT: RateLimitRule = {
+  windowMs: 60_000,
+  max: 30,
+};

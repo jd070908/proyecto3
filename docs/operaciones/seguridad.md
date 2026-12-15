@@ -40,7 +40,8 @@ adicionales contra clickjacking, sniffing y fugas entre orígenes.
 | --- | --- | --- |
 | `POST /api/cart/validate` | 30 req / 60 s por IP | `consumeRateLimit` (Upstash REST o memoria) + `Retry-After` |
 | `GET /api/health` | 30 req / 60 s por IP | Igual que carrito; antes no tenía límite |
-| `/api/auth/*` | 20 req / 60 s por IP | Wrapper en `src/app/api/auth/[...all]/route.ts` con Upstash/memoria |
+| `/api/auth/*` (wrapper) | 20 req / 60 s por IP | Wrapper `route.ts` con Upstash/memoria |
+| Intención WhatsApp | `POST /api/intents/whatsapp-click` 30/60 s por IP | `consumeRateLimit`; registra `whatsapp_click` sin datos personales |
 | Login Better Auth | 5 intentos / 60 s por IP | `rateLimit.customRules["/sign-in/email"]`; defensa en profundidad |
 | Registro/cambio de contraseña/email | 3 req / 60 s por IP | `rateLimit.customRules` (registro público deshabilitado igualmente) |
 
@@ -126,10 +127,11 @@ adicionales contra clickjacking, sniffing y fugas entre orígenes.
 pnpm format:check
 pnpm lint
 pnpm typecheck
-pnpm test                 # 60 tests
-pnpm test:integration     # 45 tests, incluidos payloads SQL
+pnpm test                 # 62 tests
+pnpm test:integration     # 49 tests, incluidos payloads SQL e intents
 pnpm build
-CI=1 pnpm test:e2e        # 40 tests en producción, incluido e2e/security.spec.ts
+CI=1 pnpm test:e2e        # 42 tests en producción, incluido e2e/security.spec.ts
+pnpm test:lighthouse      # 4 URLs y presupuesto JS
 pnpm audit --prod --audit-level=high
 ```
 

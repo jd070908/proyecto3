@@ -24,6 +24,7 @@ async function resetDatabase() {
   await db.execute(sql`
     TRUNCATE TABLE
       audit_log,
+      order_intents,
       product_images,
       product_variants,
       products,

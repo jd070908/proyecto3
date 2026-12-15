@@ -51,6 +51,21 @@ export async function listCatalogProducts(
   if (filters.type) {
     conditions.push(eq(products.type, filters.type));
   }
+  if (filters.gender) {
+    conditions.push(eq(products.gender, filters.gender));
+  }
+  if (filters.available) {
+    conditions.push(
+      sql`exists (
+        select 1
+        from ${productVariants}
+        where ${productVariants.productId} = ${products.id}
+          and ${productVariants.isActive} = true
+          and ${productVariants.priceCents} > 0
+          and ${productVariants.stock} > 0
+      )`,
+    );
+  }
   if (filters.q) {
     const normalizedQuery = normalizeSearchText(filters.q);
     if (!normalizedQuery) {
