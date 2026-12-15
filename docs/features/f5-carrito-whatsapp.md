@@ -39,7 +39,8 @@ Visitante (sin sesión).
 
 - Pagos online, órdenes persistidas o reserva de stock.
 - Registro de `order_intents` (Q-17 pendiente; no se implementa).
-- Métodos de pago o conversión USD/VES en el mensaje (Q-21 pendiente; se
+- Métodos de pago o conversión USD/VES en el mensaje (en F6 se muestran los
+  métodos confirmados en contacto, carrito y legales; los datos y la tasa se
   confirman por WhatsApp).
 - Descuentos, cupones o envío calculado.
 

@@ -21,11 +21,19 @@
 | Q-25 | ¿Campos de producto? | **Set completo**: género, concentración, SKU, stock, notas, descripción y variantes. | F2 |
 | Q-26 | ¿Email del owner? | **Cargado por el desarrollador en `.env.local`**; nunca en el repo. | F2 |
 
+## Respondidas (2026-12-15)
+
+| ID | Pregunta | Respuesta | Impacto |
+| --- | --- | --- | --- |
+| Q-09 | Datos legales/fiscales: razón social, RIF, dirección, jurisdicción. | **No hacen falta** para publicar el sitio (decisión del desarrollador). Los textos legales se publican sin identidad fiscal ni datos societarios. | F6 desbloqueada |
+| Q-21 | **Pagos**: ¿cómo cobra el negocio? | **Pago Móvil, Binance y Divisa** (de momento). Los datos para pagar y la tasa aplicable, si corresponde, se confirman por WhatsApp; no se publican credenciales ni una tasa fija. | FAQ, contacto, carrito, términos |
+| Q-23 | **Impuestos/facturación**: ¿se emite factura? ¿IVA? | **No se requieren datos fiscales/facturación** para esta etapa (decisión del desarrollador). | F6 desbloqueada |
+| Q-27 | **Datos del negocio para SEO local**. | **No se usará `LocalBusiness` ni datos fiscales.** El SEO local queda limitado a `Organization` con los datos públicos disponibles (nombre, URL, WhatsApp demo). Ciudad, redes y horario quedan opcionales. | F6 sin bloqueo |
+
 ## Pendientes
 
 | ID | Pregunta | Recomendación | Bloquea |
 | --- | --- | --- | --- |
-| Q-09 | Datos legales/fiscales: razón social, RIF, dirección, jurisdicción. | Completar antes de publicar legales. | F6 |
 | Q-10 | ¿Dominio registrado? ¿Cuál? | `sesgoperfum.com` o similar. | F7 |
 | Q-12 | ¿Filtros adicionales: género, concentración, rango de precio, disponibilidad? | Agregar género y disponibilidad; precio si el catálogo crece. | F4+ (los filtros Must ya están en F4) |
 | Q-13 | ¿Búsqueda por texto en v1? | Sí, por nombre y marca con `pg_trgm`. | F4 (implementada; confirmar alcance) |
@@ -36,10 +44,7 @@
 | Q-18 | ¿Eliminar o archivar perfumes? | Archivar por defecto; borrado definitivo con confirmación. | F3 (implementado según recomendación; confirmar) |
 | Q-19 | ¿Precios con impuestos incluidos? ¿Se muestran cuotas? | Precio final en USD; cuotas solo si se acuerda. | F4 (se muestra precio final en USD; cuotas no) |
 | Q-20 | ¿Número de WhatsApp y horario de atención? | **Número demo confirmado:** `04249732967` → `584249732967` en `NEXT_PUBLIC_WHATSAPP_PHONE`. Horario: se verá más adelante. | Horario y confirmación del número definitivo antes del lanzamiento |
-| Q-21 | **Pagos**: ¿cómo cobra el negocio? (Pago Móvil, transferencia en bolívares a tasa BCV, Zelle, efectivo USD, Binance, otro). | **Se definirán más adelante, teniendo en cuenta la tasa USDT.** No se muestran métodos ni conversión en la app por ahora. | Legal/FAQ/cierre de negocio (F6/F7; F5 no menciona métodos) |
 | Q-22 | **Envíos**: ¿qué courier (MRW, Zoom, Tealca, otro), cobertura nacional, costo y retiro en tienda? | Nacional con courier; costo a cargo del cliente; retiro si hay local. | F5/F6 |
-| Q-23 | **Impuestos/facturación**: ¿se emite factura? ¿IVA 16 %? ¿precios con IVA incluido? | Consultar con contador; mostrar “precio final”. | F6 |
-| Q-27 | **Datos del negocio para SEO local**: teléfono, ciudad, horario, redes. | Completar para `Organization`/`LocalBusiness`. | F6 |
 | Q-28 | ¿Aceptás que las imágenes de placeholder sean negras/doradas y se reemplacen antes del lanzamiento? | Sí. | F3/F4 (placeholder en uso) |
 
 ## Implementado con la recomendación (pendiente de confirmación explícita)
@@ -62,9 +67,14 @@ confirme o las cambie.
 - **Q-20 (actualizado 2026-12-14):** número demo `04249732967` configurado
   como `584249732967`; el horario de atención queda `[POR CONFIRMAR]` y la
   página de contacto no inventa horario.
-- **Q-21 (actualizado 2026-12-14):** los pagos se definirán más adelante
-  teniendo en cuenta la tasa USDT; no se muestran métodos ni conversión en la
-  app ni en la FAQ por ahora.
+- **Q-21 (actualizado 2026-12-15):** métodos confirmados: **Pago Móvil,
+  Binance y Divisa**. Se muestran en FAQ, contacto, carrito y términos; los
+  datos de pago y la tasa aplicable se confirman por WhatsApp. No se publican
+  cuentas, credenciales ni tasa fija.
+- **Q-09/Q-23/Q-27 (actualizado 2026-12-15):** el desarrollador indicó que los
+  datos legales/fiscales no hacen falta. Las páginas legales quedan publicadas
+  como textos informativos sin razón social, RIF, dirección ni jurisdicción
+  fiscal; no se agrega `LocalBusiness`.
 
 ## Estado
 

@@ -1,8 +1,9 @@
 # Carrito y WhatsApp — wiki operativa
 
 - **Propósito:** compra por WhatsApp con validación en servidor.
-- **Estado:** F5 completada; datos reales de número/pago pendientes de confirmar.
+- **Estado:** F5 completada; número demo y métodos de pago confirmados en F6.
 - **Fuentes:** [f5-carrito-whatsapp.md](../../features/f5-carrito-whatsapp.md),
+  [f6-legal-faq-analytics.md](../../features/f6-legal-faq-analytics.md),
   [ADR-0002](../../adr/0002-checkout-whatsapp.md),
   [ADR-0006](../../adr/0006-api-entornos-y-validacion-carrito.md),
   [API](../../operaciones/api.md).
@@ -15,9 +16,10 @@
    cantidades (1–99, máximo 50 ítems). Datos corruptos se sanean/descartan.
    Nunca se guardan precios ni nombres.
 3. **Drawer (`<dialog>` nativo):** muestra ítems canónicos desde la API,
-   cantidades +/-, quitar, vaciar, total, estado vacío/error/carga y botón
-   “Comprar por WhatsApp”. El foco queda atrapado, Escape/backdrop cierran y el
-   foco vuelve al botón que abrió.
+   cantidades +/-, quitar, vaciar, total, estado vacío/error/carga, botón
+   “Comprar por WhatsApp” y nota de métodos de pago (**Pago Móvil, Binance y
+   Divisa**; datos y tasa se confirman por WhatsApp). El foco queda atrapado,
+   Escape/backdrop cierran y el foco vuelve al botón que abrió.
 4. **`POST /api/cart/validate`:** Zod valida el body, el rate limit se aplica
    antes del parseo y el servidor recalcula con la base:
    - producto `published`, variante activa y precio > 0;
@@ -25,18 +27,19 @@
    - imagen principal, nombre, marca, tamaño y precio canónicos;
    - total en centavos y URL `wa.me` armada con `buildCartMessage` +
      `buildWhatsAppUrl` solo si no hay rechazos y el número es válido.
-5. **Rechazos:** `unavailable` (“Producto no disponible.”), `out_of_stock`
-   (“Sin stock.”) o `insufficient_stock` (“No hay stock suficiente para la
-   cantidad solicitada.”). El ítem rechazado se muestra aparte con “Quitar” y
-   bloquea el checkout; el drawer nunca ofrece comprar con datos inválidos.
+5. **Rechazos:** `unavailable`, `out_of_stock` o `insufficient_stock` (sin
+   exponer stock exacto). El ítem rechazado se muestra aparte con “Quitar” y
+   bloquea el checkout.
 6. **WhatsApp:** el enlace abre `wa.me/<número>?text=...` con ítems, total y URL
    del sitio. Si no hay número configurado (`NEXT_PUBLIC_WHATSAPP_PHONE`), el
-   checkout se deshabilita y se ofrece `/contacto`.
+   checkout se deshabilita y se ofrece `/contacto`. El mensaje no incluye
+   métodos de pago.
 
 ## Variables y operación
 
-- `NEXT_PUBLIC_WHATSAPP_PHONE`: número real en build/runtime de producción
-  (Q-20 pendiente). En e2e se usa `584120000000` solo como prueba.
+- `NEXT_PUBLIC_WHATSAPP_PHONE`: número público en build/runtime de producción.
+  Demo actual: `04249732967` → `584249732967`; CI/Playwright usan el mismo
+  valor de prueba. Se inlinea en build.
 - `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`: rate limit compartido en
   producción/staging; si faltan se usa límite en memoria por instancia.
 - Límite de `/api/cart/validate`: 30 requests/60 s por IP hasheada (SHA-256).
@@ -47,14 +50,16 @@
 - `src/lib/cart/storage.test.ts` (localStorage, saneamiento, límites).
 - `src/lib/cart/validate.integration.test.ts` (DB real, rechazos, total, URL).
 - `src/lib/api/rate-limit.test.ts` (entorno lógico, memoria, hash/IP).
-- `e2e/cart.spec.ts` (flujo completo, persistencia, stock, axe).
+- `e2e/cart.spec.ts` (flujo completo, persistencia, stock, nota de pagos, axe).
 - `e2e/api.spec.ts` (health, contrato de errores, headers, ítems canónicos).
 - `src/lib/whatsapp.test.ts` (mensaje/URL/encoding).
 
-## Pendiente al confirmar negocio
+## Pendientes
 
-- Q-20: número real y horario de atención.
-- Q-21: métodos de pago y posible conversión USD/VES (afecta FAQ/legales y
-  eventual texto del mensaje; la mecánica actual no los inventa).
+- Q-20: horario de atención y confirmación del número definitivo.
+- Q-22: courier, costos y retiro (se confirman por WhatsApp).
 - Q-17: intents de compra (no implementado).
-- F6: rate limit de login/contacto con Upstash y CSP completa.
+- Q-21: métodos confirmados; si se decide publicar cuentas/credenciales o una
+  tasa fija, actualizar contacto, carrito, FAQ y legales.
+- F6/F7: CSP completa con nonce, Sentry, rate limit de contacto con Upstash en
+  producción.

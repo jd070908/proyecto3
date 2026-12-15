@@ -230,8 +230,11 @@ Reglas de escritura:
   desde el cliente; sesiones con expiración.
 - Rate limiting en login, contacto y validación de carrito (F5).
 - No registrar datos personales en logs, analítica ni auditoría.
-- Legales en `/legal/*`: privacidad, cookies, términos, envíos. Datos fiscales
-  reales antes de publicar.
+- Legales en `/legal/*`: privacidad, cookies, términos, envíos. Por decisión
+  del negocio (2026-12-15, Q-09/Q-23) no se incluyen datos fiscales ni
+  societarios; los textos son informativos y deben reflejar el funcionamiento
+  real del sitio. Métodos de pago confirmados (Q-21): Pago Móvil, Binance y
+  Divisa; datos y tasa aplicable se confirman por WhatsApp.
 - Analítica sin cookies (Umami) y aviso claro en privacidad.
 - `robots` + `noindex` en `/admin` y rutas internas; canonical en páginas
   públicas; sitemap y metadata por página.
@@ -382,21 +385,24 @@ Ramas remotas: `main`, `develop`, features y docs.
 
 ## 12. Estado actual y variables de entorno
 
-- **Fases:** F0–F5 completas; F6 parcial en curso (FAQ pública, contacto demo,
-  headers y Umami condicional); pendientes: legales, horario, pagos, F4.1, F7.
+- **Fases:** F0–F5 completas; F6 funcional completada (legales informativos,
+  FAQ pública, contacto, pagos, headers/HSTS y Umami condicional); pendientes
+  no bloqueantes de F6/F7: horario, courier, Umami/Sentry reales, CSP nonce,
+  F4.1 y release.
 - **F5 entregado:** carrito persistente con `localStorage`, validación en
   `POST /api/cart/validate`, checkout `wa.me`, `GET /api/health` y rate limit
-  con Upstash opcional + fallback en memoria. El mensaje no incluye métodos de
-  pago ni datos inventados.
+  con Upstash opcional + fallback en memoria.
 - **F6 entregado:** FAQ pública desde DB con `FAQPage`, contacto con WhatsApp
-  demo (`04249732967` → `584249732967`), horario sin inventar, Umami
-  condicional y headers básicos/HSTS prod.
+  demo (`04249732967` → `584249732967`), horario sin inventar, métodos de pago
+  **Pago Móvil, Binance y Divisa** (datos/tasa por WhatsApp), páginas legales
+  informativas sin datos fiscales, Umami condicional y headers básicos/HSTS
+  prod.
 - **Catálogo demo:** `src/db/seed.ts` usa las 5 fragancias de `IMG/` con notas
   investigadas y assets en `public/img/products/`; ver
   `docs/00-discovery/catalogo-demo.md`. Precios/stock son de demo.
-- **Pendiente del desarrollador:** horario (Q-20), métodos de pago y tasa USDT
-  (Q-21), courier (Q-22), datos legales/fiscales (Q-09/Q-23/Q-27), tienda
-  física y analítica (Q-15/Q-16), `UPLOADTHING_TOKEN` (F4.1), Upstash en
-  producción/staging y confirmar Q-12/Q-13/Q-14/Q-17/Q-18/Q-19/Q-28.
+- **Pendiente del desarrollador:** horario (Q-20), courier/costos/retiro
+  (Q-22), tienda física y analítica (Q-15/Q-16), intents (Q-17), dominio
+  (Q-10), `UPLOADTHING_TOKEN` (F4.1), Umami/Sentry reales, Upstash en
+  producción/staging y confirmar Q-12/Q-13/Q-14/Q-18/Q-19/Q-28.
 - **Preguntas abiertas:** ver `docs/00-discovery/preguntas-abiertas.md`.
 - **Regla de oro:** si no está documentado ni confirmado, no se asume.

@@ -68,6 +68,8 @@ test.describe("FAQ pública y contacto", () => {
       page.getByText(/horario de atención se confirmará próximamente/i),
     ).toBeVisible();
     await expect(page.getByText(/Lunes a sábado/i)).toHaveCount(0);
+    await expect(page.getByText("Pagos", { exact: true })).toBeVisible();
+    await expect(page.getByText(/Pago Móvil, Binance y Divisa/)).toBeVisible();
   });
 
   test("@a11y la FAQ pública no tiene violaciones críticas", async ({ page }) => {

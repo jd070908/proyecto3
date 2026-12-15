@@ -3,16 +3,20 @@
 Tienda online de perfumería (árabe y de diseñador) con catálogo filtrable, carrito y
 checkout por WhatsApp, y un panel de administración separado del acceso público.
 
-> **Estado actual: F5 completada y F6 parcial.** El panel `/admin` gestiona
+> **Estado actual: F6 funcional completada.** El panel `/admin` gestiona
 > marcas, familias, productos, FAQ y auditoría; el catálogo público
 > `/catalogo` y la ficha `/perfumes/[slug]` tienen filtros, búsqueda,
 > paginación, SEO, JSON-LD y 404 HTTP real; el carrito valida en
 > `POST /api/cart/validate` y abre WhatsApp con el número demo
-> `584249732967`; `/faq` pública lee la base con `FAQPage`; `/api/health`,
-> headers básicos y Umami condicional están listos. El catálogo demo usa las 5
-> fragancias de `IMG/` (ver `docs/00-discovery/catalogo-demo.md`). Pendientes:
-> legales/horario/pagos (datos del negocio), F4.1 (UploadThing), CSP completa y
-> F7 (QA/release). La documentación es la fuente de verdad del proyecto.
+> `584249732967`; `/faq` pública lee la base con `FAQPage`; `/contacto`, el
+> carrito y los legales informan los métodos de pago **Pago Móvil, Binance y
+> Divisa** (datos y tasa se confirman por WhatsApp); las páginas legales son
+> informativas y no incluyen datos fiscales por decisión del negocio; headers
+> básicos, HSTS prod y Umami condicional están listos. El catálogo demo usa las
+> 5 fragancias de `IMG/` (ver `docs/00-discovery/catalogo-demo.md`).
+> Pendientes no bloqueantes: horario (Q-20), courier (Q-22), Umami/Sentry
+> reales, CSP completa, F4.1 (UploadThing) y F7 (QA/release). La documentación
+> es la fuente de verdad del proyecto.
 
 ## Inicio rápido
 

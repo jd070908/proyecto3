@@ -1,9 +1,17 @@
+import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import type { LegalDocument } from "@/lib/legal";
+import { siteConfig } from "@/lib/site";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 type LegalPageProps = {
   document: LegalDocument;
 };
+
+const whatsappUrl = buildWhatsAppUrl(
+  siteConfig.whatsappPhone,
+  "Hola SESGO PERFUM, tengo una consulta.",
+);
 
 export function LegalPage({ document }: LegalPageProps) {
   return (
@@ -16,31 +24,42 @@ export function LegalPage({ document }: LegalPageProps) {
         <p className="mt-8 max-w-2xl text-base leading-relaxed text-muted">
           {document.intro}
         </p>
+        <p className="mt-4 text-xs text-muted">
+          Última actualización: {document.updatedAt}
+        </p>
 
-        <div className="mt-12 max-w-2xl border border-line bg-surface p-6 sm:p-8">
-          <p className="text-[0.58rem] font-semibold tracking-[0.3em] text-gold uppercase">
-            Documento en preparación
-          </p>
-          <p className="mt-4 text-sm leading-relaxed text-muted">
-            Este texto se publicará antes del lanzamiento con los datos fiscales y legales
-            del negocio, revisados según la normativa venezolana. Hasta entonces, esta
-            página no debe considerarse el documento definitivo.
-          </p>
-        </div>
-
-        <ul className="mt-10 max-w-2xl space-y-4">
+        <article className="mt-12 max-w-2xl">
           {document.sections.map((section) => (
-            <li
-              key={section}
-              className="flex items-baseline gap-3 border-t border-line pt-4 text-sm text-muted"
+            <section
+              key={section.title}
+              className="border-t border-line py-8 first:border-t-0 first:pt-0"
             >
-              <span aria-hidden className="text-gold">
-                —
-              </span>
-              {section}
-            </li>
+              <h2 className="font-display text-2xl leading-tight font-light text-ivory">
+                {section.title}
+              </h2>
+              <div className="mt-4 space-y-3 text-sm leading-relaxed text-muted sm:text-base">
+                {section.paragraphs.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+              </div>
+            </section>
           ))}
-        </ul>
+        </article>
+
+        <div className="mt-6 max-w-2xl border-t border-line pt-8">
+          <p className="text-sm leading-relaxed text-muted">
+            ¿Tenés dudas sobre este documento? Escribinos y te respondemos.
+          </p>
+          <div className="mt-5">
+            <ButtonLink
+              href={whatsappUrl ?? "/contacto"}
+              external={Boolean(whatsappUrl)}
+              variant="outline"
+            >
+              {whatsappUrl ? "Escribir por WhatsApp" : "Ir a contacto"}
+            </ButtonLink>
+          </div>
+        </div>
       </Container>
     </section>
   );

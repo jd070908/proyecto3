@@ -153,8 +153,9 @@ menos una variante; la UI de F3 crea una variante inicial y permite agregar más
 ### 2.2 Precio
 
 - `price_cents` entero en **centavos de USD** (nunca `float`).
-- Se guarda el precio final con impuestos; la conversión a bolívares y los
-  métodos de pago se definen en Q-21.
+- Se guarda el precio final con impuestos; los métodos de pago confirmados son
+  **Pago Móvil, Binance y Divisa** y la tasa aplicable se confirma por WhatsApp
+  (Q-21).
 - Se muestra `USD` explícito para evitar ambigüedad.
 
 ### 2.3 Tipos y enums
@@ -423,5 +424,9 @@ Reglas:
 - **Q-12:** filtros adicionales (género, concentración, precio, disponibilidad).
   En F4 se implementaron los filtros Must: marca, tipo y familia.
 - **Q-17:** registrar intents de compra (`order_intents`) — F5.
-- **Q-21/Q-22/Q-23:** pagos, envíos e impuestos/facturación — F5/F6.
-- **Q-09/Q-15/Q-27:** datos legales/fiscales y de negocio — F6.
+- **Q-21 (resuelta 2026-12-15):** métodos Pago Móvil, Binance y Divisa; no se
+  guardan cuentas ni tasas fijas en la base (se confirman por WhatsApp).
+- **Q-22:** courier, envíos y retiro — pendiente; se confirman por WhatsApp.
+- **Q-09/Q-23/Q-27 (resueltas 2026-12-15):** sin datos fiscales ni
+  `LocalBusiness`; SEO local limitado a `Organization`. **Q-15:** tienda física
+  pendiente.

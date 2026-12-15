@@ -59,6 +59,11 @@ test.describe("carrito", () => {
       const checkout = page.getByRole("link", { name: "Comprar por WhatsApp" });
       const href = await checkout.getAttribute("href");
       expect(href).toMatch(/^https:\/\/wa\.me\/\d+/);
+      await expect(
+        page
+          .getByRole("dialog", { name: "Tu carrito" })
+          .getByText(/Pago Móvil, Binance y Divisa/),
+      ).toBeVisible();
       const message = new URL(href ?? "").searchParams.get("text") ?? "";
       expect(message).toContain(product.name);
       expect(message).toContain("50 ml");
