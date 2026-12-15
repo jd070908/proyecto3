@@ -1,0 +1,311 @@
+import { and, asc, desc, eq, gt, inArray, sql } from "drizzle-orm";
+
+import type { Database } from "@/db/client";
+import {
+  brands,
+  olfactoryFamilies,
+  productImages,
+  productVariants,
+  products,
+} from "@/db/schema";
+
+import { CATALOG_PAGE_SIZE, type CatalogFilters } from "./filters";
+import type {
+  CatalogFilterOption,
+  CatalogPage,
+  CatalogProductCard,
+  CatalogProductDetail,
+} from "./types";
+
+const PLACEHOLDER_IMAGE = "/img/products/placeholder.jpg";
+
+function normalizeSearchText(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "");
+}
+
+function escapeLikePattern(value: string): string {
+  return value.replace(/[!%_]/g, "!$&");
+}
+
+/**
+ * Consultas públicas del catálogo. No usan caché de Next para poder probarse
+ * contra Postgres real; las funciones cacheadas viven en `cached.ts`.
+ */
+export async function listCatalogProducts(
+  database: Database,
+  filters: CatalogFilters,
+  pageSize = CATALOG_PAGE_SIZE,
+): Promise<CatalogPage> {
+  const conditions = [eq(products.status, "published")];
+
+  if (filters.brand) {
+    conditions.push(eq(brands.slug, filters.brand));
+  }
+  if (filters.family) {
+    conditions.push(eq(olfactoryFamilies.slug, filters.family));
+  }
+  if (filters.type) {
+    conditions.push(eq(products.type, filters.type));
+  }
+  if (filters.q) {
+    const normalizedQuery = normalizeSearchText(filters.q);
+    if (!normalizedQuery) {
+      conditions.push(sql`false`);
+    } else {
+      const pattern = `%${escapeLikePattern(normalizedQuery)}%`;
+      conditions.push(
+        sql`(
+          public.immutable_search_text(${products.name}) LIKE ${pattern} ESCAPE '!'
+          OR public.immutable_search_text(${brands.name}) LIKE ${pattern} ESCAPE '!'
+        )`,
+      );
+    }
+  }
+
+  const where = and(...conditions);
+
+  const [countRow] = await database
+    .select({ total: sql<number>`count(*)::int` })
+    .from(products)
+    .innerJoin(brands, eq(products.brandId, brands.id))
+    .innerJoin(olfactoryFamilies, eq(products.familyId, olfactoryFamilies.id))
+    .where(where);
+
+  const total = countRow?.total ?? 0;
+  const pageCount = total === 0 ? 0 : Math.ceil(total / pageSize);
+  const offset = (filters.page - 1) * pageSize;
+
+  if (total === 0 || offset >= total) {
+    return { items: [], total, page: filters.page, pageCount };
+  }
+
+  const rows = await database
+    .select({
+      id: products.id,
+      name: products.name,
+      slug: products.slug,
+      type: products.type,
+      brandName: brands.name,
+      brandSlug: brands.slug,
+      familyName: olfactoryFamilies.name,
+      familySlug: olfactoryFamilies.slug,
+    })
+    .from(products)
+    .innerJoin(brands, eq(products.brandId, brands.id))
+    .innerJoin(olfactoryFamilies, eq(products.familyId, olfactoryFamilies.id))
+    .where(where)
+    .orderBy(sql`${products.publishedAt} DESC NULLS LAST`, desc(products.id))
+    .limit(pageSize)
+    .offset(offset);
+
+  if (rows.length === 0) {
+    return { items: [], total, page: filters.page, pageCount };
+  }
+
+  const productIds = rows.map((row) => row.id);
+
+  const [variantRows, imageRows] = await Promise.all([
+    database
+      .select({
+        productId: productVariants.productId,
+        priceCents: productVariants.priceCents,
+        stock: productVariants.stock,
+      })
+      .from(productVariants)
+      .where(
+        and(
+          inArray(productVariants.productId, productIds),
+          eq(productVariants.isActive, true),
+          gt(productVariants.priceCents, 0),
+        ),
+      ),
+    database
+      .select({
+        productId: productImages.productId,
+        url: productImages.url,
+        alt: productImages.alt,
+        isPrimary: productImages.isPrimary,
+        position: productImages.position,
+      })
+      .from(productImages)
+      .where(inArray(productImages.productId, productIds))
+      .orderBy(asc(productImages.position)),
+  ]);
+
+  const variantsByProduct = new Map<string, { priceCents: number; stock: number }[]>();
+  for (const variant of variantRows) {
+    const list = variantsByProduct.get(variant.productId) ?? [];
+    list.push({ priceCents: variant.priceCents, stock: variant.stock });
+    variantsByProduct.set(variant.productId, list);
+  }
+
+  const primaryImageByProduct = new Map<string, { url: string; alt: string }>();
+  for (const image of imageRows) {
+    const current = primaryImageByProduct.get(image.productId);
+    if (!current || image.isPrimary) {
+      primaryImageByProduct.set(image.productId, { url: image.url, alt: image.alt });
+    }
+  }
+
+  const items: CatalogProductCard[] = rows.map((row) => {
+    const variants = variantsByProduct.get(row.id) ?? [];
+    const prices = variants.map((variant) => variant.priceCents);
+    const image = primaryImageByProduct.get(row.id);
+
+    return {
+      ...row,
+      priceFromCents: prices.length > 0 ? Math.min(...prices) : null,
+      variantCount: variants.length,
+      inStock: variants.some((variant) => variant.stock > 0),
+      primaryImage: image ?? {
+        url: PLACEHOLDER_IMAGE,
+        alt: `Imagen de referencia de ${row.name}`,
+      },
+    };
+  });
+
+  return { items, total, page: filters.page, pageCount };
+}
+
+export async function getCatalogProductBySlug(
+  database: Database,
+  slug: string,
+): Promise<CatalogProductDetail | null> {
+  const [row] = await database
+    .select({
+      id: products.id,
+      name: products.name,
+      slug: products.slug,
+      description: products.description,
+      type: products.type,
+      gender: products.gender,
+      concentration: products.concentration,
+      notesTop: products.notesTop,
+      notesHeart: products.notesHeart,
+      notesBase: products.notesBase,
+      brandName: brands.name,
+      brandSlug: brands.slug,
+      familyName: olfactoryFamilies.name,
+      familySlug: olfactoryFamilies.slug,
+    })
+    .from(products)
+    .innerJoin(brands, eq(products.brandId, brands.id))
+    .innerJoin(olfactoryFamilies, eq(products.familyId, olfactoryFamilies.id))
+    .where(and(eq(products.slug, slug), eq(products.status, "published")))
+    .limit(1);
+
+  if (!row) {
+    return null;
+  }
+
+  const [variants, images] = await Promise.all([
+    database
+      .select({
+        id: productVariants.id,
+        sizeMl: productVariants.sizeMl,
+        priceCents: productVariants.priceCents,
+        stock: productVariants.stock,
+      })
+      .from(productVariants)
+      .where(
+        and(
+          eq(productVariants.productId, row.id),
+          eq(productVariants.isActive, true),
+          gt(productVariants.priceCents, 0),
+        ),
+      )
+      .orderBy(asc(productVariants.sizeMl)),
+    database
+      .select({
+        id: productImages.id,
+        url: productImages.url,
+        alt: productImages.alt,
+        isPrimary: productImages.isPrimary,
+        position: productImages.position,
+      })
+      .from(productImages)
+      .where(eq(productImages.productId, row.id))
+      .orderBy(desc(productImages.isPrimary), asc(productImages.position)),
+  ]);
+
+  return {
+    ...row,
+    variants: variants.map((variant) => ({
+      id: variant.id,
+      sizeMl: variant.sizeMl,
+      priceCents: variant.priceCents,
+      available: variant.stock > 0,
+    })),
+    images:
+      images.length > 0
+        ? images.map(({ id, url, alt, isPrimary }) => ({ id, url, alt, isPrimary }))
+        : [
+            {
+              id: "placeholder",
+              url: PLACEHOLDER_IMAGE,
+              alt: `Imagen de referencia de ${row.name}`,
+              isPrimary: true,
+            },
+          ],
+  };
+}
+
+export async function listCatalogFilterOptions(database: Database): Promise<{
+  brands: CatalogFilterOption[];
+  families: CatalogFilterOption[];
+}> {
+  const [brandOptions, familyOptions] = await Promise.all([
+    database
+      .select({ name: brands.name, slug: brands.slug })
+      .from(brands)
+      .innerJoin(
+        products,
+        and(eq(products.brandId, brands.id), eq(products.status, "published")),
+      )
+      .groupBy(brands.id)
+      .orderBy(asc(brands.name)),
+    database
+      .select({ name: olfactoryFamilies.name, slug: olfactoryFamilies.slug })
+      .from(olfactoryFamilies)
+      .innerJoin(
+        products,
+        and(
+          eq(products.familyId, olfactoryFamilies.id),
+          eq(products.status, "published"),
+        ),
+      )
+      .groupBy(olfactoryFamilies.id)
+      .orderBy(asc(olfactoryFamilies.name)),
+  ]);
+
+  return { brands: brandOptions, families: familyOptions };
+}
+
+export async function listPublishedProductSlugs(database: Database): Promise<string[]> {
+  const rows = await database
+    .select({ slug: products.slug })
+    .from(products)
+    .where(eq(products.status, "published"))
+    .orderBy(asc(products.name));
+
+  return rows.map((row) => row.slug);
+}
+
+export async function listPublishedProductSitemapEntries(
+  database: Database,
+): Promise<{ slug: string; updatedAt: string }[]> {
+  const rows = await database
+    .select({ slug: products.slug, updatedAt: products.updatedAt })
+    .from(products)
+    .where(eq(products.status, "published"))
+    .orderBy(sql`${products.publishedAt} DESC NULLS LAST`, desc(products.id));
+
+  return rows.map((row) => ({
+    slug: row.slug,
+    updatedAt: row.updatedAt.toISOString(),
+  }));
+}

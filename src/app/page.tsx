@@ -1,15 +1,37 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
+import { JsonLd } from "@/components/seo/json-ld";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { buildOrganizationJsonLd, toAbsoluteUrl } from "@/lib/catalog/jsonld";
 import { siteConfig } from "@/lib/site";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    url: "/",
+    siteName: siteConfig.name,
+    title: "SESGO PERFUM — Perfumería árabe y de diseñador",
+    description: siteConfig.description,
+  },
+};
 
 const whatsappUrl = buildWhatsAppUrl(
   siteConfig.whatsappPhone,
   "Hola SESGO PERFUM, quiero asesoría para elegir un perfume.",
 );
+
+const organizationJsonLd = buildOrganizationJsonLd({
+  name: siteConfig.name,
+  url: siteConfig.url,
+  logoUrl: toAbsoluteUrl("/img/brand/sesgo-logo.jpg", siteConfig.url),
+  description: siteConfig.description,
+});
 
 const categories = [
   { index: "01", label: "Árabes" },
@@ -65,6 +87,7 @@ const families = [
 export default function HomePage() {
   return (
     <>
+      <JsonLd data={organizationJsonLd} />
       <section
         aria-labelledby="hero-title"
         className="relative overflow-hidden border-b border-line"
@@ -123,7 +146,7 @@ export default function HomePage() {
                   src="/img/brand/sesgo-logo.jpg"
                   alt="Logo de SESGO PERFUM, perfumería árabe y de diseñador"
                   fill
-                  priority
+                  preload
                   sizes="(min-width: 1024px) 40vw, 90vw"
                   className="object-cover"
                 />

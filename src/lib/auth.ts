@@ -50,6 +50,11 @@ export const auth = betterAuth({
     expiresIn: 60 * 60 * 24 * 7,
     updateAge: 60 * 60 * 24,
   },
+  // En Playwright (varios workers) se desactiva el límite por defecto de 3
+  // intentos de login cada 10 s para no hacer fallar la suite. En producción
+  // se mantiene el límite de Better Auth.
+  rateLimit:
+    process.env.AUTH_E2E_DISABLE_RATE_LIMIT === "1" ? { enabled: false } : undefined,
 });
 
 export type Session = typeof auth.$Infer.Session;

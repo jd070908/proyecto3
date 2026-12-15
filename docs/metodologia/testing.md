@@ -19,27 +19,25 @@
 | Performance | Lighthouse CI | LCP, CLS, INP, peso | minutos |
 | Seguridad | gitleaks, audit, headers tests, ZAP | Secretos, deps, headers | minutos |
 
-## 2. Matriz por feature
-
-Cada fila debe quedar cubierta antes de cerrar el feature.
+## 2. Matriz por feature (estado actual)
 
 | Feature | Unit | Integración | E2E | A11y | Performance |
 | --- | --- | --- | --- | --- | --- |
-| Catálogo | serialización de filtros, paginación | query real con 50 productos | `/catalogo` carga y pagina | axe | Lighthouse |
-| Filtros | combinación AND, limpiar | índices y query | marca/tipo/familia | teclado | — |
-| Búsqueda | normalización de acentos | `pg_trgm` | buscar y limpiar | axe | — |
-| Ficha | formato de precio, JSON-LD | producto publicado/borrador | abrir, ver notas, CTA | axe | LCP imagen |
-| Carrito | reducer, totales, límites | validación server-side | agregar, editar, borrar, persistir | drawer accesible | — |
-| WhatsApp | constructor de mensaje | — | href correcto y `target` | — | — |
-| Admin auth | schema login | sesión, rol, rate limit | login/logout, redirect | formulario | — |
-| CRUD perfumes | Zod | transacción + constraint + auditoría | crear/editar/eliminar | formulario | — |
-| Marcas/familias | slug único | FK restrict | crear y filtrar | — | — |
-| Imágenes | validación tipo/tamaño | upload + re-encode + alt | subir y ordenar | — | — |
-| Publicar/archivar | transición válida | revalidación | aparece/desaparece | — | — |
-| FAQ | orden | publicación | listar y editar | acordeón teclado | — |
-| SEO | JSON-LD | sitemap/robots | metadata por página | — | — |
-| Legal | — | — | páginas y links | axe | — |
-| Contacto | validación | rate limit | envío/WhatsApp | formulario | — |
+| Catálogo | `filters.test.ts`, paginación | `catalog.integration.test.ts` (solo publicados, 12/página) | `e2e/catalog.spec.ts` | axe en catálogo | Lighthouse pendiente F7 |
+| Filtros | `filters.test.ts` | combinación AND por slugs | `e2e/filters.spec.ts` | teclado + labels | — |
+| Búsqueda | normalización | `immutable_search_text` + `pg_trgm` | `e2e/search.spec.ts` | axe | — |
+| Ficha | `jsonld.test.ts` | `getCatalogProductBySlug`, variantes y sin stock exacto | `e2e/product.spec.ts` | axe en ficha | LCP con `preload`; Lighthouse pendiente |
+| Estados | `catalog-states.test.tsx` | — | `e2e/catalog.spec.ts` (vacío) | componente accesible | — |
+| SEO | `jsonld.test.ts` | sitemap entries | `e2e/seo.spec.ts` | — | pendiente F7 |
+| Admin auth | `access.test.ts` | — | `e2e/admin.spec.ts` | axe login | — |
+| CRUD perfumes | `schemas.test.ts` | `admin.integration.test.ts` | `e2e/admin-crud.spec.ts` | axe panel | — |
+| Marcas/familias | `schemas.test.ts` | FK restrict + unicidad | `e2e/admin-crud.spec.ts` | axe panel | — |
+| FAQ | `schemas.test.ts` | CRUD + auditoría | `e2e/admin-crud.spec.ts` | axe panel | — |
+| Imágenes | `schemas.test.ts` | orden/principal/borrado (metadatos) | `e2e/admin-crud.spec.ts` | — | subida real F4.1 |
+| Publicar/archivar | `schemas.test.ts` | invariantes + `updateTag` vía acción | `e2e/admin-crud.spec.ts`, `e2e/seo.spec.ts` | — | — |
+| 404 de producto | — | — | `e2e/product.spec.ts` (status HTTP real) | — | — |
+| Carrito/WhatsApp | — | — | — | — | F5 |
+| Legal/FAQ pública | — | — | — | — | F6 |
 
 ## 3. Unit tests
 
@@ -70,50 +68,82 @@ Se usa **Testing Library** con consultas por rol/texto, no por clases CSS.
 
 ## 5. Tests de integración (base de datos)
 
-- Postgres real, no mocks. En CI: rama efímera de Neon por PR; en local:
-  Postgres en Docker o rama dev.
-- Cada test corre en transacción con rollback, o en schema limpio por suite.
-- Factories con datos únicos (`faker` con seed fija para reproducibilidad).
+- Postgres real, no mocks. En local se usa `sesgo_perfum_test`; en CI el service
+  de Postgres del job (descartable).
+- `pnpm test:integration` ejecuta `vitest.integration.config.mts` e incluye
+  `src/**/*.integration.test.ts` con `fileParallelism: false` y timeout 30 s.
+- Cada suite trunca las tablas antes de cada caso (`RESTART IDENTITY CASCADE`).
+- Los fixtures se crean con helpers locales y sufijos únicos (`randomUUID` o
+  `Date.now()`); no se agregó Faker como dependencia.
+- Las migraciones se aplican en `beforeAll` con `migrate(db, { migrationsFolder:
+  "./drizzle" })`; `0001_search_indexes.sql` crea las funciones e índices de
+  búsqueda y debe estar aplicada también en la base de desarrollo antes del
+  build/e2e.
 
-**Casos obligatorios:**
+**Casos cubiertos actualmente:**
 
-- CHECK/UNIQUE/FK.
-- Transacción: si falla la auditoría, rollback total.
-- Publicar sin imagen/variante → error de dominio.
-- Bloqueo optimista: dos updates concurrentes → 409.
-- Decremento de stock atómico sin negativos.
-- Borrado de marca con productos → restringido.
-- Paginación sin duplicados al insertar en el medio.
-- Búsqueda con acentos y mayúsculas.
-- Rate limit de login (con Upstash mockeado o contenedor local).
+- CHECK/UNIQUE/FK y cascadas (`src/db/schema.integration.test.ts`).
+- Transacción: si falla la auditoría (actor inexistente), rollback total.
+- Publicar sin imagen/variante → error de dominio; condición publicable al
+  editar/borrar variantes.
+- Bloqueo optimista: versiones viejas → conflicto.
+- Borrado de marca/familia con productos → restringido.
+- Imágenes: única principal, orden transaccional, borrado de última imagen en
+  publicado vs borrador.
+- Catálogo público: solo publicados, filtros AND, búsqueda sin acentos/por
+  marca, paginación 12 en 12 sin duplicados, detalle sin stock exacto, opciones
+  de filtros y entradas de sitemap.
+- Rate limit de login: queda el límite por defecto de Better Auth en producción;
+  los e2e lo desactivan con `AUTH_E2E_DISABLE_RATE_LIMIT=1`. El rate limit con
+  Upstash para checkout/contacto se implementa en F5/F6.
 
 ## 6. E2E (Playwright)
 
 Configuración:
 
-- `baseURL` local o preview.
-- `storageState` para admin autenticado.
-- Sin llamadas reales a WhatsApp: se intercepta `wa.me` y se valida la URL.
-- Sin llamadas reales a UploadThing en CI: adapter fake o storage local.
-- Capturas y video solo en fallos.
-- Navegadores: Chromium (obligatorio), Firefox y WebKit (smoke).
+- `baseURL` local (`http://localhost:3000`); en CI el webServer corre
+  `pnpm build && pnpm start` y localmente `pnpm dev` (reutiliza servidor si ya
+  está levantado).
+- El webServer de Playwright recibe `AUTH_E2E_DISABLE_RATE_LIMIT=1` para evitar
+  el límite de 3 logins/10 s de Better Auth con workers en paralelo; en
+  producción el límite se mantiene.
+- `e2e/global-setup.ts` crea el owner `e2e-owner@sesgo.test`; no usa el email
+  real del negocio.
+- Los tests de catálogo/filtros/búsqueda/ficha crean su propia marca, familia y
+  productos publicados/borradores con sufijos únicos mediante
+  `e2e/helpers/catalog-fixtures.ts` y limpian al finalizar; no dependen del
+  seed porque CI no lo ejecuta.
+- `e2e/seo.spec.ts` y `e2e/admin-crud.spec.ts` usan el admin real para publicar
+  o archivar y verifican el efecto en `/catalogo`, `/perfumes/[slug]` y
+  `/sitemap.xml`, incluyendo invalidación de caché.
+- En local los tests deben correr también contra `pnpm build && pnpm start` para
+  detectar diferencias de streaming/caché de producción (por eso se corrigió el
+  404 real y el rate limit).
+- Sin llamadas reales a WhatsApp: los tests no dependen del número; si
+  `NEXT_PUBLIC_WHATSAPP_PHONE` está configurado el CTA apunta a `wa.me`, si no,
+  a `/contacto`. Las pruebas de `wa.me` se agregan en F5.
+- Sin llamadas reales a UploadThing en CI: F4 usa placeholders/metadatos; F4.1
+  definirá adapter fake o storage local si aplica.
+- Capturas y video solo en fallos; Chromium obligatorio (Firefox/WebKit smoke
+  pendiente para F7).
 
-Flujos:
+Flujos cubiertos hoy:
 
-1. Home → catálogo → filtro por marca/tipo/familia → ficha.
+1. Home → catálogo → filtro por marca/tipo/familia → ficha → 404 de no
+   publicado.
 2. Búsqueda con y sin resultados.
-3. Producto sin stock.
-4. Agregar al carrito → recargar → total correcto.
-5. Checkout: valida precios, abre WhatsApp con mensaje correcto.
-6. Admin: sin sesión → redirect; login inválido → error; login válido → dashboard.
-7. Admin: crear producto → publicarlo → verlo en público.
-8. Admin: editar precio/stock → ver cambio en ficha.
-9. Admin: eliminar/archivar → desaparece del público y sitemap.
-10. Admin: subir imagen, marcar principal, verla en card.
-11. Admin: editar FAQ → ver en `/faq` y JSON-LD.
-12. Legal: footer → privacidad/cookies/términos.
-13. 404 de producto inexistente.
-14. Móvil: menú, filtros en hoja, CTA WhatsApp fijo.
+3. Producto sin stock (`Sin stock` y CTA deshabilitado).
+4. Admin: sin sesión → redirect; login inválido → error; login válido →
+   dashboard/logout.
+5. Admin: crear marca/familia/producto → editar variante/imagen → publicar →
+   ver en catálogo público → archivar (404) → republicar → borrar con slug.
+6. Admin: CRUD de FAQ con orden y publicación.
+7. SEO: metadata/canónica, JSON-LD, sitemap, robots, noindex de filtros,
+   publicación y archivado desde admin.
+8. Legal: footer enlaza privacidad/cookies/términos/envíos (contenido borrador).
+9. Productos en borrador/archivados/inexistentes → 404 HTTP real.
+10. Pendientes F5/F6: carrito, WhatsApp, filtros móviles en hoja, FAQ pública,
+    contacto, analítica y headers.
 
 ## 7. Accesibilidad
 
@@ -151,31 +181,45 @@ Se prueba home, catálogo, ficha y FAQ. La ficha es la más exigente (imagen LCP
 
 ## 10. CI (GitHub Actions)
 
-Pipeline por PR:
+Pipeline por PR (`.github/workflows/ci.yml`):
 
 ```
+quality:
 1. install (pnpm, cache)
-2. lint + typecheck
-3. unit + component
-4. integración (Neon branch / Postgres service)
-5. build
-6. e2e (Playwright, preview o local)
-7. a11y + Lighthouse
-8. gitleaks + audit
-9. reporte de cobertura
+2. format:check
+3. lint + typecheck
+4. unit + component
+5. integración contra Postgres service
+6. db:migrate
+7. build
+
+e2e:
+1. install
+2. playwright install chromium
+3. db:migrate
+4. build
+5. test:e2e (arranca pnpm start)
+
+secrets:
+1. gitleaks
 ```
 
+- El orden `db:migrate` → `build` es obligatorio porque el build de F4 consulta
+  la base para `generateStaticParams` y el sitemap.
 - Un job fallido bloquea el merge.
 - Los artefactos (reporte, capturas, videos) se adjuntan al PR.
 - Cobertura objetivo: **80 % en dominio**, **100 % en rutas críticas** (auth,
   checkout, mutaciones admin). La cobertura no reemplaza casos borde.
+- Lighthouse CI y ZAP quedan para F7 (ya está `@lhci/cli` en devDependencies).
 
 ## 11. Datos de prueba
 
-- Factories con `faker.seed(123)`.
-- Seed reproducible para demo.
-- Nunca datos reales de clientes en test.
-- Staging: copia anonimizada (emails, teléfonos y direcciones reemplazados).
+- Seed reproducible para demo (`src/db/seed.ts`, idempotente).
+- E2E: fixtures propios con sufijos únicos + owner `e2e-owner@sesgo.test`;
+  nunca el email/contraseña reales ni datos de clientes.
+- Integración: base `sesgo_perfum_test` que se trunca; nunca producción.
+- Staging (F7): copia anonimizada (emails, teléfonos y direcciones
+  reemplazados).
 
 ## 12. Tests manuales / UAT
 
@@ -200,15 +244,17 @@ Antes del release:
 ## 14. Comandos
 
 ```bash
-pnpm test            # unit + component
-pnpm test:watch      # desarrollo
-pnpm test:integration# DB real
-pnpm test:e2e        # Playwright
-pnpm test:a11y       # axe
-pnpm test:ci         # pipeline completo
-pnpm lint
-pnpm typecheck
-pnpm build
+pnpm format:check     # Prettier
+pnpm lint             # ESLint
+pnpm typecheck        # TypeScript
+pnpm test             # unit + component (Vitest)
+pnpm test:watch       # desarrollo
+pnpm test:integration# DB real con TEST_DATABASE_URL
+pnpm build            # requiere migraciones aplicadas en la DB
+pnpm test:e2e         # Playwright (dev local o start en CI)
+pnpm test:a11y        # Playwright --grep @a11y
+pnpm db:migrate       # antes de build/e2e en una base nueva
+pnpm test:ci          # format:check + lint + typecheck + test + build
 ```
 
 ## 15. Evidencia

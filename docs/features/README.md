@@ -1,0 +1,61 @@
+# Features y trazabilidad
+
+Cada feature se documenta con resultado observable, criterios, no objetivos,
+diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
+
+## Documentos
+
+| Fase / feature | Documento | Estado |
+| --- | --- | --- |
+| F3 — CRUD administrativo | [f3-admin-crud.md](f3-admin-crud.md) | Completada |
+| F4 — Catálogo público y SEO | [f4-catalogo-publico.md](f4-catalogo-publico.md) | Completada |
+
+## Trazabilidad de requisitos
+
+| RF | Implementación | Tests principales | Estado |
+| --- | --- | --- | --- |
+| RF-01 | `src/lib/catalog/queries.ts`, `src/app/catalogo/page.tsx` | `filters.test.ts`, `catalog.integration.test.ts`, `e2e/catalog.spec.ts` | ✅ |
+| RF-02 | `parseCatalogFilters`, `listCatalogProducts`, `CatalogFilters` | `filters.test.ts`, `catalog.integration.test.ts`, `e2e/filters.spec.ts` | ✅ |
+| RF-03 | `normalizeProductType`, filtro `tipo` | `filters.test.ts`, `catalog.integration.test.ts`, `e2e/filters.spec.ts` | ✅ |
+| RF-04 | filtro `familia` por slug | `catalog.integration.test.ts`, `e2e/filters.spec.ts` | ✅ |
+| RF-05 | combinación AND y enlace Limpiar | `e2e/filters.spec.ts` | ✅ |
+| RF-06 | `immutable_search_text`, índice GIN trigram | `catalog.integration.test.ts`, `e2e/search.spec.ts` | ✅ |
+| RF-07 | `src/app/perfumes/[slug]/page.tsx`, `ProductGallery`, `ProductPurchasePanel` | `catalog.integration.test.ts`, `e2e/product.spec.ts` | ✅ |
+| RF-08 | `ProductPurchasePanel` (variantes sin stock) | `e2e/product.spec.ts` | ✅ |
+| RF-09 | `src/proxy.ts` + `notFound()` | `e2e/product.spec.ts`, `e2e/seo.spec.ts` | ✅ |
+| RF-10 | `catalog-states.tsx`, `catalog-error-state.tsx`, `error.tsx` | `catalog-states.test.tsx`, `e2e/catalog.spec.ts` | ✅ |
+| RF-11..RF-17 | Carrito y WhatsApp | — | ⚪ F5 |
+| RF-18 | `requireAdminUser`, layout protegido | `access.test.ts`, `e2e/admin.spec.ts` | ✅ |
+| RF-19 | Revalidación en cada Server Action | `admin.integration.test.ts`, `e2e/admin.spec.ts` | ✅ |
+| RF-20 | `createProduct` + `/admin/productos/nuevo` | `admin.integration.test.ts`, `e2e/admin-crud.spec.ts` | ✅ |
+| RF-21 | `updateProduct` + bloqueo optimista | `admin.integration.test.ts`, `e2e/admin-crud.spec.ts` | ✅ |
+| RF-22 | `deleteProduct` / `archiveProduct` con confirmación | `admin.integration.test.ts`, `e2e/admin-crud.spec.ts` | ✅ |
+| RF-23 | Schemas Zod y errores por campo | `schemas.test.ts`, `admin.integration.test.ts` | ✅ |
+| RF-24 | CRUD de marcas | `admin.integration.test.ts`, `e2e/admin-crud.spec.ts` | ✅ |
+| RF-25 | CRUD de familias | `admin.integration.test.ts`, `e2e/admin-crud.spec.ts` | ✅ |
+| RF-26 | Subida real de imágenes | — | ⚪ F4.1 (UploadThing) |
+| RF-27 | Variantes e imágenes: orden y principal | `admin.integration.test.ts`, `e2e/admin-crud.spec.ts` | ✅ (metadatos) |
+| RF-28 | Publicar/despublicar/archivar + invalidación | `admin.integration.test.ts`, `e2e/admin-crud.spec.ts`, `e2e/seo.spec.ts` | ✅ |
+| RF-29 | CRUD de FAQ en admin | `admin.integration.test.ts`, `e2e/admin-crud.spec.ts` | ✅ (público en F6) |
+| RF-30 | `recordAudit` transaccional | `admin.integration.test.ts` | ✅ |
+| RF-31 | `generateMetadata` por ruta y canonical | `e2e/seo.spec.ts` | ✅ |
+| RF-32 | `sitemap.ts`, `robots.ts` | `e2e/seo.spec.ts` | ✅ |
+| RF-33 | `src/lib/catalog/jsonld.ts`, `JsonLd` | `jsonld.test.ts`, `e2e/seo.spec.ts` | ✅ (FAQPage en F6) |
+| RF-34 | Páginas legales (borradores) | `e2e/home.spec.ts` + revisión | 🟡 Borrador (F6) |
+| RF-35 | FAQ pública desde base | — | ⚪ F6 |
+| RF-36 | Analítica sin cookies | — | ⚪ F6 |
+| RF-37 | `next/image` + alt + sizes | `ProductImage`, `ProductGallery`, `e2e/product.spec.ts` | ✅ |
+| RF-38 | Selección de variante en ficha (carrito en F5) | `e2e/product.spec.ts` | 🟡 Selector listo; carrito en F5 |
+| RF-39 | Gestión de administradores | — | ⚪ Futuro (Could) |
+
+## Estado de fases
+
+| Fase | Estado | Notas |
+| --- | --- | --- |
+| F0–F2 | ✅ Completadas | Descubrimiento, fundaciones, datos/auth |
+| F3 | ✅ Completada | CRUD admin, auditoría y tests |
+| F4 | ✅ Completada | Catálogo público, filtros, búsqueda, ficha, SEO y 404 |
+| F4.1 | ⚪ Pendiente | Subida real de imágenes y configuración de UploadThing/hosts |
+| F5 | ⚪ Bloqueada | Carrito/WhatsApp; faltan Q-20 y Q-21 |
+| F6 | ⚪ Parcialmente bloqueada | Legal/FAQ/contacto/analítica; faltan Q-09, Q-15, Q-16, Q-22, Q-23, Q-27 |
+| F7 | ⚪ Pendiente | QA, staging, seguridad, dominio (Q-10), release |

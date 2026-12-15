@@ -317,6 +317,110 @@
   formulario y la aserción de éxito usa el estado revalidado (test ids, filas,
   botones), no solo un mensaje transitorio.
 
+### ERR-024 — Variables de seed acopladas al arranque de la aplicación
+- **Fecha:** 2026-12-14
+- **Fase:** F4
+- **Estado:** corregido
+- **Patrón:** validar `SEED_ADMIN_EMAIL` y `SEED_ADMIN_PASSWORD` dentro de
+  `src/lib/env.server.ts`, que se evalúa al importar auth/DB en cada request y
+  en el build.
+- **Síntoma:** `pnpm build` fallaba con “SEED_ADMIN_PASSWORD: too small” porque
+  el valor local tenía 7 caracteres, aunque el seed no se estuviera ejecutando.
+- **Causa raíz:** variables exclusivas del script de seed estaban en el esquema
+  de entorno de runtime.
+- **Fix:** `env.server.ts` valida solo `DATABASE_URL`, `BETTER_AUTH_SECRET` y
+  `BETTER_AUTH_URL`; `src/db/seed.ts` valida `SEED_ADMIN_*` con Zod (contraseña
+  ≥ 10) únicamente al ejecutar `pnpm db:seed`.
+- **Prevención:** cada variable vive en el esquema del proceso que la usa; un
+  test/build sin seed no debe depender de variables de seed.
+
+### ERR-025 — `notFound()` en streaming responde 200 con Cache Components
+- **Fecha:** 2026-12-14
+- **Fase:** F4
+- **Estado:** corregido
+- **Patrón:** devolver 404 desde una página dinámica con `<Suspense>`/PPR bajo
+  `cacheComponents`.
+- **Síntoma:** `/perfumes/<borrador>` mostraba la UI de 404 pero el status HTTP
+  era 200 (soft 404), incumpliendo RF-09. `NextResponse.rewrite` con
+  `status: 404` tampoco cambiaba el status en producción.
+- **Causa raíz:** con Cache Components la shell se envía antes del render y fija
+  el status; el `notFound()` llega durante el streaming.
+- **Fix:** `src/proxy.ts` consulta si el slug está publicado antes del render;
+  si no, devuelve un HTML 404 propio con `status: 404`, `noindex` y sin datos
+  del producto. La página conserva `notFound()` como defensa.
+- **Prevención:** los e2e deben correr también contra `pnpm start` y verificar
+  `response.status()` en rutas 404; no confiar solo en el contenido visible.
+
+### ERR-026 — Rate limit de Better Auth rompía los e2e de admin en producción
+- **Fecha:** 2026-12-14
+- **Fase:** F4
+- **Estado:** corregido
+- **Patrón:** ejecutar varios tests de login admin en paralelo contra
+  `pnpm start` (`NODE_ENV=production`).
+- **Síntoma:** el formulario mostraba “Email o contraseña incorrectos” en tests
+  que antes pasaban; la respuesta real de `/api/auth/sign-in/email` era 429
+  (`Too many requests`).
+- **Causa raíz:** Better Auth activa en producción un límite de 3 intentos de
+  sign-in cada 10 s por IP; el login form mapea cualquier error a credenciales
+  inválidas.
+- **Fix:** Playwright inicia el webServer con `AUTH_E2E_DISABLE_RATE_LIMIT=1`,
+  que desactiva el rate limit solo en esa ejecución. En producción queda el
+  límite por defecto.
+- **Prevención:** documentar el límite en testing/operaciones; no mostrar un
+  mensaje de credenciales para errores 429/5xx (mejora pendiente de UI de login
+  en F5/F6).
+
+### ERR-027 — Caché global de catálogo/filtros desactualizada en e2e
+- **Fecha:** 2026-12-14
+- **Fase:** F4
+- **Estado:** corregido
+- **Patrón:** cachear el listado y las opciones de filtros con `"use cache"` y
+  luego insertar fixtures directamente en la base en tests de producción.
+- **Síntoma:** la opción de marca recién creada no aparecía en el formulario
+  (timeout de `selectOption`) y el catálogo sin filtros no mostraba productos
+  nuevos.
+- **Causa raíz:** las inserciones directas de prueba no pasan por las Server
+  Actions que llaman a `updateTag`; la caché global de filtros/listado quedaba
+  obsoleta.
+- **Fix:** el listado y las opciones de filtros se consultan en cada request
+  dentro de `<Suspense>`; solo la ficha de producto y el sitemap usan caché con
+  etiqueta `catalog` (se invalida en cada mutación admin). Los tests usan
+  además nombres/slugs únicos y limpian sus fixtures.
+- **Prevención:** cachear solo datos cuya invalidación esté garantizada por el
+  flujo real; los tests de e2e en producción validan el flujo de mutación real.
+
+### ERR-028 — Búsqueda `unaccent` no encontraba nombres con apóstrofes o espacios
+- **Fecha:** 2026-12-14
+- **Fase:** F4
+- **Estado:** corregido
+- **Patrón:** buscar con `unaccent(lower(name)) ILIKE '%término%'` usando solo
+  `unaccent`.
+- **Síntoma:** “JADORE” no encontraba “J'adore” y “oud mood” no encontraba
+  “Oud Mood”.
+- **Causa raíz:** `unaccent` quita diacríticos pero conserva apóstrofes y
+  espacios; el patrón `%jadore%` no es subcadena de `j'adore`.
+- **Fix:** función SQL `immutable_search_text(text)` que aplica `unaccent`,
+  minúsculas y `regexp_replace('[^a-z0-9]+', '')`; los índices GIN usan esa
+  expresión y la consulta normaliza el término con la misma regla. Si el
+  término normalizado queda vacío, la consulta no devuelve resultados.
+- **Prevención:** probar búsquedas con apóstrofes, acentos, mayúsculas y
+  comodines (`%`, `_`) en integración.
+
+### ERR-029 — Contraste y enlaces en texto en la ficha de producto
+- **Fecha:** 2026-12-14
+- **Fase:** F4
+- **Estado:** corregido
+- **Patrón:** usar `text-muted/70` para etiquetas pequeñas y `hover:underline`
+  en un enlace dentro de un párrafo.
+- **Síntoma:** axe reportó `color-contrast` serio en los `<dt>` y
+  `link-in-text-block` en “Volver al catálogo”.
+- **Causa raíz:** la opacidad reduce el contraste por debajo de 4.5:1 y el
+  enlace dorado no se distingue del texto muted sin subrayado.
+- **Fix:** usar el token `text-muted` completo y subrayado permanente en el
+  enlace en texto. Se agregó un test axe de la ficha en e2e.
+- **Prevención:** no usar opacidades sobre tokens de texto sin verificar
+  contraste; enlaces dentro de párrafos siempre con subrayado visible.
+
 ## Checklist antes de cada commit
 
 - [ ] No hay secretos ni `.env` en el diff.

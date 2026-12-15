@@ -14,28 +14,43 @@
 - Sin microservicios ni colas en v1.
 - Separación por responsabilidad, no por capa burocrática.
 
-### Estructura de carpetas propuesta
+### Estructura de carpetas (implementada)
 
 ```
 src/
-├── app/                  Rutas (público, admin, api)
-├── components/           UI compartida (sin lógica de negocio)
-├── features/
-│   ├── catalog/          queries, filtros, componentes
-│   ├── cart/             reducer, validación, mensaje
-│   ├── products/         schemas, acciones admin
-│   ├── taxonomy/         marcas y familias
-│   ├── faq/
-│   └── auth/
+├── app/                  Rutas (público, admin, api, metadata)
+│   ├── catalogo/         Catálogo público + loading/error states
+│   ├── perfumes/[slug]/  Ficha de producto
+│   ├── admin/(protected)/ Panel CRUD
+│   └── sitemap.ts, robots.ts
+├── components/
+│   ├── admin/            EntityForm, ActionForm, DeleteForm
+│   ├── catalog/          ProductCard, filtros, paginación, galería, panel
+│   ├── layout/           Header y footer
+│   ├── seo/              JsonLd
+│   ├── brand/            Logo
+│   ├── legal/            Layout legal
+│   └── ui/               Button, Container
 ├── db/
-│   ├── schema.ts         tablas Drizzle
-│   ├── index.ts          cliente
-│   └── migrations/
-├── lib/                  utilidades puras (slug, money, result)
-└── styles/               tokens y globals
+│   ├── client.ts         Cliente Drizzle + tipos Database/Transaction
+│   ├── schema/           Tablas Drizzle por entidad + index.ts
+│   └── seed.ts           Seed demo + owner
+├── lib/
+│   ├── admin/            Mutaciones, queries, schemas, errors, guard, audit
+│   ├── catalog/          filters, queries, cached, jsonld, labels, types
+│   ├── auth.ts, session.ts, env.ts, env.server.ts
+│   └── money.ts, whatsapp.ts, site.ts, legal.ts
+├── proxy.ts              404 HTTP real de productos
+└── test/                 Setup Vitest/Testing Library
 ```
 
-**Regla:** un componente no importa la DB; una acción no renderiza UI.
+> La propuesta original de `src/features/*` no se adoptó: se prefirió separar
+> por dominio en `src/lib/{admin,catalog}` y componentes por área, sin capas
+> burocráticas.
+
+**Regla:** un componente no importa la DB; una acción no renderiza UI; las
+mutaciones y consultas de dominio reciben `Database` para poder probarse contra
+Postgres real.
 
 ## 2. Patrones de código
 
@@ -43,30 +58,31 @@ src/
 | --- | --- | --- |
 | Server Components por defecto | Páginas y listados | Menos JS, mejor SEO |
 | Server Actions para mutaciones | Admin | Menos endpoints, validación central |
-| Route Handlers para API pública | `/api/cart/validate`, health | Contrato explícito y rate limit |
-| Zod en los límites | Formularios, env, API | Un solo contrato, errores claros |
-| Data access por función | `getPublishedProducts`, `getProductBySlug` | Queries reutilizables y testeables |
+| Route Handlers para API pública | `/api/auth/[...all]`, futuro `/api/cart/validate` | Contrato explícito |
+| Zod en los límites | Formularios, env, filtros de URL | Un solo contrato, errores claros |
+| Data access por función | `listCatalogProducts`, `getCatalogProductBySlug` | Queries reutilizables y testeables |
 | Transacción por caso de uso | Crear/editar/publicar | Consistencia ACID |
 | Bloqueo optimista | Edición admin | Evita pisar cambios |
-| Errores tipados (`Result`) | Dominio | Sin excepciones para flujo esperado |
-| Paginación por cursor | Catálogo | Sin duplicados al cambiar datos |
-| Feature flags por env | Analítica/email | Degradación elegante |
+| Errores tipados (`Result`) | Dominio admin | Sin excepciones para flujo esperado |
+| Paginación por página | Catálogo público (12/página) | Cumple RF-01 y URL `?pagina=`; cursor queda como evolución |
+| Listado/filtros sin caché + `<Suspense>` | `/catalogo` | Datos vigentes en cada request y shell instantáneo |
+| `"use cache"` + `cacheLife` + `cacheTag` | Ficha de producto y sitemap | Prerender/ISR con invalidación `updateTag("catalog")` |
+| Proxy para 404 HTTP | `/perfumes/:slug` | Cache Components responde 200 al streamear un `notFound()` |
+| JSON-LD con escape de `<` | Home y ficha | SEO sin riesgo de cierre de `<script>` |
+| Imágenes con `next/image` | Catálogo y ficha | Optimización local; externas `unoptimized` hasta F4.1 |
 
-### Errores tipados
+### Formularios
 
-```ts
-type Result<T, E = AppError> =
-  | { ok: true; data: T }
-  | { ok: false; error: E };
-```
-
-Las acciones devuelven `Result`; la UI traduce a mensajes. No se lanzan
-excepciones para validaciones esperadas.
+No se usa React Hook Form ni Radix: `EntityForm`, `ActionForm` y `DeleteForm`
+usan `useActionState` de React, campos declarativos y validación Zod en la
+Server Action. Los textos de UI están en español (es-VE); los identificadores en
+inglés.
 
 ### Validación en dos capas
 
-1. Cliente: feedback inmediato (React Hook Form + Zod).
-2. Servidor: **siempre** revalida con el mismo schema antes de tocar la DB.
+1. Cliente: atributos HTML básicos y feedback del estado de la acción.
+2. Servidor: **siempre** revalida con el schema Zod antes de tocar la DB y
+   vuelve a validar rol/sesión con `requireAdminUser`.
 
 ## 3. Patrones de UI
 
@@ -84,13 +100,14 @@ excepciones para validaciones esperadas.
 
 ## 4. Accesibilidad
 
-- Radix primitives para diálogos, acordeones y selects (comportamiento ARIA
-  probado) + estilos propios.
-- Foco visible siempre.
-- Contraste mínimo AA (el dorado sobre negro se valida).
-- Formularios con `label` real, no placeholder como label.
-- Errores anunciados con `aria-live`.
-- Imágenes con `alt` significativo.
+- Componentes propios con HTML semántico y foco visible; Radix se evaluará solo
+  si un patrón interactivo lo necesita.
+- Foco visible siempre (`outline` dorado global).
+- Contraste mínimo AA verificado con axe en páginas y panel.
+- Formularios con `label` real, no placeholder como label; errores con
+  `aria-describedby`/`role="alert"`.
+- Enlaces dentro de texto con subrayado visible, no solo color.
+- Imágenes con `alt` significativo; decorativas con `alt=""` y `aria-hidden`.
 
 ## 5. Anti-patrones prohibidos
 
@@ -111,14 +128,16 @@ excepciones para validaciones esperadas.
 
 ## 6. Convenciones
 
-- TypeScript `strict`, sin `any` implícito.
-- Nombres en inglés en código; textos de UI en español.
+- TypeScript `strict`, prohibido `any` salvo justificación.
+- Nombres en inglés en código; textos de UI en español (es-VE).
 - Componentes en PascalCase; funciones en camelCase.
 - Un archivo, una responsabilidad.
-- Precios siempre en centavos (`price_cents`).
+- Precios siempre en centavos (`priceCents`).
 - Fechas en UTC (`timestamptz`); se formatean en la UI.
 - Slugs en minúsculas, sin acentos, con guiones.
 - Commits convencionales (`feat`, `fix`, `docs`...).
+- Errores de dominio y resultados de mutación probados sin depender de Next;
+  las Server Actions solo traducen entrada/salida y revalidan caché.
 
 ## 7. Cuándo se actualiza este documento
 

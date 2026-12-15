@@ -46,10 +46,13 @@ git push -u origin feat/rf-20-admin-create-product
 ```
 
 1. Abrir PR a `develop` con la plantilla.
-2. CI: lint, typecheck, unit, integración, build, E2E, a11y, Lighthouse.
+2. CI: format, lint, typecheck, unit, integración, `db:migrate`, build y E2E
+   (con a11y en Playwright).
 3. Revisión (aunque sea auto-revisión asistida) y evidencia adjunta.
-4. Squash merge a `develop`.
-5. Borrar la rama.
+4. Merge a `develop` con `--no-ff` (regla de `AGENTS.md`), sin reescribir
+   historia compartida.
+5. Mantener la rama de feature hasta confirmar el merge; se puede borrar la
+   rama remota cuando el PR esté integrado.
 
 ## 3. Release
 
@@ -122,7 +125,7 @@ Tipos: `feat`, `fix`, `docs`, `test`, `chore`, `refactor`, `perf`, `build`,
 - Rama actualizada con `main` antes del merge.
 - Sin secretos (gitleaks).
 - Sin migraciones destructivas sin plan.
-- Squash merge y borrado de rama.
+- Merge a `develop` con `--no-ff` y `develop` como rama de integración.
 
 > Cuando el repo esté en GitHub, estas reglas se configuran como *branch
 > protection rules*. Mientras sea local, se respetan por proceso.

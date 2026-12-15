@@ -2,7 +2,7 @@
 
 - **Etapa:** 2 de 3 — mientras se construye
 - **Actualizado:** 2026-12-14
-- **Fase actual:** F3 — Admin CRUD (completada)
+- **Fase actual:** F4 — Catálogo público (completada); próximas F4.1 / F5
 
 > Este archivo se actualiza en cada PR. Registra qué se hizo, qué se decidió,
 > qué se bloqueó y qué sigue. No reemplaza a los requisitos ni a los ADRs.
@@ -17,10 +17,11 @@
 | F1 Fundaciones | ✅ Completada | Next.js 16, tokens, layout, env, tests y CI |
 | F2 Datos + Auth | ✅ Completada | Esquema, migraciones, seed demo y acceso admin protegido |
 | F3 Admin CRUD | ✅ Completada | CRUD de catálogo, taxonomía y FAQ con auditoría |
-| F4 Catálogo | ⚪ Pendiente | Fotos reales se incorporan acá |
-| F5 Carrito + WhatsApp | ⚪ Pendiente | Falta número y métodos de pago (Q-20/Q-21) |
-| F6 Legal/SEO/Analytics | ⚪ Pendiente | Falta datos fiscales (Q-09/Q-23) |
-| F7 QA + Release | ⚪ Pendiente | Depende de todo |
+| F4 Catálogo público | ✅ Completada | Listado, filtros, búsqueda, ficha, SEO, JSON-LD y 404 HTTP |
+| F4.1 Uploads reales | ⚪ Pendiente | UploadThing, hosts permitidos y fotos reales (bloqueada por token/fotos) |
+| F5 Carrito + WhatsApp | ⚪ Bloqueada | Faltan número y métodos de pago (Q-20/Q-21) |
+| F6 Legal/SEO/FAQ/Analytics | ⚪ Parcialmente bloqueada | Faltan datos fiscales/legales (Q-09/Q-15/Q-16/Q-22/Q-23/Q-27) |
+| F7 QA + Release | ⚪ Pendiente | Depende de todo; dominio Q-10 |
 
 ## Bitácora
 
@@ -249,11 +250,101 @@
 
 ---
 
+### 2026-12-14 — Revisión de arquitectura, plan actualizado y F4 catálogo público
+
+**Hecho**
+
+- Revisión de la arquitectura F1–F3 y actualización de la documentación para
+  reflejar la implementación real (Better Auth `user`/`session`/`account`/
+  `verification`, carpetas `src/lib/admin` y `src/lib/catalog`, formularios
+  propios con `useActionState`, sin Radix ni React Hook Form).
+- Plan de fases ajustado: F4 entrega catálogo público con placeholders; la
+  subida real de imágenes pasa a **F4.1** (bloqueada por `UPLOADTHING_TOKEN` y
+  fotos reales). F5 y F6 quedan bloqueadas por preguntas de negocio.
+- Catálogo público en `/catalogo`: 12 productos por página, filtros por marca,
+  tipo y familia olfativa (combinación AND y “Limpiar”), búsqueda por nombre o
+  marca sin distinguir mayúsculas ni acentos, estados vacío/carga/error y
+  filtros/controles accesibles.
+- Ficha pública en `/perfumes/[slug]`: galería con `next/image`, marca, familia,
+  tipo, género, concentración, notas, descripción, selector de variantes con
+  precio y disponibilidad (sin exponer stock exacto), CTA deshabilitado cuando
+  no hay stock y JSON-LD `Product` + `Offer` + `BreadcrumbList`.
+- Migración `drizzle/0001_search_indexes.sql`: `immutable_unaccent`,
+  `immutable_search_text`, índices GIN trigram en productos/marcas e índice de
+  orden de publicados.
+- Caché: ficha de producto y sitemap con `"use cache"` + `cacheLife("hours")` +
+  `cacheTag("catalog")`; las Server Actions admin invalidan con `updateTag`.
+  El listado y los filtros se consultan en cada request dentro de `<Suspense>`.
+- SEO: metadata/canónica por página, `noindex` en filtros y paginación,
+  `sitemap.xml` solo con productos publicados, `robots.txt` bloquea `/admin` y
+  `/api`, JSON-LD `Organization` en la home y `Product`/`Offer`/`BreadcrumbList`
+  en la ficha.
+- `src/proxy.ts` devuelve 404 HTTP real para slugs inexistentes/borrador/
+  archivados, porque con Cache Components el `notFound()` en streaming responde
+  200.
+- Seed: las variables `SEED_ADMIN_*` se validan solo en `pnpm db:seed`; ya no
+  tumban el arranque ni el build. El build requiere migraciones aplicadas y CI
+  ejecuta `pnpm db:migrate` antes de `pnpm build` en ambos jobs.
+- Rate limit: en e2e Playwright arranca el servidor con
+  `AUTH_E2E_DISABLE_RATE_LIMIT=1` para evitar el límite por defecto de Better
+  Auth (3 login/10 s) con workers en paralelo; producción mantiene el límite.
+- Tests nuevos: 17 unitarios/componente, 8 de integración del catálogo y 12
+  e2e (catálogo, filtros, búsqueda, ficha, SEO, axe y flujo admin→público).
+
+**Decisiones**
+
+- Ver ADR-0004 (catálogo público, caché, búsqueda y 404) y ADR-0005 (ajustes
+  de arquitectura F3–F4).
+- Las URLs externas de imagen se renderizan con `next/image unoptimized` hasta
+  configurar UploadThing y `remotePatterns` en F4.1.
+- Los tests e2e de catálogo crean su propia taxonomía/productos únicos y los
+  limpian; no dependen del seed.
+
+**Errores corregidos**
+
+- ERR-024: variables de seed acopladas al env de runtime.
+- ERR-025: `notFound()` en streaming devolvía 200 en producción.
+- ERR-026: rate limit de Better Auth en producción rompía e2e en paralelo.
+- ERR-027: caché global de catálogo/filtros desactualizada con inserciones
+  directas de prueba.
+- ERR-028: búsqueda `unaccent` no ignoraba apóstrofes/espacios.
+- ERR-029: contraste de etiquetas y enlaces en texto en la ficha (axe).
+
+**Verificación**
+
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (47 tests),
+  `pnpm test:integration` (36 tests), `pnpm build` y `pnpm test:e2e` (22 tests
+  contra build de producción con 4 workers) pasan.
+- Se verificó 404 HTTP real de producto inexistente/borrador/archivado con
+  `curl` y Playwright en producción.
+
+**Bloqueos**
+
+- Sigue pendiente que el desarrollador complete `SEED_ADMIN_EMAIL` y un
+  `SEED_ADMIN_PASSWORD` de al menos 10 caracteres, y corra `pnpm db:seed`.
+- F4.1 requiere `UPLOADTHING_TOKEN` y fotos reales.
+- F5 requiere Q-20 (WhatsApp/horario) y Q-21 (métodos de pago).
+- F6 requiere Q-09, Q-15, Q-16, Q-22, Q-23 y Q-27.
+- Q-10 (dominio) y Q-12/Q-13/Q-14/Q-18/Q-19/Q-28 quedan por confirmar; se aplicó
+  la recomendación documentada en `preguntas-abiertas.md`.
+
+**Siguiente**
+
+1. Revisar y mergear F4 a `develop` con `--no-ff`.
+2. Definir con el desarrollador las respuestas Q-12/Q-13/Q-14/Q-18/Q-19/Q-28.
+3. Si se prioriza F4.1: configurar UploadThing y fotos reales.
+4. Si se prioriza F5: cerrar Q-20/Q-21 y construir carrito + validación +
+   WhatsApp.
+
+---
+
 ## Registro de cambios de alcance
 
 | Fecha | Cambio | Motivo | Impacto |
 | --- | --- | --- | --- |
 | 2026-12-13 | v0.1 inicial | Puesta en marcha | Ninguno |
+| 2026-12-14 | F4 se cierra con placeholders; subida real pasa a F4.1 | Falta `UPLOADTHING_TOKEN` y fotos reales | F4.1 nueva; F5–F7 sin cambios de orden |
+| 2026-12-14 | Paginación pública por `?pagina=` (12/página) en lugar de cursor | RF-01 y URL pública lo piden así | Cursor queda como evolución documentada |
 
 ## Enlaces
 

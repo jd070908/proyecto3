@@ -10,12 +10,28 @@ test.describe("home", () => {
     await expect(
       page.getByRole("navigation", { name: "Navegación principal" }),
     ).toBeVisible();
+    await expect(page.getByRole("link", { name: "Privacidad" })).toHaveAttribute(
+      "href",
+      "/legal/privacidad",
+    );
+    await expect(page.getByRole("link", { name: "Cookies" })).toHaveAttribute(
+      "href",
+      "/legal/cookies",
+    );
+    await expect(page.getByRole("link", { name: "Términos" })).toHaveAttribute(
+      "href",
+      "/legal/terminos",
+    );
+    await expect(
+      page.getByRole("link", { name: "Envíos y devoluciones" }),
+    ).toHaveAttribute("href", "/legal/envios");
   });
 
-  test("el catálogo informa que está en preparación", async ({ page }) => {
+  test("el catálogo público muestra la selección", async ({ page }) => {
     await page.goto("/catalogo");
 
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("tomando forma");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("La selección.");
+    await expect(page.getByRole("search", { name: "Filtrar catálogo" })).toBeVisible();
   });
 
   test("@a11y la home no tiene violaciones críticas", async ({ page }) => {

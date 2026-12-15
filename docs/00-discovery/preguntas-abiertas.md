@@ -27,20 +27,38 @@
 | --- | --- | --- | --- |
 | Q-09 | Datos legales/fiscales: razón social, RIF, dirección, jurisdicción. | Completar antes de publicar legales. | F6 |
 | Q-10 | ¿Dominio registrado? ¿Cuál? | `sesgoperfum.com` o similar. | F7 |
-| Q-12 | ¿Filtros adicionales: género, concentración, rango de precio, disponibilidad? | Agregar género y disponibilidad; precio si el catálogo crece. | F4 |
-| Q-13 | ¿Búsqueda por texto en v1? | Sí, por nombre y marca con `pg_trgm`. | F4 |
-| Q-14 | ¿Solo español o multi-idioma? | Solo español; arquitectura preparada para i18n. | F4 |
+| Q-12 | ¿Filtros adicionales: género, concentración, rango de precio, disponibilidad? | Agregar género y disponibilidad; precio si el catálogo crece. | F4+ (los filtros Must ya están en F4) |
+| Q-13 | ¿Búsqueda por texto en v1? | Sí, por nombre y marca con `pg_trgm`. | F4 (implementada; confirmar alcance) |
+| Q-14 | ¿Solo español o multi-idioma? | Solo español; arquitectura preparada para i18n. | F4+ (UI en español) |
 | Q-15 | ¿Hay tienda física? | Si existe, agregar `LocalBusiness` y dirección. | F6 |
 | Q-16 | ¿Analítica sin cookies (Umami) sin banner? | Sí; informar en privacidad. | F6 |
 | Q-17 | ¿Registrar intents de compra (carrito + clic WhatsApp)? | Sí, sin datos personales, retención 90 días. | F5 |
-| Q-18 | ¿Eliminar o archivar perfumes? | Archivar por defecto; borrado definitivo con confirmación. | F3 |
-| Q-19 | ¿Precios con impuestos incluidos? ¿Se muestran cuotas? | Precio final en USD; cuotas solo si se acuerda. | F4 |
+| Q-18 | ¿Eliminar o archivar perfumes? | Archivar por defecto; borrado definitivo con confirmación. | F3 (implementado según recomendación; confirmar) |
+| Q-19 | ¿Precios con impuestos incluidos? ¿Se muestran cuotas? | Precio final en USD; cuotas solo si se acuerda. | F4 (se muestra precio final en USD; cuotas no) |
 | Q-20 | ¿Número de WhatsApp y horario de atención? | Uno solo; mostrar horario en contacto/FAQ. | F5 |
 | Q-21 | **Pagos**: ¿cómo cobra el negocio? (Pago Móvil, transferencia en bolívares a tasa BCV, Zelle, efectivo USD, Binance, otro). | Definir métodos y si el precio USD se convierte a VES. | F5/legal |
 | Q-22 | **Envíos**: ¿qué courier (MRW, Zoom, Tealca, otro), cobertura nacional, costo y retiro en tienda? | Nacional con courier; costo a cargo del cliente; retiro si hay local. | F5/F6 |
 | Q-23 | **Impuestos/facturación**: ¿se emite factura? ¿IVA 16 %? ¿precios con IVA incluido? | Consultar con contador; mostrar “precio final”. | F6 |
 | Q-27 | **Datos del negocio para SEO local**: teléfono, ciudad, horario, redes. | Completar para `Organization`/`LocalBusiness`. | F6 |
-| Q-28 | ¿Aceptás que las imágenes de placeholder sean negras/doradas y se reemplacen antes del lanzamiento? | Sí. | F3 |
+| Q-28 | ¿Aceptás que las imágenes de placeholder sean negras/doradas y se reemplacen antes del lanzamiento? | Sí. | F3/F4 (placeholder en uso) |
+
+## Implementado con la recomendación (pendiente de confirmación explícita)
+
+Estas decisiones se aplicaron para no frenar F3/F4, pero **no se cierran por
+suposición**: siguen en la tabla de pendientes hasta que el desarrollador las
+confirme o las cambie.
+
+- **Q-12:** filtros implementados: marca, tipo y familia olfativa. Género,
+  concentración, rango de precio y disponibilidad no están en la UI pública.
+- **Q-13:** búsqueda por nombre y marca sin distinguir mayúsculas ni acentos,
+  con `pg_trgm` + `unaccent` (`drizzle/0001_search_indexes.sql`).
+- **Q-14:** textos y metadata en español (es-VE); sin rutas por idioma.
+- **Q-18:** archivar conserva historial; el borrado definitivo exige el slug
+  exacto del producto (`ELIMINAR` para marca/familia/FAQ/variante/imagen).
+- **Q-19:** los precios se muestran en USD como precio final; no se muestran
+  cuotas ni conversión a bolívares.
+- **Q-28:** las imágenes de F3/F4 son metadatos con placeholder local o URL
+  `https://`; la subida real queda en F4.1.
 
 ## Estado
 

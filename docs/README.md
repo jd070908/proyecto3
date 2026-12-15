@@ -19,15 +19,19 @@ docs/
 │   ├── branching.md
 │   ├── testing.md
 │   └── entornos.md
+├── features/              Resultado, criterios, tests y evidencia por fase
+│   ├── README.md          Matriz de trazabilidad RF → implementación → tests
+│   ├── f3-admin-crud.md
+│   └── f4-catalogo-publico.md
 ├── ideas/                 Ciclo de vida de la idea (3 etapas)
 │   ├── 01-idea-naciente.md
 │   ├── 02-idea-en-desarrollo.md
-│   └── 03-idea-desarrollada/
-├── adr/                   Architecture Decision Records
+│   └── 03-idea-desarrollada/   Wiki operativa del sistema construido
+├── adr/                   Architecture Decision Records (0001–0005)
 ├── logs/
 │   ├── errores.md         Patrones de error: qué no repetir
 │   └── patrones-diseno.md Patrones de código y diseño adoptados
-└── operaciones/           Runbooks (se completa antes de producción)
+└── operaciones/           Runbooks (base de datos vigente; deploy/backups en F7)
 ```
 
 ## Reglas de documentación

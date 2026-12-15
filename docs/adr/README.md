@@ -9,6 +9,8 @@ el enlace.
 | [0001](0001-stack.md) | Stack de aplicación y servicios | aceptado | 2026-12-13 |
 | [0002](0002-checkout-whatsapp.md) | Checkout por WhatsApp con validación server-side | aceptado | 2026-12-13 |
 | [0003](0003-diseno-editorial.md) | Dirección de diseño editorial y componentes propios | aceptado | 2026-12-13 |
+| [0004](0004-catalogo-publico-cache-busqueda.md) | Catálogo público: consultas, caché, búsqueda y 404 HTTP | aceptado | 2026-12-14 |
+| [0005](0005-ajustes-arquitectura-f3-f4.md) | Ajustes de arquitectura tras F3 y F4 | aceptado | 2026-12-14 |
 
 ## Plantilla
 

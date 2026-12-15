@@ -3,28 +3,52 @@
 Tienda online de perfumería (árabe y de diseñador) con catálogo filtrable, carrito y
 checkout por WhatsApp, y un panel de administración separado del acceso público.
 
-> **Estado actual: Fase 0 — Descubrimiento.** Todavía no hay código de aplicación.
-> La documentación es la fuente de verdad del proyecto.
+> **Estado actual: F4 completada.** El panel `/admin` permite gestionar marcas,
+> familias, productos (con variantes e imágenes como metadatos), FAQ y auditoría;
+> el catálogo público `/catalogo` y la ficha `/perfumes/[slug]` están operativos
+> con filtros, búsqueda, paginación, SEO, JSON-LD y 404 HTTP real. Siguientes
+> fases: F4.1 (subida real de imágenes, bloqueada por token), F5 (carrito y
+> WhatsApp, bloqueada por Q-20/Q-21) y F6/F7 (legal, FAQ pública, analítica,
+> QA y release). La documentación es la fuente de verdad del proyecto.
+
+## Inicio rápido
+
+```bash
+pnpm install
+pnpm db:migrate      # obligatorio antes de build/e2e
+pnpm db:seed         # opcional: demo + owner si SEED_ADMIN_* son válidos
+pnpm dev             # http://localhost:3000
+```
+
+Verificación:
+
+```bash
+pnpm format:check && pnpm lint && pnpm typecheck
+pnpm test && pnpm test:integration
+pnpm db:migrate && pnpm build
+pnpm test:e2e
+```
 
 ## Documentación
 
-| Documento                                                                | Qué contiene                                          |
-| ------------------------------------------------------------------------ | ----------------------------------------------------- |
-| [Índice de docs](docs/README.md)                                         | Puerta de entrada a toda la documentación             |
-| [Requisitos](docs/00-discovery/requerimientos-sesgo-perfum.md)           | Alcance, RF, RNF y criterios de aceptación            |
-| [Plantilla de requisitos](docs/00-discovery/plantilla-requerimientos.md) | Template reutilizable para futuros proyectos          |
-| [Preguntas abiertas](docs/00-discovery/preguntas-abiertas.md)            | Decisiones pendientes del desarrollador               |
-| [Stack propuesto](docs/00-discovery/stack-propuesto.md)                  | Tecnologías, servicios y por qué                      |
-| [Modelo de datos](docs/00-discovery/modelo-datos.md)                     | Entidades, invariantes ACID e índices                 |
-| [Metodología ODD](docs/metodologia/odd.md)                               | Cómo se especifica, construye y verifica cada feature |
-| [Estrategia de ramas](docs/metodologia/branching.md)                     | `main` protegida, ramas por feature, releases         |
-| [Testing](docs/metodologia/testing.md)                                   | Pirámide de tests y matriz por feature                |
-| [Entornos](docs/metodologia/entornos.md)                                 | Local, test, preview, staging y producción            |
+| Documento                                                      | Qué contiene                                         |
+| -------------------------------------------------------------- | ---------------------------------------------------- |
+| [Índice de docs](docs/README.md)                               | Puerta de entrada a toda la documentación            |
+| [Requisitos](docs/00-discovery/requerimientos-sesgo-perfum.md) | Alcance, RF, RNF y fases                             |
+| [Preguntas abiertas](docs/00-discovery/preguntas-abiertas.md)  | Decisiones pendientes del desarrollador              |
+| [Modelo de datos](docs/00-discovery/modelo-datos.md)           | Entidades, invariantes ACID, índices y migraciones   |
+| [Features y trazabilidad](docs/features/README.md)             | RF → implementación → tests por fase                 |
+| [Bitácora](docs/ideas/02-idea-en-desarrollo.md)                | Qué se hizo, decisiones, bloqueos y siguiente paso   |
+| [ADRs](docs/adr/README.md)                                     | Decisiones de arquitectura (stack, diseño, catálogo) |
+| [Testing](docs/metodologia/testing.md)                         | Pirámide, matriz por feature y datos de prueba       |
+| [Base de datos](docs/operaciones/base-datos.md)                | Runbook de migraciones, seed, auth y caché           |
+| [Errores](docs/logs/errores.md)                                | Patrones de error y prevención                       |
 
 ## Reglas no negociables
 
 1. **Nunca se trabaja directamente sobre `main`.** Todo cambio nace en una rama
-   `feat/*`, `fix/*`, `docs/*` o `chore/*` y se integra mediante PR.
+   `feat/*`, `fix/*`, `docs/*` o `chore/*` y se integra a `develop` con `--no-ff`
+   (ver `AGENTS.md`).
 2. **`main` solo recibe releases** después de pasar tests, QA y staging.
 3. **Cero secretos en el repositorio.** Claves, tokens y contraseñas viven en
    variables de entorno; `.env.example` solo documenta nombres.

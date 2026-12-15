@@ -119,6 +119,14 @@ test.describe("CRUD del catálogo", () => {
     await expect(page.getByTestId("product-status")).toHaveText("Publicado");
     await expect(page.getByRole("button", { name: "Volver a borrador" })).toBeVisible();
 
+    // El listado público refleja el producto recién publicado
+    await page.goto(`/catalogo?marca=${brand.slug}`);
+    const publicCard = page.locator(`a[href="/perfumes/${product.slug}"]:visible`);
+    await expect(publicCard).toHaveCount(1);
+    await expect(publicCard).toContainText(product.name);
+
+    await page.goto(productUrl);
+
     // Variante adicional
     const addVariant = page.locator("details", { hasText: "Agregar variante" });
     await addVariant.locator("summary").click();
@@ -167,6 +175,10 @@ test.describe("CRUD del catálogo", () => {
     await expect(page.getByTestId("product-status")).toHaveText("Archivado");
     await expect(page.getByRole("button", { name: "Publicar" })).toBeVisible();
 
+    const archivedResponse = await page.goto(`/perfumes/${product.slug}`);
+    expect(archivedResponse?.status()).toBe(404);
+
+    await page.goto(productUrl);
     await page.getByRole("button", { name: "Publicar" }).click();
     await expect(page.getByTestId("product-status")).toHaveText("Publicado");
 

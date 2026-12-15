@@ -1,8 +1,8 @@
 # Base de datos y autenticación — SESGO PERFUM
 
-> Runbook operativo de F2. No contiene secretos: solo indica dónde están y qué
-> comandos se ejecutan. Las credenciales viven en `.env.local` (local) o en las
-> variables del deploy (Vercel/Neon).
+> Runbook operativo de F2–F4. No contiene secretos: solo indica dónde están y
+> qué comandos se ejecutan. Las credenciales viven en `.env.local` (local) o en
+> las variables del deploy (Vercel/Neon).
 
 ## Entornos
 
@@ -10,12 +10,13 @@
 | --- | --- | --- | --- |
 | Local | PostgreSQL 16 | `sesgo_perfum_dev` | Desarrollo diario |
 | Local/test | PostgreSQL 16 | `sesgo_perfum_test` | `pnpm test:integration` |
-| CI | PostgreSQL 16 (service) | `sesgo_perfum` | Job descartable |
+| CI | PostgreSQL 16 (service) | `sesgo_perfum` | Jobs descartables |
 | Producción | Neon (Postgres) | la del proyecto | Deploy en Vercel |
 
-Variables: `DATABASE_URL` (aplicación), `TEST_DATABASE_URL` (tests),
-`BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `SEED_ADMIN_EMAIL`,
-`SEED_ADMIN_PASSWORD`. Ver `.env.example`.
+Variables de ejecución: `DATABASE_URL` (aplicación), `TEST_DATABASE_URL`
+(tests), `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `NEXT_PUBLIC_SITE_URL`,
+`NEXT_PUBLIC_WHATSAPP_PHONE`. Solo para el seed local/test:
+`SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` (≥ 10 caracteres). Ver `.env.example`.
 
 ## Puesta en marcha local
 
@@ -28,7 +29,7 @@ Variables: `DATABASE_URL` (aplicación), `TEST_DATABASE_URL` (tests),
    CREATE DATABASE sesgo_perfum_test OWNER sesgo_app;
    ```
 
-3. Extensiones en cada base (la migración las vuelve a pedir con
+3. Extensiones en cada base (las migraciones las vuelven a pedir con
    `IF NOT EXISTS`):
 
    ```sql
@@ -37,16 +38,18 @@ Variables: `DATABASE_URL` (aplicación), `TEST_DATABASE_URL` (tests),
    ```
 
 4. Completar `.env.local` a partir de `.env.example`.
-5. Aplicar migraciones y seed:
+5. Aplicar migraciones y, si se quiere demo, seed:
 
    ```bash
    pnpm db:migrate
    pnpm db:seed
    ```
 
-El seed es idempotente: usa `ON CONFLICT DO NOTHING` por slug/SKU y solo inserta
-las FAQ si la tabla está vacía. Si `SEED_ADMIN_EMAIL` o `SEED_ADMIN_PASSWORD`
-están vacíos, crea el catálogo pero no el owner.
+El seed es idempotente: usa `ON CONFLICT DO NOTHING` por slug/SKU/storage key y
+solo inserta las FAQ si la tabla está vacía. Si `SEED_ADMIN_EMAIL` o
+`SEED_ADMIN_PASSWORD` están vacíos, crea el catálogo pero no el owner. Si la
+contraseña tiene menos de 10 caracteres, el seed falla con un mensaje claro
+(Zod) y no toca el owner; la app y el build no se ven afectados.
 
 ## Migraciones
 
@@ -56,33 +59,65 @@ pnpm db:migrate    # aplica migraciones pendientes
 pnpm db:studio     # inspección visual (opcional)
 ```
 
+Migraciones actuales:
+
+| Archivo | Contenido |
+| --- | --- |
+| `drizzle/0000_stiff_tarantula.sql` | Extensiones, enums, tablas, FKs, CHECKs e índices base |
+| `drizzle/0001_search_indexes.sql` | `immutable_unaccent`, `immutable_search_text`, índices GIN trigram en nombres de productos/marcas e índice de orden de publicados |
+
 Reglas:
 
 - Revisar el SQL generado antes de aplicarlo; a mano solo se agregan cosas que
-  Drizzle no expresa (extensiones, `CHECK`, índices con `lower()`).
+  Drizzle no expresa (extensiones, `CHECK`, funciones SQL, índices con
+  `lower()`/`unaccent()`). Para SQL manual usar:
+  `pnpm drizzle-kit generate --custom --name=<nombre>`.
 - Toda migración se prueba primero en `sesgo_perfum_test` y después en dev.
+- **El build de la app consulta la base** (`generateStaticParams` de
+  `/perfumes/[slug]` y `sitemap.xml`): hay que migrar antes de `pnpm build`.
+  No hace falta seed para build/e2e; el catálogo vacío se maneja con un slug
+  placeholder y el sitemap solo publica home/catálogo.
 - En producción se aplica con `pnpm db:migrate` usando la `DATABASE_URL` del
   deploy, antes de levantar la versión nueva.
 - Nunca usar `db:push` contra producción.
+- No editar una migración ya aplicada en remoto; si hace falta corregir,
+  agregar una nueva migración.
 
 ## Autenticación
 
 - Better Auth con email + contraseña; registro público deshabilitado
   (`disableSignUp`). Los usuarios se crean por seed o invitación del owner.
+- Tablas: `user`, `session`, `account`, `verification`. `role` (`owner`/`admin`)
+  e `is_active` viven en `user`, no se aceptan desde el cliente y tienen
+  `CHECK`/defaults en la base.
 - El owner inicial se crea con `pnpm db:seed` y las variables `SEED_ADMIN_*`.
-- Campos `role` (`owner`/`admin`) e `isActive` no se aceptan desde el cliente.
 - `/admin` redirige a `/admin/login` sin sesión y está marcado `noindex`.
+- Rate limit: Better Auth aplica en producción un límite por defecto de 3
+  intentos de login cada 10 s por IP. En Playwright se desactiva solo para la
+  suite con `AUTH_E2E_DISABLE_RATE_LIMIT=1`; no usar esa variable en producción.
+
+## Caché y datos públicos
+
+- `/catalogo` y sus filtros consultan la base en cada request dentro de
+  `<Suspense>`; no requieren invalidación.
+- La ficha `/perfumes/[slug]` y `/sitemap.xml` usan `use cache` con
+  `cacheLife("hours")` y `cacheTag("catalog")`. Las Server Actions de admin
+  llaman a `updateTag("catalog")` tras cada mutación exitosa.
+- `src/proxy.ts` consulta la base para devolver 404 HTTP real en slugs no
+  publicados/inexistentes.
 
 ## Tests
 
 ```bash
-pnpm test:integration   # constraints y cascadas contra Postgres real
-pnpm test:e2e           # login, logout, redirección y axe
+pnpm test:integration   # constraints, auditoría, catálogo y cascadas contra Postgres real
+pnpm test:e2e           # auth, admin, catálogo, filtros, búsqueda, ficha, SEO y axe
 ```
 
-`src/db/schema.integration.test.ts` trunca las tablas antes de cada caso: nunca
-apuntar `TEST_DATABASE_URL` a una base con datos reales. En CI puede compartir
-la base del job porque el runner es efímero.
+`src/db/schema.integration.test.ts`, `src/lib/admin/admin.integration.test.ts`
+y `src/lib/catalog/catalog.integration.test.ts` truncan las tablas antes de cada
+caso: nunca apuntar `TEST_DATABASE_URL` a una base con datos reales. En CI
+puede compartir la base del job porque el runner es efímero; los jobs ejecutan
+`pnpm db:migrate` antes de `pnpm build` y `pnpm test:e2e`.
 
 ## Respaldo y recuperación
 

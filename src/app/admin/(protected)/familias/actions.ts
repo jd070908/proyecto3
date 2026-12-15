@@ -10,6 +10,7 @@ import { createFamily, deleteFamily, updateFamily } from "@/lib/admin/families";
 import type { AdminFormState } from "@/lib/admin/form-types";
 import { requireAdminUser } from "@/lib/admin/guard";
 import { familySchema, slugify } from "@/lib/admin/schemas";
+import { invalidatePublicCatalog } from "@/lib/catalog/invalidate";
 
 function readFamilyForm(formData: FormData) {
   const name = readString(formData, "name");
@@ -28,6 +29,7 @@ function revalidateFamilies(familyId?: string) {
   if (familyId) {
     revalidatePath(`/admin/familias/${familyId}`);
   }
+  invalidatePublicCatalog();
 }
 
 export async function createFamilyAction(

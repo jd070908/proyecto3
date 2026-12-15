@@ -25,6 +25,7 @@ import {
   updateVariant,
 } from "@/lib/admin/products";
 import { imageSchema, productSchema, slugify, variantSchema } from "@/lib/admin/schemas";
+import { invalidatePublicCatalog } from "@/lib/catalog/invalidate";
 
 function readProductForm(formData: FormData) {
   const name = readString(formData, "name");
@@ -86,6 +87,7 @@ function revalidateProductPaths(productId?: string) {
   if (productId) {
     revalidatePath(`/admin/productos/${productId}`);
   }
+  invalidatePublicCatalog();
 }
 
 function invalidProductId(): AdminFormState {

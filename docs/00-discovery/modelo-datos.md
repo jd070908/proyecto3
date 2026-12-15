@@ -1,14 +1,16 @@
 # Modelo de datos — SESGO PERFUM
 
-- **Motor:** PostgreSQL 16+ (Neon)
+- **Motor:** PostgreSQL 16+ (Neon en producción)
 - **ORM:** Drizzle ORM + Drizzle Kit
-- **Estado:** aprobado; variantes confirmadas (Q-03) y moneda USD (Q-02)
+- **Estado:** implementado en F2 y ampliado en F4 (búsqueda); actualizado 2026-12-14
+- **Migraciones:** `drizzle/0000_stiff_tarantula.sql` (esquema base) y
+  `drizzle/0001_search_indexes.sql` (funciones e índices de búsqueda).
 - **Principios:** normalización razonable, integridad en la base, transacciones
   cortas, bloqueo optimista y auditoría.
 
 ---
 
-## 1. Diagrama entidad-relación
+## 1. Diagrama entidad-relación (implementado)
 
 ```mermaid
 erDiagram
@@ -16,9 +18,9 @@ erDiagram
   OLFACTORY_FAMILIES ||--o{ PRODUCTS : clasifica
   PRODUCTS ||--o{ PRODUCT_VARIANTS : ofrece
   PRODUCTS ||--o{ PRODUCT_IMAGES : muestra
-  ADMIN_USERS ||--o{ AUDIT_LOG : genera
-  ADMIN_USERS ||--o{ SESSIONS : posee
-  FAQS }o--|| FAQ_CATEGORIES : agrupa
+  USER ||--o{ SESSION : posee
+  USER ||--o{ ACCOUNT : autentica
+  USER ||--o{ AUDIT_LOG : genera
 
   BRANDS {
     uuid id PK
@@ -26,12 +28,15 @@ erDiagram
     text slug UK
     text logo_url
     timestamptz created_at
+    timestamptz updated_at
   }
   OLFACTORY_FAMILIES {
     uuid id PK
     text name UK
     text slug UK
     text description
+    timestamptz created_at
+    timestamptz updated_at
   }
   PRODUCTS {
     uuid id PK
@@ -50,6 +55,8 @@ erDiagram
     boolean featured
     int version
     timestamptz published_at
+    timestamptz created_at
+    timestamptz updated_at
   }
   PRODUCT_VARIANTS {
     uuid id PK
@@ -60,36 +67,17 @@ erDiagram
     text sku UK
     boolean is_active
     int version
+    timestamptz created_at
+    timestamptz updated_at
   }
   PRODUCT_IMAGES {
     uuid id PK
     uuid product_id FK
-    text storage_key
+    text storage_key UK
     text url
     text alt
     int position
     boolean is_primary
-  }
-  ADMIN_USERS {
-    uuid id PK
-    text email UK
-    text password_hash
-    text role
-    boolean is_active
-  }
-  SESSIONS {
-    uuid id PK
-    uuid user_id FK
-    text token_hash
-    timestamptz expires_at
-  }
-  AUDIT_LOG {
-    uuid id PK
-    uuid actor_id FK
-    text action
-    text entity
-    uuid entity_id
-    jsonb diff
     timestamptz created_at
   }
   FAQS {
@@ -99,8 +87,54 @@ erDiagram
     text category
     int position
     boolean is_published
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  AUDIT_LOG {
+    uuid id PK
+    text actor_id FK
+    text action
+    text entity
+    uuid entity_id
+    jsonb diff
+    timestamptz created_at
+  }
+  USER {
+    text id PK
+    text name
+    text email UK
+    boolean email_verified
+    text image
+    text role
+    boolean is_active
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  SESSION {
+    text id PK
+    timestamptz expires_at
+    text token UK
+    text user_id FK
+  }
+  ACCOUNT {
+    text id PK
+    text account_id
+    text provider_id
+    text user_id FK
+    text password
+  }
+  VERIFICATION {
+    text id PK
+    text identifier
+    text value
+    timestamptz expires_at
   }
 ```
+
+> Better Auth administra `user`, `session`, `account` y `verification`. No
+> existe una tabla `admin_users` separada: los campos `role` (`owner`/`admin`) e
+> `is_active` viven en `user`. `faqs.category` es texto libre; no existe
+> `faq_categories` en v1.
 
 ## 2. Decisiones de modelado
 
@@ -108,13 +142,13 @@ erDiagram
 
 Se usa `products` + `product_variants` porque una misma fragancia suele venderse
 en 30/50/100 ml con precio y stock distintos. **Todos** los productos tienen al
-menos una variante; la UI crea una variante única cuando hay un solo tamaño y
-muestra un selector cuando hay varias.
+menos una variante; la UI de F3 crea una variante inicial y permite agregar más.
 
 - Precio y stock viven en la variante, no en el producto.
-- La ficha muestra “desde $X” cuando hay más de una variante.
-- El stock disponible de un producto es `SUM(variant.stock)` con
-  `is_active = true`.
+- La ficha muestra “Desde US$ X” en el listado cuando hay más de una variante.
+- El stock disponible público es binario: “Disponible” o “Sin stock”; no se
+  expone la cantidad exacta (Q-11).
+- Solo se muestran al público variantes `is_active = true` con `price_cents > 0`.
 
 ### 2.2 Precio
 
@@ -130,63 +164,95 @@ CREATE TYPE product_type AS ENUM ('arabe', 'disenador');
 CREATE TYPE gender AS ENUM ('femenino', 'masculino', 'unisex');
 CREATE TYPE concentration AS ENUM ('edc', 'edt', 'edp', 'parfum', 'extrait');
 CREATE TYPE product_status AS ENUM ('draft', 'published', 'archived');
-CREATE TYPE admin_role AS ENUM ('owner', 'admin');
 ```
 
 `gender` y `concentration` son opcionales (`NULL`) si el dato no se conoce.
+`role` se valida con `CHECK (role IN ('owner', 'admin'))` en lugar de un enum
+para no acoplar la migración al CLI de Better Auth.
 
 ### 2.4 Notas olfativas
 
-`notes_top`, `notes_heart`, `notes_base` como `text[]`. Son listas cortas y se
-muestran juntas; no se justifica una tabla por nota en v1. Si se necesita
-navegar por nota, se agrega `product_notes` y un índice GIN en fase posterior.
+`notes_top`, `notes_heart`, `notes_base` como `text[]` con default
+`ARRAY[]::text[]`. Son listas cortas y se muestran juntas; no se justifica una
+tabla por nota en v1. Si se necesita navegar por nota, se agrega `product_notes`
+y un índice GIN en una fase posterior.
 
 ### 2.5 Imágenes
 
-- Metadatos en `product_images`; el binario vive en UploadThing/R2.
-- `storage_key` es la fuente de verdad; `url` es la URL pública/CDN.
+- Metadatos en `product_images`; en F3/F4 el binario todavía no se sube:
+  `url` apunta al placeholder local `/img/products/placeholder.jpg` o a una URL
+  `https://` cargada como metadato.
+- En F4.1, con UploadThing, `storage_key` será la fuente de verdad y `url` la
+  URL pública/CDN.
 - `alt` obligatorio (SEO + accesibilidad).
-- `position` ordena; `is_primary` define portada y OG.
+- `position` ordena; `is_primary` define portada y OG. Un índice único parcial
+  garantiza una sola principal por producto.
 
-### 2.6 Auth
+### 2.6 Auth (implementado)
 
-Better Auth administra `user`, `session`, `account` y `verification`. Se agrega
-una tabla de perfil `admin_users` (o columnas extra en `user`) para `role`
-(`owner`/`admin`) e `is_active`. **Soporta múltiples administradores desde el
-modelo**, aunque hoy haya una sola persona. El detalle exacto se fija en F2
-contra la versión instalada; no se inventa el esquema de la librería.
+Better Auth con email + contraseña y sesiones en base (`session`). Registro
+público deshabilitado (`disableSignUp`). Campos adicionales en `user`:
+
+- `role`: `owner` | `admin`, default `admin`, `input: false` (no editable desde
+  el cliente), `CHECK` en la base.
+- `is_active`: boolean, default `true`, `input: false`.
+- `user_email_lower_key`: índice único sobre `lower(email)`.
+
+`pnpm db:seed` crea el owner local si `SEED_ADMIN_EMAIL` y
+`SEED_ADMIN_PASSWORD` (≥ 10 caracteres) son válidos. Esas variables se validan
+solo en el script de seed, no en el arranque de la app.
+
+Better Auth aplica en producción su rate limit por defecto (3 intentos de
+login cada 10 segundos por IP). Los e2e lo desactivan con
+`AUTH_E2E_DISABLE_RATE_LIMIT=1` para poder ejecutar varios workers.
 
 ### 2.7 Auditoría
 
-`audit_log` es append-only. Guarda `actor_id`, `action` (`product.create`,
-`product.update`, `product.delete`, `image.upload`, etc.), `entity`,
-`entity_id`, `diff` (antes/después) y `created_at`. **Nunca** guarda hashes,
-tokens ni contraseñas.
+`audit_log` es append-only. Guarda `actor_id` (FK a `user.id` con
+`ON DELETE SET NULL`), `action` (`product.create`, `product.update`,
+`product.publish`, `variant.update`, `image.primary`, `brand.delete`, etc.),
+`entity`, `entity_id`, `diff` (antes/después) y `created_at`. **Nunca** guarda
+hashes, tokens ni contraseñas. Se escribe en la misma transacción que la
+mutación; si el actor ya no existe, la FK falla y se revierte todo (cubierto por
+test de integración).
 
 ### 2.8 FAQ
 
-`faqs` con `category` textual simple y `position`. Si las categorías crecen, se
-normalizan en `faq_categories`.
+`faqs` con `category` textual opcional, `position` (check `>= 0`) e
+`is_published`. El administrador puede crear, editar, ordenar, publicar/ocultar
+y eliminar. La lectura pública desde la base y su JSON-LD `FAQPage` llegan en F6.
 
 ## 3. Invariantes y restricciones
 
-| Regla | Implementación |
-| --- | --- |
-| Precio no negativo | `CHECK (price_cents >= 0)` |
-| Stock no negativo | `CHECK (stock >= 0)` |
-| Tamaño positivo | `CHECK (size_ml > 0)` |
-| Slug único | `UNIQUE (slug)` |
-| SKU único | `UNIQUE (sku)` |
-| Email admin único | `UNIQUE (lower(email))` |
-| Una imagen principal por producto | índice único parcial `WHERE is_primary` |
-| Marca/familia con productos no se borra | `ON DELETE RESTRICT` |
-| Imágenes/variantes se borran con el producto | `ON DELETE CASCADE` |
-| Producto publicado requiere imagen y variante activa con precio | servicio + test de integración en la misma transacción |
-| Orden de imágenes estable | `UNIQUE (product_id, position)` diferible o reordenamiento transaccional |
+| Regla | Implementación | Nombre / detalle |
+| --- | --- | --- |
+| Precio no negativo | `CHECK` | `variants_price_non_negative` |
+| Stock no negativo | `CHECK` | `variants_stock_non_negative` |
+| Tamaño positivo | `CHECK` | `variants_size_positive` |
+| Versión positiva | `CHECK` | `products_version_positive`, `variants_version_positive` |
+| Orden FAQ no negativo | `CHECK` | `faqs_position_non_negative` |
+| Rol admin válido | `CHECK` | `user_role_check` |
+| Slug único de producto | `UNIQUE` | `products_slug_key` |
+| Slug único de marca/familia | `UNIQUE` | `brands_slug_key`, `families_slug_key` |
+| Nombre de marca/familia único (case-insensitive) | índice único `lower(name)` | `brands_name_key`, `families_name_key` |
+| SKU único | `UNIQUE` | `variants_sku_key` |
+| Un tamaño por producto | `UNIQUE (product_id, size_ml)` | `variants_product_size_key` |
+| Una imagen principal por producto | índice único parcial `WHERE is_primary` | `images_one_primary_per_product` |
+| Posición de imagen única por producto | `UNIQUE (product_id, position)` | `images_product_position_key` |
+| `storage_key` único | `UNIQUE` | `images_storage_key_key` |
+| Email único (case-insensitive) | índice único `lower(email)` | `user_email_lower_key` |
+| Marca/familia con productos no se borra | `ON DELETE RESTRICT` | FKs de `products` |
+| Imágenes/variantes se borran con el producto | `ON DELETE CASCADE` | FKs de variantes/imágenes |
+| Producto publicado requiere ≥ 1 imagen y ≥ 1 variante activa con precio > 0 | servicio + transacción | `publishProduct` / `getPublishReadinessError` |
+| Producto publicado conserva condición publicable al editar variantes | servicio + bloqueo de producto | `updateVariant`, `deleteVariant` |
+| Producto publicado no queda sin imagen | servicio | `deleteImage` |
+| Producto siempre conserva ≥ 1 variante | servicio | `deleteVariant` |
+| Confirmación de borrado | acción + servicio | `ELIMINAR` para marca/familia/FAQ/variante/imagen; slug exacto para producto |
 
-> Las reglas que cruzan tablas (producto publicado ⇒ imagen) se validan en el
-> servicio dentro de la transacción; no se pueden expresar con un `CHECK`
-> simple. Se cubren con tests de integración.
+> Las reglas que cruzan tablas (publicado ⇒ imagen/variante publicable) se
+> validan en el servicio dentro de la transacción con el producto bloqueado;
+> no se pueden expresar con un `CHECK` simple. Se cubren con tests de
+> integración.
 
 ## 4. Transacciones y ACID
 
@@ -194,19 +260,20 @@ normalizan en `faq_categories`.
 
 | Operación | Contenido de la transacción | Aislamiento |
 | --- | --- | --- |
-| Crear producto | `products` + variantes + imágenes + auditoría | READ COMMITTED |
-| Editar producto | bloqueo de fila + update + variantes + auditoría | READ COMMITTED |
-| Publicar | verificación de imagen/variante + update + auditoría | READ COMMITTED |
-| Eliminar | verificación + delete en cascada + auditoría | READ COMMITTED |
-| Reordenar imágenes | update de posiciones + auditoría | READ COMMITTED |
-| Registrar intent de compra | insert único | READ COMMITTED |
+| Crear producto | `products` + variante inicial + imagen placeholder + `audit_log` | READ COMMITTED |
+| Editar producto | bloqueo `FOR UPDATE` + update condicional por `version` + auditoría | READ COMMITTED |
+| Publicar/despublicar/archivar | bloqueo + verificación + update + auditoría | READ COMMITTED |
+| Eliminar producto | bloqueo + verificación de slug + auditoría + delete en cascada | READ COMMITTED |
+| Variantes | bloqueo del producto y luego variante + verificación de condición publicable + auditoría | READ COMMITTED |
+| Imágenes | bloqueo del producto y luego imagen + reordenamiento transaccional + auditoría | READ COMMITTED |
+| CRUD marca/familia/FAQ | insert/update/delete + auditoría | READ COMMITTED |
 
 `SERIALIZABLE` no es necesario para el volumen actual; se reevalúa si aparecen
 invariantes multi-fila complejas.
 
 ### 4.2 Bloqueo optimista
 
-Cada producto y variante tiene `version INT NOT NULL DEFAULT 1`.
+Producto y variante tienen `version INT NOT NULL DEFAULT 1`.
 
 ```sql
 UPDATE products
@@ -215,12 +282,14 @@ WHERE id = $2 AND version = $3
 RETURNING id, version;
 ```
 
-Si no devuelve filas → `409 Conflict` y la UI ofrece recargar. Esto evita que
-dos administradores se pisen cambios.
+Si no devuelve filas → error de dominio `conflict` y la UI pide recargar. La
+fila se bloquea con `SELECT ... FOR UPDATE` antes de validar para respetar las
+invariantes de publicación.
 
 ### 4.3 Concurrencia de stock
 
-Para v1 el stock se ajusta manualmente desde el admin. Si se automatiza:
+Para v1 el stock se ajusta manualmente desde el admin; el checkout por WhatsApp
+solo valida y no reserva. Si se automatiza:
 
 ```sql
 UPDATE product_variants
@@ -233,49 +302,72 @@ Sin filas → stock insuficiente. Nunca `SELECT` y luego `UPDATE` sin condición
 
 ### 4.4 Idempotencia
 
-- Subidas de imagen: `storage_key` único; reintentos no duplican.
-- Creación de producto: el `slug`/`sku` único actúa como barrera; la UI maneja
-  el error de duplicado.
-- Checkout WhatsApp: no crea orden; solo registra un intent (opcional) y abre
-  `wa.me`. No requiere idempotencia.
+- Subidas de imagen (F4.1): `storage_key` único; reintentos no duplican.
+- Creación de producto: `slug`/`sku` únicos actúan como barrera; la UI maneja
+  duplicados con mensaje amigable.
+- Seed: `ON CONFLICT DO NOTHING` por slug/SKU; FAQ solo si la tabla está vacía.
+- Operaciones admin repetidas: transiciones de estado son idempotentes o
+  devuelven error de dominio explícito (`El producto ya está publicado`).
 
 ## 5. Índices
 
+Ya creados en `0000_stiff_tarantula.sql`:
+
 ```sql
--- Catálogo
-CREATE INDEX products_status_published_idx ON products (status, published_at DESC);
+CREATE INDEX products_status_published_idx ON products (status, published_at);
 CREATE INDEX products_brand_idx ON products (brand_id);
 CREATE INDEX products_family_idx ON products (family_id);
 CREATE INDEX products_type_idx ON products (type);
 CREATE INDEX products_featured_idx ON products (featured) WHERE featured;
-
--- Variantes
 CREATE INDEX variants_product_idx ON product_variants (product_id);
 CREATE INDEX variants_price_idx ON product_variants (price_cents);
 CREATE INDEX variants_active_stock_idx ON product_variants (is_active, stock);
-
--- Imágenes
 CREATE INDEX images_product_position_idx ON product_images (product_id, position);
-
--- Búsqueda sin acentos
-CREATE EXTENSION IF NOT EXISTS unaccent;
-CREATE EXTENSION IF NOT EXISTS pg_trgm;
-CREATE INDEX products_name_trgm_idx ON products USING gin (unaccent(name) gin_trgm_ops);
-CREATE INDEX brands_name_trgm_idx ON brands USING gin (unaccent(name) gin_trgm_ops);
-
--- Auditoría
-CREATE INDEX audit_entity_idx ON audit_log (entity, entity_id, created_at DESC);
+CREATE INDEX faqs_published_position_idx ON faqs (is_published, position);
+CREATE INDEX audit_entity_idx ON audit_log (entity, entity_id, created_at);
+CREATE INDEX audit_actor_idx ON audit_log (actor_id, created_at);
+CREATE INDEX audit_action_idx ON audit_log (action);
 ```
 
-La búsqueda se implementa con una función `immutable_unaccent` (wrapper) porque
-`unaccent` no es immutable por defecto.
+Agregados en `0001_search_indexes.sql` (F4):
+
+```sql
+CREATE OR REPLACE FUNCTION public.immutable_unaccent(text)
+RETURNS text LANGUAGE sql IMMUTABLE PARALLEL SAFE STRICT AS $$
+  SELECT public.unaccent('public.unaccent', $1)
+$$;
+
+CREATE OR REPLACE FUNCTION public.immutable_search_text(text)
+RETURNS text LANGUAGE sql IMMUTABLE PARALLEL SAFE STRICT AS $$
+  SELECT regexp_replace(public.immutable_unaccent(lower($1)), '[^a-z0-9]+', '', 'g')
+$$;
+
+CREATE INDEX products_name_trgm_idx
+  ON products USING gin (public.immutable_search_text(name) gin_trgm_ops);
+CREATE INDEX brands_name_trgm_idx
+  ON brands USING gin (public.immutable_search_text(name) gin_trgm_ops);
+CREATE INDEX products_published_order_idx
+  ON products (published_at DESC, id DESC) WHERE status = 'published';
+```
+
+La búsqueda pública normaliza el término con la misma regla (minúsculas, sin
+acentos, solo alfanumérico) y escapa comodines para `LIKE`, de modo que la
+consulta puede usar los índices trigram. Límite razonable: hasta ~5.000
+productos; luego se evalúa `tsvector` con configuración española o un motor
+dedicado.
 
 ## 6. Paginación
 
-- Catálogo: cursor por `(published_at, id)` para evitar duplicados al cambiar el
-  inventario. La UI muestra “Anterior / Siguiente” y conserva filtros.
-- Admin: paginación por `updated_at DESC` con búsqueda por nombre/marca.
-- Límite máximo por página: 48 (público) y 100 (admin).
+- **Catálogo público (F4):** paginación por página (`?pagina=`, 1-based), 12
+  productos por página, orden estable `published_at DESC NULLS LAST, id DESC`
+  y conteo total. Se eligió por simplicidad y para respetar RF-01 y la URL
+  pública; queda documentado como límite conocido que una inserción concurrente
+  puede correr resultados entre páginas. Si el catálogo crece o se requiere
+  consistencia estricta, se migra a cursor `(published_at, id)` sin cambiar el
+  contrato de filtros.
+- **Admin:** en F3 el listado muestra todos los productos ordenados por
+  `updated_at DESC`; la paginación/búsqueda admin con límite 100 queda como
+  mejora para F7 o cuando el catálogo lo justifique.
 
 ## 7. Migraciones (expand/contract)
 
@@ -289,40 +381,43 @@ Reglas:
 - Migraciones versionadas en `drizzle/` y revisadas a mano.
 - Prohibido `DROP`/`ALTER TYPE` destructivo en el mismo release que el cambio de
   código.
-- Cada migración se prueba en una rama Neon efímera con datos seed y con una
-  copia anonimizada de staging antes de producción.
-- Backup/PITR antes de migrar producción.
+- Lo que Drizzle no expresa (extensiones, funciones SQL, índices con
+  `lower()`/`unaccent()`, `CHECK`) se agrega a mano en una migración custom
+  (`pnpm drizzle-kit generate --custom --name=...`) y se revisa el SQL.
+- Cada migración se prueba primero en `sesgo_perfum_test` y después en dev.
+- En CI y en despliegue, `pnpm db:migrate` corre **antes** de `pnpm build`,
+  porque el build de F4 consulta la base para `generateStaticParams` y el
+  sitemap. El build no requiere seed.
+- Nunca `db:push` contra producción; nunca borrar una migración aplicada.
 
 ## 8. Seed y datos de prueba
 
-- **Seed base:** 4 marcas, 6 familias olfativas, 12 perfumes (árabes y de
-  diseñador) con imágenes placeholder, 10 FAQs.
-- **Factories:** `makeBrand`, `makeProduct`, `makeVariant`, `makeImage` con
-  valores únicos por defecto.
-- **Datos reales:** nunca se copian a test; staging usa copia anonimizada
-  (emails y datos de contacto reemplazados).
-- **Admin de prueba:** creado por script con `SEED_ADMIN_EMAIL` y
-  `SEED_ADMIN_PASSWORD`; solo en local/test.
+- **Seed base:** 4 marcas, 6 familias olfativas, 12 perfumes publicados
+  (árabes y de diseñador) con variantes, imágenes placeholder y 10 FAQs.
+- **Idempotencia:** `onConflictDoNothing` por slug/SKU/storage key; FAQs solo si
+  la tabla está vacía.
+- **Owner:** se crea solo si `SEED_ADMIN_EMAIL` y `SEED_ADMIN_PASSWORD` son
+  válidos (Zod en `src/db/seed.ts`, contraseña ≥ 10); nunca se commitea.
+- **E2E:** `e2e/global-setup.ts` crea `e2e-owner@sesgo.test` con contraseña de
+  prueba; los tests de catálogo crean su propia taxonomía/productos únicos con
+  `e2e/helpers/catalog-fixtures.ts` y limpian al finalizar. No dependen del
+  seed, porque CI no lo ejecuta.
+- **Integración:** cada suite trunca las tablas antes de cada test; nunca
+  apuntar `TEST_DATABASE_URL` a datos reales.
 
 ## 9. Tests de base de datos
 
 | Test | Qué verifica |
 | --- | --- |
-| `constraints.test.ts` | CHECK/UNIQUE/FK rechazan datos inválidos |
-| `product-tx.test.ts` | Si falla la auditoría, no queda producto creado |
-| `publish.test.ts` | No se publica sin imagen ni variante con precio |
-| `variants.test.ts` | Precio/stock por tamaño y una variante activa mínima |
-| `optimistic-lock.test.ts` | Dos updates concurrentes → uno recibe 409 |
-| `stock-decrement.test.ts` | No se vende stock negativo en concurrencia |
-| `delete-restrict.test.ts` | No se borra marca/familia con productos |
-| `search.test.ts` | Búsqueda sin acentos y por marca |
-| `pagination.test.ts` | Sin duplicados ni saltos al insertar productos |
-| `index-usage.test.ts` | `EXPLAIN` usa índices con 5k productos (test de rendimiento) |
+| `src/db/schema.integration.test.ts` | CHECK/UNIQUE/FK, cascadas, una imagen principal, roles y emails duplicados |
+| `src/lib/admin/admin.integration.test.ts` | CRUD, rollback por auditoría, publicación, bloqueo optimista, variantes, imágenes, marcas/familias en uso, consultas del panel |
+| `src/lib/catalog/catalog.integration.test.ts` | Solo publicados, filtros AND, búsqueda sin acentos/por marca, paginación, detalle sin stock exacto, opciones de filtro, sitemap |
+| `src/db/seed.ts` | Seed demo + owner local (script manual) |
 
 ## 10. Preguntas que afectan el modelo
 
-- **Q-02:** moneda, impuestos y país (afecta `currency`, legales y envíos).
-- **Q-03:** variantes por tamaño (afecta `product_variants`).
-- **Q-11:** precio/stock visibles (afecta UI, no el esquema).
-- **Q-17:** registrar intents de compra (afecta `order_intents`).
-- **Q-18:** archivar vs eliminar (afecta política de borrado).
+- **Q-12:** filtros adicionales (género, concentración, precio, disponibilidad).
+  En F4 se implementaron los filtros Must: marca, tipo y familia.
+- **Q-17:** registrar intents de compra (`order_intents`) — F5.
+- **Q-21/Q-22/Q-23:** pagos, envíos e impuestos/facturación — F5/F6.
+- **Q-09/Q-15/Q-27:** datos legales/fiscales y de negocio — F6.

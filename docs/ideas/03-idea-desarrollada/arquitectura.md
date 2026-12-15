@@ -1,0 +1,105 @@
+# Arquitectura — SESGO PERFUM
+
+- **Propósito:** explicar cómo está organizada la aplicación y por qué.
+- **Alcance:** código hasta F4 (catálogo público y admin CRUD).
+- **Dueño:** desarrollador + IA.
+- **Fuentes:** [ADR-0001](../../adr/0001-stack.md),
+  [ADR-0004](../../adr/0004-catalogo-publico-cache-busqueda.md),
+  [ADR-0005](../../adr/0005-ajustes-arquitectura-f3-f4.md),
+  [patrones](../../logs/patrones-diseno.md).
+
+## Stack implementado
+
+| Capa | Implementación |
+| --- | --- |
+| Framework | Next.js 16.5.1 (App Router, Turbopack, `cacheComponents` + `partialPrefetching`) |
+| UI | React 19.3.1, TypeScript strict, Tailwind CSS 4, componentes propios |
+| Datos | PostgreSQL 16 local / Neon; Drizzle ORM + drizzle-kit |
+| Auth | Better Auth 1.7 con `user`/`session`/`account`/`verification` |
+| Tests | Vitest + Testing Library, Playwright + axe; `@lhci/cli` disponible para F7 |
+| Imágenes | `next/image`; F3/F4 con placeholders/metadatos; UploadThing en F4.1 |
+| CI | GitHub Actions (quality, e2e, gitleaks) |
+
+## Estructura
+
+```text
+src/
+├── app/
+│   ├── layout.tsx, page.tsx, globals.css
+│   ├── catalogo/              catálogo público + error boundary
+│   ├── perfumes/[slug]/       ficha pública + error boundary
+│   ├── admin/
+│   │   ├── login/             acceso
+│   │   └── (protected)/       layout guard, dashboard, marcas, familias, faq, productos
+│   ├── sitemap.ts, robots.ts, manifest.ts, opengraph-image.tsx
+│   ├── api/auth/[...all]/     handler de Better Auth
+│   ├── contacto/, faq/, legal/*
+│   └── not-found.tsx
+├── components/
+│   ├── admin/                 EntityForm, ActionForm, DeleteForm
+│   ├── catalog/               card, filtros, paginación, galería, panel de variantes, estados
+│   ├── seo/                   JsonLd
+│   ├── layout/, brand/, legal/, ui/
+├── db/
+│   ├── client.ts              Drizzle + tipos Database/Transaction
+│   ├── schema/                tablas por entidad
+│   └── seed.ts                demo + owner (idempotente)
+├── lib/
+│   ├── admin/                 guard, access, schemas, errors, audit, brands, families, faqs, products, queries
+│   ├── catalog/               filters, queries, cached, invalidate, jsonld, labels, types
+│   ├── auth.ts, auth-client.ts, session.ts
+│   ├── env.ts, env.server.ts, site.ts, money.ts, whatsapp.ts, legal.ts
+├── proxy.ts                   404 HTTP real de /perfumes/:slug
+└── test/                      setup Vitest
+```
+
+## Flujos principales
+
+1. **Público:** request → Proxy (solo fichas) → layout/header → página →
+   consultas (`catalog/queries` o cache `catalog/cached`) → componentes.
+2. **Admin:** request → `requireAdminUser()` (layout y cada Server Action) →
+   validación Zod → servicio de dominio con transacción y `audit_log` →
+   `revalidatePath` del panel + `updateTag("catalog")` → redirect/estado.
+3. **Publicación:** borrador con variante inicial e imagen placeholder →
+   completar/editar → publicar si cumple invariantes → ficha y sitemap se
+   invalidan por etiqueta.
+4. **Build/CI:** `pnpm db:migrate` → `pnpm build` (consulta base para
+   `generateStaticParams` y sitemap; no requiere seed) → `pnpm start` /
+   `test:e2e`.
+
+## Caché y renderizado
+
+- `/catalogo`: shell estático con `<Suspense>`; listado, filtros y opciones se
+  leen de la base en cada request (sin caché de datos).
+- `/perfumes/[slug]`: página prerenderizada para slugs publicados al build;
+  slugs nuevos se resuelven on-demand. La consulta de ficha está cacheada con
+  `"use cache"`, `cacheLife("hours")` y `cacheTag("catalog")`; las mutaciones
+  admin llaman a `updateTag("catalog")`.
+- `/sitemap.xml`: `"use cache"` + tag `catalog`; solo productos publicados.
+- `/admin/*`: layout y páginas usan `export const instant = false`; dependen de
+  sesión/DB en cada request.
+- **404 de producto:** con Cache Components el `notFound()` en streaming deja
+  status 200; `src/proxy.ts` devuelve HTML 404 con status real antes del render.
+
+## Variables de entorno
+
+| Variable | Uso | Validación |
+| --- | --- | --- |
+| `DATABASE_URL` | App y migraciones | `env.server.ts` |
+| `BETTER_AUTH_SECRET` | Better Auth (≥ 32) | `env.server.ts` |
+| `BETTER_AUTH_URL` | Better Auth | `env.server.ts` |
+| `NEXT_PUBLIC_SITE_URL` | canonical, sitemap, JSON-LD, WhatsApp | `env.ts` |
+| `NEXT_PUBLIC_WHATSAPP_PHONE` | enlaces `wa.me`; vacío degrada a `/contacto` | `env.ts` |
+| `TEST_DATABASE_URL` | `pnpm test:integration` | setup de tests |
+| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | solo `pnpm db:seed` | Zod en `seed.ts` (contraseña ≥ 10) |
+| `AUTH_E2E_DISABLE_RATE_LIMIT` | solo Playwright webServer | no usar en producción |
+| `UPLOADTHING_TOKEN`, `UPSTASH_*`, `RESEND_API_KEY`, `SENTRY_*`, `NEXT_PUBLIC_UMAMI_*` | fases posteriores | documentadas en `.env.example` |
+
+## Decisiones clave
+
+- Monolito modular sin microservicios (ADR-0001).
+- Auth en DB con Better Auth; `role`/`isActive` no editables desde el cliente.
+- Dinero en centavos USD; fechas UTC.
+- Sin dependencias de formularios ni Radix mientras no sean necesarias
+  (ADR-0005).
+- Imágenes externas sin optimizar hasta configurar UploadThing/hosts.

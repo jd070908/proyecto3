@@ -1,84 +1,138 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { ButtonLink } from "@/components/ui/button";
+import { CatalogFilters } from "@/components/catalog/catalog-filters";
+import { CatalogPagination } from "@/components/catalog/catalog-pagination";
+import {
+  CatalogEmptyState,
+  CatalogLoadingState,
+} from "@/components/catalog/catalog-states";
+import { ProductCard } from "@/components/catalog/product-card";
 import { Container } from "@/components/ui/container";
-import { siteConfig } from "@/lib/site";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { db } from "@/db/client";
+import {
+  buildCatalogHref,
+  hasActiveFilters,
+  parseCatalogFilters,
+  type CatalogSearchParams,
+} from "@/lib/catalog/filters";
+import { listCatalogFilterOptions, listCatalogProducts } from "@/lib/catalog/queries";
 
-const whatsappUrl = buildWhatsAppUrl(
-  siteConfig.whatsappPhone,
-  "Hola SESGO PERFUM, quiero consultar por el catálogo.",
-);
-
-export const metadata: Metadata = {
-  title: "Catálogo",
-  description:
-    "Catálogo de perfumes árabes y de diseñador de SESGO PERFUM. Estamos cargando la selección.",
-  robots: {
-    index: false,
-    follow: true,
-  },
+type CatalogPageProps = {
+  searchParams: Promise<CatalogSearchParams>;
 };
 
-const blocks = [
-  {
-    title: "Árabes",
-    description: "Oud, ámbar y especias. Intensidad y permanencia.",
-  },
-  {
-    title: "Diseñador",
-    description: "Clásicos y lanzamientos de casas reconocidas.",
-  },
-  {
-    title: "Familias olfativas",
-    description: "Amaderadas, orientales, florales y frescas.",
-  },
-];
+export async function generateMetadata({
+  searchParams,
+}: CatalogPageProps): Promise<Metadata> {
+  const filters = parseCatalogFilters(await searchParams);
+  const filtered = hasActiveFilters(filters) || filters.page > 1;
+  const description =
+    "Explorá perfumes árabes y de diseñador en SESGO PERFUM. Filtrá por marca, tipo y familia olfativa, o buscá por nombre.";
 
-export default function CatalogPage() {
+  return {
+    title: "Catálogo de perfumes",
+    description,
+    alternates: {
+      canonical: "/catalogo",
+    },
+    robots: filtered
+      ? {
+          index: false,
+          follow: true,
+        }
+      : {
+          index: true,
+          follow: true,
+        },
+    openGraph: {
+      title: "Catálogo de perfumes — SESGO PERFUM",
+      description,
+      url: "/catalogo",
+      type: "website",
+    },
+  };
+}
+
+async function CatalogContent({
+  searchParams,
+}: {
+  searchParams: Promise<CatalogSearchParams>;
+}) {
+  const filters = parseCatalogFilters(await searchParams);
+  const [page, options] = await Promise.all([
+    listCatalogProducts(db, filters),
+    listCatalogFilterOptions(db),
+  ]);
+  const filtered = hasActiveFilters(filters);
+
   return (
-    <>
-      <section className="border-b border-line">
-        <Container className="py-20 lg:py-28">
-          <p className="eyebrow">Catálogo</p>
-          <h1 className="mt-8 max-w-4xl font-display text-[clamp(3rem,8vw,7rem)] leading-[0.9] font-light tracking-[-0.04em] text-ivory">
-            La selección está tomando forma.
-          </h1>
-          <p className="mt-8 max-w-xl text-base leading-relaxed text-muted">
-            Estamos cargando marcas, familias olfativas, tamaños y precios. Muy pronto vas
-            a poder filtrar y armar tu pedido desde acá.
+    <div className="mt-10 grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start">
+      <aside className="lg:sticky lg:top-28">
+        <CatalogFilters
+          key={buildCatalogHref(filters)}
+          filters={filters}
+          options={options}
+        />
+      </aside>
+
+      <div>
+        <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-4">
+          <p data-testid="catalog-count" className="text-sm text-muted">
+            {page.total === 0
+              ? "0 perfumes"
+              : `${page.total} ${page.total === 1 ? "perfume" : "perfumes"}${
+                  page.pageCount > 1 ? ` · página ${page.page} de ${page.pageCount}` : ""
+                }`}
           </p>
+          {filtered ? (
+            <p className="text-[0.58rem] tracking-[0.22em] text-gold uppercase">
+              Resultados filtrados
+            </p>
+          ) : null}
+        </div>
 
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-            <ButtonLink href="/">Volver al inicio</ButtonLink>
-            <ButtonLink
-              href={whatsappUrl ?? "/contacto"}
-              external={Boolean(whatsappUrl)}
-              variant="outline"
-            >
-              Consultar disponibilidad
-            </ButtonLink>
+        {page.items.length === 0 ? (
+          <div className="mt-8">
+            <CatalogEmptyState filtered={filtered} />
           </div>
-        </Container>
-      </section>
+        ) : (
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            {page.items.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        )}
 
-      <section aria-label="Categorías del catálogo" className="border-b border-line">
-        <Container className="grid gap-px bg-line md:grid-cols-3">
-          {blocks.map((block, index) => (
-            <div key={block.title} className="bg-ink p-8 lg:p-10">
-              <span className="text-[0.55rem] tracking-[0.3em] text-gold uppercase">
-                0{index + 1}
-              </span>
-              <h2 className="mt-8 font-display text-3xl font-light text-ivory">
-                {block.title}
-              </h2>
-              <p className="mt-4 text-sm leading-relaxed text-muted">
-                {block.description}
-              </p>
+        <CatalogPagination filters={filters} pageCount={page.pageCount} />
+      </div>
+    </div>
+  );
+}
+
+export default function CatalogPage({ searchParams }: CatalogPageProps) {
+  return (
+    <section className="border-b border-line">
+      <Container className="py-16 lg:py-24">
+        <p className="eyebrow">Catálogo</p>
+        <h1 className="mt-6 max-w-4xl font-display text-[clamp(3rem,8vw,6.5rem)] leading-[0.9] font-light tracking-[-0.04em] text-ivory">
+          La selección.
+        </h1>
+        <p className="mt-6 max-w-xl text-base leading-relaxed text-muted">
+          Perfumes árabes y de diseñador con notas, tamaños y precios en USD. Filtrá por
+          marca, tipo o familia olfativa para encontrar tu próxima fragancia.
+        </p>
+
+        <Suspense
+          fallback={
+            <div className="mt-10">
+              <CatalogLoadingState />
             </div>
-          ))}
-        </Container>
-      </section>
-    </>
+          }
+        >
+          <CatalogContent searchParams={searchParams} />
+        </Suspense>
+      </Container>
+    </section>
   );
 }

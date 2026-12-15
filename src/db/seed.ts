@@ -5,6 +5,7 @@ import { config } from "dotenv";
 import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
+import { z } from "zod";
 
 import * as schema from "./schema";
 
@@ -503,8 +504,29 @@ async function seedCatalog() {
 }
 
 async function seedOwner() {
-  const email = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
-  const password = process.env.SEED_ADMIN_PASSWORD;
+  // Las variables del seed son exclusivas de este script: no deben tumbar el
+  // arranque de la app si están incompletas o tienen una contraseña corta.
+  const emptyToUndefined = (value: unknown) =>
+    typeof value === "string" && value.trim() === "" ? undefined : value;
+  const seedEnv = z
+    .object({
+      SEED_ADMIN_EMAIL: z.preprocess(emptyToUndefined, z.email().optional()),
+      SEED_ADMIN_PASSWORD: z.preprocess(
+        emptyToUndefined,
+        z
+          .string()
+          .min(10, "SEED_ADMIN_PASSWORD debe tener al menos 10 caracteres")
+          .optional(),
+      ),
+    })
+    .safeParse(process.env);
+
+  if (!seedEnv.success) {
+    throw new Error(`Variables del owner inválidas:\n${z.prettifyError(seedEnv.error)}`);
+  }
+
+  const email = seedEnv.data.SEED_ADMIN_EMAIL?.trim().toLowerCase();
+  const password = seedEnv.data.SEED_ADMIN_PASSWORD;
 
   if (!email || !password) {
     console.warn(
