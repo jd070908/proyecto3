@@ -2,22 +2,18 @@
 
 import { useId, useState } from "react";
 
-import { Button, ButtonLink } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { useCart } from "@/components/cart/cart-provider";
 import { formatSizeMl, formatUsd } from "@/lib/money";
 import type { CatalogProductVariant } from "@/lib/catalog/types";
 
 type ProductPurchasePanelProps = {
-  productName: string;
   variants: CatalogProductVariant[];
-  contactUrls: Record<string, string | null>;
 };
 
-export function ProductPurchasePanel({
-  productName,
-  variants,
-  contactUrls,
-}: ProductPurchasePanelProps) {
+export function ProductPurchasePanel({ variants }: ProductPurchasePanelProps) {
   const radioGroupName = useId();
+  const { addItem, openCart } = useCart();
   const initialVariant =
     variants.find((variant) => variant.available) ?? variants[0] ?? null;
   const [selectedId, setSelectedId] = useState(initialVariant?.id ?? "");
@@ -34,8 +30,6 @@ export function ProductPurchasePanel({
       </div>
     );
   }
-
-  const contactUrl = contactUrls[selected.id] ?? null;
 
   return (
     <div className="border border-line bg-surface p-6 sm:p-8">
@@ -111,35 +105,23 @@ export function ProductPurchasePanel({
       </div>
 
       <div className="mt-6">
-        {!selected.available ? (
-          <Button
-            type="button"
-            disabled
-            data-testid="product-cta"
-            aria-label={`${productName} sin stock`}
-            className="w-full"
-          >
-            Sin stock
-          </Button>
-        ) : contactUrl ? (
-          <ButtonLink
-            href={contactUrl}
-            external
-            data-testid="product-cta"
-            className="w-full"
-          >
-            Consultar por WhatsApp
-          </ButtonLink>
-        ) : (
-          <ButtonLink href="/contacto" data-testid="product-cta" className="w-full">
-            Consultar disponibilidad
-          </ButtonLink>
-        )}
+        <Button
+          type="button"
+          data-testid="product-cta"
+          disabled={!selected.available}
+          onClick={() => {
+            addItem(selected.id, 1);
+            openCart();
+          }}
+          className="w-full"
+        >
+          {selected.available ? "Agregar al carrito" : "Sin stock"}
+        </Button>
       </div>
 
       <p className="mt-4 text-xs leading-relaxed text-muted">
-        Precios en USD. La disponibilidad exacta y los métodos de pago se confirman al
-        coordinar tu pedido.
+        Precios en USD. La disponibilidad final y los métodos de pago se confirman al
+        coordinar tu pedido por WhatsApp.
       </p>
     </div>
   );

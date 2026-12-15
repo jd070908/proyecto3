@@ -32,6 +32,13 @@
 | E2E de login falla con “Email o contraseña incorrectos” en producción | Rate limit de Better Auth (3/10 s) con varios workers | Playwright ya setea `AUTH_E2E_DISABLE_RATE_LIMIT=1` en su webServer; si se corre contra un server existente, iniciarlo con esa variable o esperar 10 s |
 | E2E de filtros no ve una marca recién creada en DB | Caché vieja de opciones de filtros (versión anterior) | En F4 las opciones no se cachean; si se corre contra build viejo, rebuildear |
 | Contraste/link en ficha reportado por axe | Uso de `text-muted/70` o enlace sin subrayado | Usar tokens completos y subrayado en enlaces en texto |
+| Carrito no valida o queda “Validando…” | Base caída o error en `/api/cart/validate` | Revisar drawer (mensaje + Reintentar), logs del servidor y `/api/health`; confirmar migraciones aplicadas |
+| Checkout de WhatsApp deshabilitado con ítems válidos | `NEXT_PUBLIC_WHATSAPP_PHONE` ausente/inválido o inlined en build con valor viejo | Configurar el número real en el entorno de **build** (Vercel) y redeploy; en local revisar `.env.local` |
+| `429 rate_limited` en `/api/cart/validate` | Límite 30/60 s por IP o Upstash sin configurar con fallback por instancia | Esperar `Retry-After`; configurar `UPSTASH_REDIS_REST_*` en producción/staging |
+| Error de ESLint `set-state-in-effect` | `setState` sincrónico dentro de `useEffect` | Diferir hidratación/validación en callbacks async o derivar estado; ver ERR-030 |
+| Error de axe `label-content-name-mismatch` | `aria-label` no contiene el texto visible del botón | Quitar el label o incluir literalmente el texto visible; ver ERR-031 |
+| E2E en producción: “strict mode violation: resolved to 2 elements” en ficha | Stream de PPR deja una copia oculta temporal mientras hidrata | Usar `.filter({ visible: true })` en locators de texto/testid; ver ERR-032 |
+| `pnpm lint` falla dentro de `playwright-report/` | Artefactos de Playwright no ignorados por ESLint | Ya agregado a `globalIgnores`; ver ERR-033 |
 
 ## Autenticación
 

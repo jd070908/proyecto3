@@ -29,3 +29,8 @@
 | **Upstash Redis** | Rate limiting aprobado para F5/F6 |
 | **Neon** | PostgreSQL gestionado para producción/preview |
 | **Vercel** | Hosting de la app |
+| **API env (`APP_ENV`)** | Entorno lógico de la API: local/test/preview/staging/production (se infiere de VERCEL_ENV/NODE_ENV) |
+| **`/api/health`** | Endpoint dinámico que verifica la base y devuelve entorno/estado |
+| **`/api/cart/validate`** | Endpoint que recalcula precios/stock y arma el checkout WhatsApp |
+| **Rate limit** | Límite por IP hasheada con Upstash REST o fallback en memoria |
+| **Drawer del carrito** | Panel lateral con `<dialog>` nativo para editar el carrito |

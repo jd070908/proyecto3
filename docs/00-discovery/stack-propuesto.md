@@ -109,6 +109,7 @@ ignorado por git. La app valida el entorno con Zod al arrancar
 | `DATABASE_URL` | server | Conexión Postgres (Neon) |
 | `BETTER_AUTH_SECRET` | server | Firma de sesiones (≥ 32 bytes aleatorios) |
 | `BETTER_AUTH_URL` | server | URL base de auth |
+| `APP_ENV` | server (opcional) | Entorno lógico de API: local/test/preview/staging/production; si falta se infiere de VERCEL_ENV/NODE_ENV |
 | `NEXT_PUBLIC_SITE_URL` | client | Canonical, OG, sitemap |
 | `NEXT_PUBLIC_WHATSAPP_PHONE` | client | Número público en formato internacional |
 | `UPLOADTHING_TOKEN` | server | Subida de imágenes |
@@ -142,6 +143,11 @@ ignorado por git. La app valida el entorno con Zod al arrancar
   sirven sin optimizar hasta configurar UploadThing y `remotePatterns`.
 - **404 de producto:** `src/proxy.ts` verifica el slug publicado para devolver
   un 404 HTTP real antes del streaming de Cache Components.
+- **Carrito:** `localStorage` solo con `{ variantId, quantity }`; el total y la
+  disponibilidad se recalculan en `POST /api/cart/validate`, que arma la URL
+  `wa.me` en el servidor. Rate limit con Upstash REST si está configurado o
+  fallback en memoria; `GET /api/health` para monitoreo. Ver
+  [api.md](../operaciones/api.md).
 - **Lectura:** Neon escala vertical y con réplicas de lectura si hiciera falta.
 - **Escritura:** las mutaciones admin son de baja frecuencia; transacciones
   cortas y bloqueo optimista evitan cuellos de botella.
@@ -154,7 +160,11 @@ ignorado por git. La app valida el entorno con Zod al arrancar
 - Auth server-side en cada acción; nunca confiar en el cliente.
 - Contraseñas Argon2id; sesiones revocables; 2FA opcional.
 - Rate limit en login, contacto y validación de carrito.
-- Headers CSP/HSTS/Referrer/Permissions.
+- **Headers:** CSP completa con nonce, HSTS, `X-Content-Type-Options`,
+  `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors 'none'`. En F5 ya se
+  aplican `nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY`,
+  `Permissions-Policy`, `frame-ancestors 'none'` y `poweredByHeader: false`; la
+  CSP completa queda para F6.
 - Uploads re-encodeados y sin SVG.
 - Consultas parametrizadas (Drizzle); sin SQL concatenado.
 - Sanitización de contenido enriquecido (si se habilita).

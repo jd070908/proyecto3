@@ -32,11 +32,11 @@
 | Q-14 | ¿Solo español o multi-idioma? | Solo español; arquitectura preparada para i18n. | F4+ (UI en español) |
 | Q-15 | ¿Hay tienda física? | Si existe, agregar `LocalBusiness` y dirección. | F6 |
 | Q-16 | ¿Analítica sin cookies (Umami) sin banner? | Sí; informar en privacidad. | F6 |
-| Q-17 | ¿Registrar intents de compra (carrito + clic WhatsApp)? | Sí, sin datos personales, retención 90 días. | F5 |
+| Q-17 | ¿Registrar intents de compra (carrito + clic WhatsApp)? | Sí, sin datos personales, retención 90 días. | F5/F6 (no implementado en F5) |
 | Q-18 | ¿Eliminar o archivar perfumes? | Archivar por defecto; borrado definitivo con confirmación. | F3 (implementado según recomendación; confirmar) |
 | Q-19 | ¿Precios con impuestos incluidos? ¿Se muestran cuotas? | Precio final en USD; cuotas solo si se acuerda. | F4 (se muestra precio final en USD; cuotas no) |
-| Q-20 | ¿Número de WhatsApp y horario de atención? | Uno solo; mostrar horario en contacto/FAQ. | F5 |
-| Q-21 | **Pagos**: ¿cómo cobra el negocio? (Pago Móvil, transferencia en bolívares a tasa BCV, Zelle, efectivo USD, Binance, otro). | Definir métodos y si el precio USD se convierte a VES. | F5/legal |
+| Q-20 | ¿Número de WhatsApp y horario de atención? | Uno solo; mostrar horario en contacto/FAQ. | Producción/legal (F5 funciona con `NEXT_PUBLIC_WHATSAPP_PHONE`; falta número real) |
+| Q-21 | **Pagos**: ¿cómo cobra el negocio? (Pago Móvil, transferencia en bolívares a tasa BCV, Zelle, efectivo USD, Binance, otro). | Definir métodos y si el precio USD se convierte a VES. | Legal/FAQ/cierre de negocio (F6/F7; F5 no menciona métodos) |
 | Q-22 | **Envíos**: ¿qué courier (MRW, Zoom, Tealca, otro), cobertura nacional, costo y retiro en tienda? | Nacional con courier; costo a cargo del cliente; retiro si hay local. | F5/F6 |
 | Q-23 | **Impuestos/facturación**: ¿se emite factura? ¿IVA 16 %? ¿precios con IVA incluido? | Consultar con contador; mostrar “precio final”. | F6 |
 | Q-27 | **Datos del negocio para SEO local**: teléfono, ciudad, horario, redes. | Completar para `Organization`/`LocalBusiness`. | F6 |
@@ -59,6 +59,11 @@ confirme o las cambie.
   cuotas ni conversión a bolívares.
 - **Q-28:** las imágenes de F3/F4 son metadatos con placeholder local o URL
   `https://`; la subida real queda en F4.1.
+- **Q-20/Q-21 (F5):** el carrito valida precios/stock, persiste y abre WhatsApp
+  con un mensaje genérico de pedido; no se muestran ni asumen métodos de pago,
+  horarios nuevos ni conversión a bolívares. Si el número no está configurado,
+  el checkout se deshabilita y deriva a `/contacto`. **No se cierran hasta
+  confirmación del desarrollador.**
 
 ## Estado
 

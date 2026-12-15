@@ -36,7 +36,8 @@
 | Imágenes | `schemas.test.ts` | orden/principal/borrado (metadatos) | `e2e/admin-crud.spec.ts` | — | subida real F4.1 |
 | Publicar/archivar | `schemas.test.ts` | invariantes + `updateTag` vía acción | `e2e/admin-crud.spec.ts`, `e2e/seo.spec.ts` | — | — |
 | 404 de producto | — | — | `e2e/product.spec.ts` (status HTTP real) | — | — |
-| Carrito/WhatsApp | — | — | — | — | F5 |
+| Carrito | `storage.test.ts` | `validate.integration.test.ts` | `e2e/cart.spec.ts` | axe drawer | — |
+| API/entornos | `rate-limit.test.ts` | `validate.integration.test.ts` | `e2e/api.spec.ts` | — | — |
 | Legal/FAQ pública | — | — | — | — | F6 |
 
 ## 3. Unit tests
@@ -93,9 +94,14 @@ Se usa **Testing Library** con consultas por rol/texto, no por clases CSS.
 - Catálogo público: solo publicados, filtros AND, búsqueda sin acentos/por
   marca, paginación 12 en 12 sin duplicados, detalle sin stock exacto, opciones
   de filtros y entradas de sitemap.
+- Carrito: precios recalculados desde DB, publicación/activo/precio > 0, stock
+  cero y cantidad mayor al stock sin revelar cantidad exacta, variante
+  inexistente, número inválido bloquea checkout y mensaje/URL canónicos.
+- `pnpm test:integration` corre también `src/lib/cart/validate.integration.test.ts`.
 - Rate limit de login: queda el límite por defecto de Better Auth en producción;
-  los e2e lo desactivan con `AUTH_E2E_DISABLE_RATE_LIMIT=1`. El rate limit con
-  Upstash para checkout/contacto se implementa en F5/F6.
+  los e2e lo desactivan con `AUTH_E2E_DISABLE_RATE_LIMIT=1`. El rate limit del
+  carrito usa Upstash REST si está configurado y fallback en memoria; se cubre
+  con `src/lib/api/rate-limit.test.ts` y en e2e se verifica el contrato de la API.
 
 ## 6. E2E (Playwright)
 
@@ -105,8 +111,10 @@ Configuración:
   `pnpm build && pnpm start` y localmente `pnpm dev` (reutiliza servidor si ya
   está levantado).
 - El webServer de Playwright recibe `AUTH_E2E_DISABLE_RATE_LIMIT=1` para evitar
-  el límite de 3 logins/10 s de Better Auth con workers en paralelo; en
-  producción el límite se mantiene.
+  el límite de 3 logins/10 s de Better Auth con workers en paralelo, y
+  `NEXT_PUBLIC_WHATSAPP_PHONE=584120000000` (número exclusivo de prueba) para
+  poder verificar el checkout `wa.me`; producción usa el límite y el número
+  reales.
 - `e2e/global-setup.ts` crea el owner `e2e-owner@sesgo.test`; no usa el email
   real del negocio.
 - Los tests de catálogo/filtros/búsqueda/ficha crean su propia marca, familia y
@@ -118,10 +126,12 @@ Configuración:
   `/sitemap.xml`, incluyendo invalidación de caché.
 - En local los tests deben correr también contra `pnpm build && pnpm start` para
   detectar diferencias de streaming/caché de producción (por eso se corrigió el
-  404 real y el rate limit).
-- Sin llamadas reales a WhatsApp: los tests no dependen del número; si
-  `NEXT_PUBLIC_WHATSAPP_PHONE` está configurado el CTA apunta a `wa.me`, si no,
-  a `/contacto`. Las pruebas de `wa.me` se agregan en F5.
+  404 real y el rate limit). En producción/PPR, los locators de texto/testid en
+  fichas no prerenderizadas deben filtrarse por `visible: true` (ERR-032).
+- Sin llamadas reales a WhatsApp: se valida la URL `wa.me` generada por el
+  servidor; Playwright inicia el webServer con `NEXT_PUBLIC_WHATSAPP_PHONE` de
+  prueba (`584120000000`) y producción usa el número real. Si se corre contra un
+  server ya levantado, el enlace depende de su entorno.
 - Sin llamadas reales a UploadThing en CI: F4 usa placeholders/metadatos; F4.1
   definirá adapter fake o storage local si aplica.
 - Capturas y video solo en fallos; Chromium obligatorio (Firefox/WebKit smoke
@@ -142,8 +152,13 @@ Flujos cubiertos hoy:
    publicación y archivado desde admin.
 8. Legal: footer enlaza privacidad/cookies/términos/envíos (contenido borrador).
 9. Productos en borrador/archivados/inexistentes → 404 HTTP real.
-10. Pendientes F5/F6: carrito, WhatsApp, filtros móviles en hoja, FAQ pública,
-    contacto, analítica y headers.
+10. Carrito: vacío, agregar desde ficha, persistir tras recargar, editar
+    cantidades, quitar, vaciar, rechazo por stock, checkout `wa.me` y axe del
+    drawer.
+11. API: `/api/health`, contrato de `/api/cart/validate` (405/415/400/200),
+    headers de seguridad y `no-store`.
+12. Pendientes F6/F7: filtros móviles en hoja, FAQ pública, contacto, analítica,
+    CSP completa, Lighthouse y ZAP.
 
 ## 7. Accesibilidad
 

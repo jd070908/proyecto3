@@ -9,6 +9,7 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | --- | --- | --- |
 | F3 — CRUD administrativo | [f3-admin-crud.md](f3-admin-crud.md) | Completada |
 | F4 — Catálogo público y SEO | [f4-catalogo-publico.md](f4-catalogo-publico.md) | Completada |
+| F5 — Carrito, validación y WhatsApp | [f5-carrito-whatsapp.md](f5-carrito-whatsapp.md) | Completada (datos reales de pago/número pendientes de confirmar) |
 
 ## Trazabilidad de requisitos
 
@@ -24,7 +25,13 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | RF-08 | `ProductPurchasePanel` (variantes sin stock) | `e2e/product.spec.ts` | ✅ |
 | RF-09 | `src/proxy.ts` + `notFound()` | `e2e/product.spec.ts`, `e2e/seo.spec.ts` | ✅ |
 | RF-10 | `catalog-states.tsx`, `catalog-error-state.tsx`, `error.tsx` | `catalog-states.test.tsx`, `e2e/catalog.spec.ts` | ✅ |
-| RF-11..RF-17 | Carrito y WhatsApp | — | ⚪ F5 |
+| RF-11 | `src/lib/cart/storage.ts`, `CartProvider`, `ProductPurchasePanel` | `storage.test.ts`, `e2e/cart.spec.ts` | ✅ |
+| RF-12 | `CartDrawer`, `setCartItemQuantity`, validación de stock | `storage.test.ts`, `validate.integration.test.ts`, `e2e/cart.spec.ts` | ✅ |
+| RF-13 | `localStorage` solo con `{ variantId, quantity }` | `storage.test.ts`, `e2e/cart.spec.ts` | ✅ |
+| RF-14 | `POST /api/cart/validate` + `validateCart` | `validate.integration.test.ts`, `e2e/api.spec.ts`, `e2e/cart.spec.ts` | ✅ |
+| RF-15 | `buildCartMessage` + `buildWhatsAppUrl` en servidor | `whatsapp.test.ts`, `validate.integration.test.ts`, `e2e/cart.spec.ts` | ✅ |
+| RF-16 | WhatsApp en header/footer y fallback `/contacto` | `e2e/home.spec.ts`, `e2e/cart.spec.ts` | ✅ |
+| RF-17 | Estado vacío con checkout deshabilitado | `e2e/cart.spec.ts` | ✅ |
 | RF-18 | `requireAdminUser`, layout protegido | `access.test.ts`, `e2e/admin.spec.ts` | ✅ |
 | RF-19 | Revalidación en cada Server Action | `admin.integration.test.ts`, `e2e/admin.spec.ts` | ✅ |
 | RF-20 | `createProduct` + `/admin/productos/nuevo` | `admin.integration.test.ts`, `e2e/admin-crud.spec.ts` | ✅ |
@@ -45,7 +52,7 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | RF-35 | FAQ pública desde base | — | ⚪ F6 |
 | RF-36 | Analítica sin cookies | — | ⚪ F6 |
 | RF-37 | `next/image` + alt + sizes | `ProductImage`, `ProductGallery`, `e2e/product.spec.ts` | ✅ |
-| RF-38 | Selección de variante en ficha (carrito en F5) | `e2e/product.spec.ts` | 🟡 Selector listo; carrito en F5 |
+| RF-38 | Selección de variante en ficha y carrito | `e2e/product.spec.ts`, `e2e/cart.spec.ts` | ✅ |
 | RF-39 | Gestión de administradores | — | ⚪ Futuro (Could) |
 
 ## Estado de fases
@@ -56,6 +63,6 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | F3 | ✅ Completada | CRUD admin, auditoría y tests |
 | F4 | ✅ Completada | Catálogo público, filtros, búsqueda, ficha, SEO y 404 |
 | F4.1 | ⚪ Pendiente | Subida real de imágenes y configuración de UploadThing/hosts |
-| F5 | ⚪ Bloqueada | Carrito/WhatsApp; faltan Q-20 y Q-21 |
-| F6 | ⚪ Parcialmente bloqueada | Legal/FAQ/contacto/analítica; faltan Q-09, Q-15, Q-16, Q-22, Q-23, Q-27 |
-| F7 | ⚪ Pendiente | QA, staging, seguridad, dominio (Q-10), release |
+| F5 | ✅ Completada | Carrito, validación server-side, WhatsApp, `/api/health` y rate limit multi-entorno |
+| F6 | ⚪ Parcialmente bloqueada | Legal/FAQ pública/contacto/analítica; faltan Q-09, Q-15, Q-16, Q-22, Q-23, Q-27; headers básicos ya aplicados |
+| F7 | ⚪ Pendiente | QA, staging, seguridad, dominio (Q-10), release; configurar número/Upstash reales |

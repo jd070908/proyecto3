@@ -7,6 +7,7 @@ Runbooks para mantener el sitio en producción. Se completan antes del release
 | --- | --- | --- |
 | [Secretos](runbook-secretos.md) | Inventario, rotación y revocación | borrador |
 | [Base de datos](base-datos.md) | Esquema, migraciones, seed, auth y caché | vigente F4 |
+| [API pública](api.md) | Entornos, endpoints, rate limit y smoke tests | vigente F5 |
 | `deploy.md` | Deploy, migraciones y smoke tests | pendiente F7 |
 | `backups.md` | Backup, restauración y PITR | pendiente F7 |
 | `incidentes.md` | Severidades, comunicación y postmortem | pendiente F7 |

@@ -46,6 +46,7 @@ export type TestTaxonomy = {
 export type TestProduct = TestTaxonomy & {
   brand: TestTaxonomy;
   family: TestTaxonomy;
+  variantIds: string[];
 };
 
 type TestVariantInput = {
@@ -143,15 +144,20 @@ export async function createTestProduct(input: {
       })
       .returning();
 
+    const variantIds: string[] = [];
     for (const [index, variant] of variants.entries()) {
-      await db.insert(schema.productVariants).values({
-        productId: product.id,
-        sizeMl: variant.sizeMl ?? 50 + index * 50,
-        priceCents: variant.priceCents ?? 4500 + index * 1000,
-        stock: variant.stock ?? 5,
-        sku: `E2E-${suffix.toUpperCase()}-${index}`,
-        isActive: variant.isActive ?? true,
-      });
+      const [insertedVariant] = await db
+        .insert(schema.productVariants)
+        .values({
+          productId: product.id,
+          sizeMl: variant.sizeMl ?? 50 + index * 50,
+          priceCents: variant.priceCents ?? 4500 + index * 1000,
+          stock: variant.stock ?? 5,
+          sku: `E2E-${suffix.toUpperCase()}-${index}`,
+          isActive: variant.isActive ?? true,
+        })
+        .returning({ id: schema.productVariants.id });
+      variantIds.push(insertedVariant.id);
     }
 
     for (const [index, image] of images.entries()) {
@@ -171,6 +177,7 @@ export async function createTestProduct(input: {
       slug: product.slug,
       brand: input.brand,
       family: input.family,
+      variantIds,
     };
   });
 }

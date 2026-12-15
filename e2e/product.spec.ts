@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import {
   cleanupCatalogFixtures,
@@ -7,6 +7,17 @@ import {
   createTestFamily,
   createTestProduct,
 } from "./helpers/catalog-fixtures";
+
+/**
+ * En producción con PPR, React puede dejar temporalmente una copia oculta del
+ * contenido streameado mientras hidrata. Los tests interactúan con la copia
+ * visible para no chocar con el DOM oculto.
+ */
+const visibleTestId = (page: Page, testId: string) =>
+  page.getByTestId(testId).filter({ visible: true });
+
+const visibleText = (page: Page, text: string | RegExp, options?: { exact?: boolean }) =>
+  page.getByText(text, options).filter({ visible: true });
 
 test.describe("ficha de producto", () => {
   test("muestra datos, variantes, precio y stock sin exponer cantidad", async ({
@@ -38,26 +49,30 @@ test.describe("ficha de producto", () => {
       await page.goto(`/perfumes/${product.slug}`);
 
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(product.name);
-      await expect(page.getByText(brand.name).first()).toBeVisible();
-      await expect(page.getByText(family.name).first()).toBeVisible();
-      await expect(page.getByText("Un oud cálido ideal para la noche.")).toBeVisible();
-      await expect(page.getByText("Oud", { exact: true })).toBeVisible();
-      await expect(page.getByText("Rosa", { exact: true })).toBeVisible();
-      await expect(page.getByText("Ámbar", { exact: true })).toBeVisible();
-      await expect(page.getByTestId("product-gallery").locator("img")).toHaveCount(2);
+      await expect(visibleText(page, brand.name)).toBeVisible();
+      await expect(visibleText(page, family.name)).toBeVisible();
+      await expect(visibleText(page, "Un oud cálido ideal para la noche.")).toBeVisible();
+      await expect(visibleText(page, "Oud", { exact: true })).toBeVisible();
+      await expect(visibleText(page, "Rosa", { exact: true })).toBeVisible();
+      await expect(visibleText(page, "Ámbar", { exact: true })).toBeVisible();
+      await expect(visibleTestId(page, "product-gallery").locator("img")).toHaveCount(2);
 
-      const firstVariant = page.getByRole("radio", { name: /50 ml/ });
-      const secondVariant = page.getByRole("radio", { name: /100 ml/ });
+      const firstVariant = page
+        .getByRole("radio", { name: /50 ml/ })
+        .filter({ visible: true });
+      const secondVariant = page
+        .getByRole("radio", { name: /100 ml/ })
+        .filter({ visible: true });
       await expect(firstVariant).toBeChecked();
-      await expect(page.getByTestId("selected-price")).toHaveText("US$ 45.00");
-      await expect(page.getByTestId("selected-availability")).toHaveText("Disponible");
-      await expect(page.getByTestId("product-cta")).toBeEnabled();
+      await expect(visibleTestId(page, "selected-price")).toHaveText("US$ 45.00");
+      await expect(visibleTestId(page, "selected-availability")).toHaveText("Disponible");
+      await expect(visibleTestId(page, "product-cta")).toBeEnabled();
 
       await secondVariant.check();
-      await expect(page.getByTestId("selected-price")).toHaveText("US$ 75.00");
-      await expect(page.getByTestId("selected-availability")).toHaveText("Sin stock");
-      await expect(page.getByTestId("product-cta")).toBeDisabled();
-      await expect(page.getByTestId("product-cta")).toHaveText("Sin stock");
+      await expect(visibleTestId(page, "selected-price")).toHaveText("US$ 75.00");
+      await expect(visibleTestId(page, "selected-availability")).toHaveText("Sin stock");
+      await expect(visibleTestId(page, "product-cta")).toBeDisabled();
+      await expect(visibleTestId(page, "product-cta")).toHaveText("Sin stock");
 
       await expect(page.getByText(/Stock\s+\d+/i)).toHaveCount(0);
     } finally {
@@ -84,9 +99,9 @@ test.describe("ficha de producto", () => {
     try {
       await page.goto(`/perfumes/${product.slug}`);
 
-      await expect(page.getByTestId("selected-availability")).toHaveText("Sin stock");
-      await expect(page.getByTestId("product-cta")).toBeDisabled();
-      await expect(page.getByTestId("product-cta")).toHaveText("Sin stock");
+      await expect(visibleTestId(page, "selected-availability")).toHaveText("Sin stock");
+      await expect(visibleTestId(page, "product-cta")).toBeDisabled();
+      await expect(visibleTestId(page, "product-cta")).toHaveText("Sin stock");
     } finally {
       await cleanupCatalogFixtures({
         productIds: [product.id],
