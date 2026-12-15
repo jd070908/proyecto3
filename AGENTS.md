@@ -424,8 +424,9 @@ Ramas remotas: `main`, `develop`, features y docs.
   en producción.
 - **F7 parcial (2026-12-15):** `.lighthouserc.json`,
   `scripts/check-lighthouse-budgets.mjs`, script `test:lighthouse`, job
-  `lighthouse` y `pnpm audit` en CI; runbooks `deploy.md`, `backups.md`,
-  `incidentes.md`, `monitoreo.md` y sección ZAP en `seguridad.md`. Pendiente:
-  dominio Q-10, credenciales staging/producción, UAT, ZAP real y release.
+  `lighthouse`, `pnpm audit` en CI y Dependabot semanal; runbooks `deploy.md`,
+  `backups.md`, `incidentes.md`, `monitoreo.md` y sección ZAP en
+  `seguridad.md`. Pendiente: dominio Q-10, credenciales staging/producción, UAT,
+  ZAP real y release.
 - **Preguntas abiertas:** ver `docs/00-discovery/preguntas-abiertas.md`.
 - **Regla de oro:** si no está documentado ni confirmado, no se asume.

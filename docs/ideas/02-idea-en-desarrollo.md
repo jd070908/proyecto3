@@ -695,6 +695,13 @@
 - F4.1 UploadThing si se prioriza antes del release.
 - Merge a `main` y tag `v1.0.0` solo con UAT aprobado.
 
+- **Dependabot:** `.github/dependabot.yml` semanal para npm (grupos
+  producción/desarrollo minor-patch) y GitHub Actions; CI ejecuta
+  `pnpm audit --prod --audit-level=high`.
+- **Wiki sincronizada:** `operaciones.md`, `troubleshooting.md`,
+  `arquitectura.md`, `legal-seo.md` y README de la wiki actualizados con F6,
+  seguridad, F7 parcial, runbooks, tests y número demo.
+
 ---
 
 ## Registro de cambios de alcance
