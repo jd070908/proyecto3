@@ -39,7 +39,9 @@ test.describe("catálogo público", () => {
 
       await page.goto(`/catalogo?marca=${brand.slug}`);
 
-      await expect(page.getByTestId("catalog-count")).toContainText("13 perfumes");
+      await expect(
+        page.getByTestId("catalog-count").filter({ visible: true }),
+      ).toContainText("13 perfumes");
       await expect(cards(page)).toHaveCount(12);
       await expect(page.getByText("Borrador oculto E2E")).toHaveCount(0);
 
@@ -51,9 +53,9 @@ test.describe("catálogo público", () => {
       await expect(page).toHaveURL(new RegExp(`marca=${brand.slug}`));
       await expect(page).toHaveURL(/pagina=2/);
       await expect(cards(page)).toHaveCount(1);
-      await expect(page.getByTestId("catalog-count")).toContainText(
-        "13 perfumes · página 2 de 2",
-      );
+      await expect(
+        page.getByTestId("catalog-count").filter({ visible: true }),
+      ).toContainText("13 perfumes · página 2 de 2");
 
       const secondPageHrefs = await cards(page)
         .locator("a")

@@ -2,7 +2,7 @@
 
 - **Etapa:** 2 de 3 — mientras se construye
 - **Actualizado:** 2026-12-14
-- **Fase actual:** F5 — Carrito y API (completada); próximas F4.1 / F6 / F7
+- **Fase actual:** F6 parcial + catálogo demo de `IMG/` (F4.1 local)
 
 > Este archivo se actualiza en cada PR. Registra qué se hizo, qué se decidió,
 > qué se bloqueó y qué sigue. No reemplaza a los requisitos ni a los ADRs.
@@ -20,7 +20,7 @@
 | F4 Catálogo público | ✅ Completada | Listado, filtros, búsqueda, ficha, SEO, JSON-LD y 404 HTTP |
 | F4.1 Uploads reales | ⚪ Pendiente | UploadThing, hosts permitidos y fotos reales (bloqueada por token/fotos) |
 | F5 Carrito + WhatsApp | ✅ Completada | Carrito persistente, `/api/cart/validate`, WhatsApp y `/api/health`; número real y pagos pendientes de confirmar |
-| F6 Legal/SEO/FAQ/Analytics | ⚪ Parcialmente bloqueada | Headers básicos aplicados; faltan datos fiscales/legales (Q-09/Q-15/Q-16/Q-22/Q-23/Q-27) |
+| F6 Legal/SEO/FAQ/Analytics | 🟡 Parcial | FAQ pública, contacto demo y headers listos; faltan legales, horario, pagos, courier y analítica configurada |
 | F7 QA + Release | ⚪ Pendiente | Depende de todo; dominio Q-10 |
 
 ## Bitácora
@@ -417,6 +417,72 @@
 2. Definir Q-20/Q-21 para publicar el número y métodos de pago reales.
 3. F6: FAQ pública desde DB, legales definitivos, contacto, Umami, CSP completa
    y rate limit con Upstash; o F4.1 si se priorizan imágenes reales.
+
+---
+
+### 2026-12-14 — Número demo, catálogo de `IMG/` y avance F6
+
+**Respuestas del desarrollador**
+
+- **WhatsApp demo:** `04249732967` normalizado como `584249732967` en
+  `NEXT_PUBLIC_WHATSAPP_PHONE` (`.env.local`, Playwright y CI).
+- **Pagos (Q-21):** se definirán más adelante teniendo en cuenta la tasa USDT;
+  no se muestran métodos ni conversiones por ahora.
+- **Horario (Q-20):** se verá más adelante; la página de contacto ya no inventa
+  “Lunes a sábado”.
+- **Demo:** las 5 imágenes de `IMG/` son las fragancias de demostración; se
+  investigaron notas, familias, género y concentración en fuentes públicas de
+  Afnan, Armaf y Lattafa.
+
+**Hecho**
+
+- Catálogo demo actualizado en `src/db/seed.ts` con 5 fragancias:
+  - **9PM Night Out** (Afnan, extrait, unisex, Gourmand): fruta del dragón,
+    cognac, lavanda, toffee, gamuza, tonka, pachulí.
+  - **Club de Nuit Intense Man** (Armaf, EDP, masculino, Amaderada): manzana,
+    piña, bergamota, abedul, rosa, almizcle, pachulí, vainilla; empaque 30 ml.
+  - **Khamrah** (Lattafa, EDP, unisex, Gourmand): canela, nuez moscada, dátiles,
+    praliné, tuberosa, vainilla, mirra, tonka, maderas.
+  - **Odyssey Artisto The Red Edition** (Armaf, EDP, unisex, Oriental):
+    bergamota, frutos secos, salvia, coco, canela, tropical, vainilla, tonka,
+    ámbar.
+  - **Odyssey Mandarin Sky Elixir** (Armaf, EDP, masculino, Fresca): salvia,
+    mandarina, naranja, azafrán, caramelo, tonka, tagetes, vetiver, cedro,
+    ambroxan.
+- Imágenes copiadas/optimizadas a `public/img/products/<marca>/<producto>/`;
+  documentación de fuentes y notas en `docs/00-discovery/catalogo-demo.md`.
+- **F6 implementado (parte no bloqueada):**
+  - `/faq` pública desde la base (`src/lib/faq/`), solo publicadas ordenadas,
+    `<details>/<summary>` accesible, estado vacío/error/carga y JSON-LD
+    `FAQPage`; lectura en cada request detrás de `<Suspense>` (sin caché
+    obsoleta al publicar u ocultar desde el panel).
+  - `/contacto` con número demo vía `buildWhatsAppUrl`; horario reemplazado por
+    texto de confirmación pendiente.
+  - Umami condicional por `NEXT_PUBLIC_UMAMI_WEBSITE_ID`/`SRC` (sin website ID
+    no carga script).
+  - HSTS solo en producción Vercel; headers básicos ya activos.
+- Tests: FAQ unit/integración/e2e/axe, contacto, admin FAQ → público, seed demo.
+
+**Verificación**
+
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (58),
+  `pnpm test:integration` (44), `pnpm build` y `pnpm test:e2e` en producción
+  pasan (32 tests).
+- `pnpm db:seed` ejecutado: owner ya existía y se insertaron las 5 fragancias
+  demo en la base local; los 12 productos demo anteriores se archivaron en la
+  base local (en una base nueva el seed crea solo las 5).
+
+**Pendientes**
+
+- Confirmar Q-20 horario y Q-21 métodos/tasa USDT; Q-22 courier; Q-09/Q-23/Q-27
+  datos legales/fiscales; Q-15/Q-16/Q-27 SEO local/analítica.
+- F4.1 UploadThing; F6 CSP con nonce y Sentry; F7 QA/release.
+
+**Siguiente**
+
+1. Mergear `feat/f6-faq-demo-catalogo` a `develop`.
+2. Esperar datos de negocio para legal/FAQ/pagos/horario o continuar F7 con
+   Lighthouse/ZAP/backup y staging.
 
 ---
 

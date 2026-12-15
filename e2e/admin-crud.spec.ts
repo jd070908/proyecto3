@@ -224,6 +224,7 @@ test.describe("CRUD del catálogo", () => {
     await createFaqForm.getByRole("button", { name: "Crear pregunta" }).click();
 
     await expect(page).toHaveURL(/\/admin\/faq\/[0-9a-f-]{36}$/);
+    const faqUrl = page.url();
     await expect(
       page.getByRole("heading", { level: 1, name: `¿Pregunta ${faq.id}?` }),
     ).toBeVisible();
@@ -241,6 +242,26 @@ test.describe("CRUD del catálogo", () => {
       }),
     ).toBeVisible();
 
+    // Oculta en la FAQ pública; al publicarla vuelve a aparecer (invalida tag catalog)
+    await page.goto("/faq");
+    await expect(page.getByText(`¿Pregunta editada ${faq.id}?`)).toHaveCount(0);
+
+    await page.goto(faqUrl);
+    const publishForm = formWithButton(page, "Guardar cambios");
+    await publishForm.getByLabel("Publicada en la FAQ").check();
+    await publishForm.getByRole("button", { name: "Guardar cambios" }).click();
+    await expect(page.getByText("Pregunta frecuente actualizada.")).toBeVisible();
+
+    await page.goto("/faq");
+    const publicFaq = page
+      .locator("details", {
+        hasText: `¿Pregunta editada ${faq.id}?`,
+      })
+      .filter({ visible: true })
+      .first();
+    await expect(publicFaq).toBeVisible();
+
+    await page.goto(faqUrl);
     await page.getByLabel("Confirmación").fill("ELIMINAR");
     await page.getByRole("button", { name: "Eliminar pregunta" }).click();
     await expect(page).toHaveURL(/\/admin\/faq$/);

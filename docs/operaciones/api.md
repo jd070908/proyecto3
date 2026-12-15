@@ -1,4 +1,4 @@
-# API pública y entornos — SESGO PERFUM
+﻿# API pública y entornos — SESGO PERFUM
 
 > Runbook de la API de negocio y de salud. No contiene secretos: solo contratos,
 > variables por entorno, límites y verificaciones. Ver
@@ -20,7 +20,7 @@ Prioridad:
 | --- | --- | --- | --- | --- |
 | Local | `sesgo_perfum_dev` | Opcional (fallback memoria) | `[POR CONFIRMAR]` / placeholder local | `http://localhost:3000` |
 | Test local | `sesgo_perfum_test` | No aplica | No aplica (dominio) | Vitest integración |
-| CI (e2e) | Postgres service descartable | No configurado (memoria) | `584120000000` (solo prueba) | `http://localhost:3000` |
+| CI (e2e) | Postgres service descartable | No configurado (memoria) | `584249732967` (solo prueba) | `http://localhost:3000` |
 | Preview | Rama Neon por PR | Opcional | Número de prueba | URL de preview |
 | Staging | Neon staging | Recomendado | Número de prueba o real | `staging.<dominio>` |
 | Producción | Neon prod | **Requerido** | Número real (Q-20) | `<dominio>` |
@@ -97,7 +97,7 @@ Reglas Zod: 1–50 ítems, variantes UUID únicas, cantidad entera 1–99.
     "itemCount": 2,
     "currency": "USD",
     "canCheckout": true,
-    "whatsappUrl": "https://wa.me/584120000000?text=..."
+    "whatsappUrl": "https://wa.me/584249732967?text=..."
   }
 }
 ```

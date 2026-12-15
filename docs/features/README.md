@@ -10,6 +10,7 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | F3 — CRUD administrativo | [f3-admin-crud.md](f3-admin-crud.md) | Completada |
 | F4 — Catálogo público y SEO | [f4-catalogo-publico.md](f4-catalogo-publico.md) | Completada |
 | F5 — Carrito, validación y WhatsApp | [f5-carrito-whatsapp.md](f5-carrito-whatsapp.md) | Completada (datos reales de pago/número pendientes de confirmar) |
+| F6 — Legal, FAQ pública, contacto y analítica | [f6-legal-faq-analytics.md](f6-legal-faq-analytics.md) | Parcial (FAQ/contacto/headers/analítica condicional listos; legal definitivo bloqueado) |
 
 ## Trazabilidad de requisitos
 
@@ -43,14 +44,14 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | RF-26 | Subida real de imágenes | — | ⚪ F4.1 (UploadThing) |
 | RF-27 | Variantes e imágenes: orden y principal | `admin.integration.test.ts`, `e2e/admin-crud.spec.ts` | ✅ (metadatos) |
 | RF-28 | Publicar/despublicar/archivar + invalidación | `admin.integration.test.ts`, `e2e/admin-crud.spec.ts`, `e2e/seo.spec.ts` | ✅ |
-| RF-29 | CRUD de FAQ en admin | `admin.integration.test.ts`, `e2e/admin-crud.spec.ts` | ✅ (público en F6) |
+| RF-29 | CRUD de FAQ en admin + FAQ pública | `admin.integration.test.ts`, `e2e/admin-crud.spec.ts`, `e2e/faq.spec.ts` | ✅ |
 | RF-30 | `recordAudit` transaccional | `admin.integration.test.ts` | ✅ |
 | RF-31 | `generateMetadata` por ruta y canonical | `e2e/seo.spec.ts` | ✅ |
 | RF-32 | `sitemap.ts`, `robots.ts` | `e2e/seo.spec.ts` | ✅ |
-| RF-33 | `src/lib/catalog/jsonld.ts`, `JsonLd` | `jsonld.test.ts`, `e2e/seo.spec.ts` | ✅ (FAQPage en F6) |
-| RF-34 | Páginas legales (borradores) | `e2e/home.spec.ts` + revisión | 🟡 Borrador (F6) |
-| RF-35 | FAQ pública desde base | — | ⚪ F6 |
-| RF-36 | Analítica sin cookies | — | ⚪ F6 |
+| RF-33 | `src/lib/catalog/jsonld.ts`, `JsonLd` | `jsonld.test.ts`, `e2e/seo.spec.ts`, `e2e/faq.spec.ts` | ✅ |
+| RF-34 | Páginas legales (borradores) | `e2e/home.spec.ts` + revisión | 🟡 Borrador (F6, bloqueado por Q-09/Q-23/Q-27) |
+| RF-35 | FAQ pública desde base | `faq.integration.test.ts`, `e2e/faq.spec.ts` | ✅ |
+| RF-36 | Analítica sin cookies (script condicional por env) | `src/lib/env.ts`, revisión + `e2e/api.spec.ts` | ✅ preparado (activar con env en F6/F7) |
 | RF-37 | `next/image` + alt + sizes | `ProductImage`, `ProductGallery`, `e2e/product.spec.ts` | ✅ |
 | RF-38 | Selección de variante en ficha y carrito | `e2e/product.spec.ts`, `e2e/cart.spec.ts` | ✅ |
 | RF-39 | Gestión de administradores | — | ⚪ Futuro (Could) |
@@ -64,5 +65,5 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | F4 | ✅ Completada | Catálogo público, filtros, búsqueda, ficha, SEO y 404 |
 | F4.1 | ⚪ Pendiente | Subida real de imágenes y configuración de UploadThing/hosts |
 | F5 | ✅ Completada | Carrito, validación server-side, WhatsApp, `/api/health` y rate limit multi-entorno |
-| F6 | ⚪ Parcialmente bloqueada | Legal/FAQ pública/contacto/analítica; faltan Q-09, Q-15, Q-16, Q-22, Q-23, Q-27; headers básicos ya aplicados |
-| F7 | ⚪ Pendiente | QA, staging, seguridad, dominio (Q-10), release; configurar número/Upstash reales |
+| F6 | 🟡 Parcial | FAQ pública + JSON-LD, contacto con número demo, headers básicos/HSTS prod y Umami condicional listos; faltan Q-09, Q-15, Q-16, Q-22, Q-23, Q-27 y CSP con nonce/Sentry |
+| F7 | ⚪ Pendiente | QA, staging, seguridad, dominio (Q-10), release; configurar número/Upstash/Umami reales |

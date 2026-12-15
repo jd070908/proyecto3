@@ -382,16 +382,21 @@ Ramas remotas: `main`, `develop`, features y docs.
 
 ## 12. Estado actual y variables de entorno
 
-- **Fases:** F0–F5 completas. Siguientes: F4.1 (subida real de imágenes,
-  bloqueada por `UPLOADTHING_TOKEN`) o F6 (legal, FAQ pública, analítica, CSP
-  completa), y F7 (QA/release).
+- **Fases:** F0–F5 completas; F6 parcial en curso (FAQ pública, contacto demo,
+  headers y Umami condicional); pendientes: legales, horario, pagos, F4.1, F7.
 - **F5 entregado:** carrito persistente con `localStorage`, validación en
   `POST /api/cart/validate`, checkout `wa.me`, `GET /api/health` y rate limit
   con Upstash opcional + fallback en memoria. El mensaje no incluye métodos de
   pago ni datos inventados.
-- **Pendiente del desarrollador:** confirmar número de WhatsApp real (Q-20) y
-  métodos de pago (Q-21); configurar `UPSTASH_REDIS_REST_URL` y
-  `UPSTASH_REDIS_REST_TOKEN` en producción/staging; configurar
-  `UPLOADTHING_TOKEN` para F4.1 y confirmar Q-12/Q-13/Q-14/Q-17/Q-18/Q-19/Q-28.
+- **F6 entregado:** FAQ pública desde DB con `FAQPage`, contacto con WhatsApp
+  demo (`04249732967` → `584249732967`), horario sin inventar, Umami
+  condicional y headers básicos/HSTS prod.
+- **Catálogo demo:** `src/db/seed.ts` usa las 5 fragancias de `IMG/` con notas
+  investigadas y assets en `public/img/products/`; ver
+  `docs/00-discovery/catalogo-demo.md`. Precios/stock son de demo.
+- **Pendiente del desarrollador:** horario (Q-20), métodos de pago y tasa USDT
+  (Q-21), courier (Q-22), datos legales/fiscales (Q-09/Q-23/Q-27), tienda
+  física y analítica (Q-15/Q-16), `UPLOADTHING_TOKEN` (F4.1), Upstash en
+  producción/staging y confirmar Q-12/Q-13/Q-14/Q-17/Q-18/Q-19/Q-28.
 - **Preguntas abiertas:** ver `docs/00-discovery/preguntas-abiertas.md`.
 - **Regla de oro:** si no está documentado ni confirmado, no se asume.

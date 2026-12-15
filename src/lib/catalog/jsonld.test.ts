@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   buildBreadcrumbJsonLd,
+  buildFaqPageJsonLd,
   buildOrganizationJsonLd,
   buildProductJsonLd,
   serializeJsonLd,
@@ -137,6 +138,30 @@ describe("JSON-LD del catálogo", () => {
     expect(toAbsoluteUrl("https://cdn.example.com/a.jpg", "https://example.com")).toBe(
       "https://cdn.example.com/a.jpg",
     );
+  });
+
+  it("construye FAQPage con preguntas y respuestas", () => {
+    const jsonLd = buildFaqPageJsonLd([
+      { question: "¿Hacen envíos?", answer: "Sí, a todo el país." },
+      { question: "¿Cómo pago?", answer: "Se confirma por WhatsApp." },
+    ]);
+
+    expect(jsonLd).toEqual({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: [
+        {
+          "@type": "Question",
+          name: "¿Hacen envíos?",
+          acceptedAnswer: { "@type": "Answer", text: "Sí, a todo el país." },
+        },
+        {
+          "@type": "Question",
+          name: "¿Cómo pago?",
+          acceptedAnswer: { "@type": "Answer", text: "Se confirma por WhatsApp." },
+        },
+      ],
+    });
   });
 
   it("escapa `<` para no cerrar el script de forma prematura", () => {
