@@ -144,7 +144,30 @@ Verificación manual adicional con `next start` sin bypass de tests:
 - `/api/auth/sign-in/email` con contraseña incorrecta: 5 respuestas 401 y la
   6.ª 429 con `Retry-After` (regla Better Auth).
 
-## 4. Riesgos residuales y pendientes
+## 5. Escaneo ZAP baseline (staging)
+
+Pendiente de ejecutar cuando exista URL de staging y dominio (Q-10). No apuntar
+el escáner a producción.
+
+```bash
+# Reemplazar STAGING_URL por la URL real de staging
+docker run --rm -v "$PWD/zap-report:/zap/wrk:rw" \
+  ghcr.io/zaproxy/zaproxy:stable \
+  zap-baseline.py -t "$STAGING_URL" \
+  -r zap-report.html -J zap-report.json -m 5
+```
+
+Criterios antes del release:
+
+- [ ] Sin alertas **High** abiertas.
+- [ ] Alertas **Medium** revisadas y corregidas o justificadas por escrito.
+- [ ] Confirmar headers CSP parcial, HSTS, COOP/CORP, cookies HttpOnly y
+  ausencia de fugas de stack/SQL.
+- [ ] Ejecutar también contra `/admin/login`, `/catalogo`, `/faq` y una ficha de
+  producto.
+- [ ] Guardar reporte en `docs/` o adjunto de release sin datos sensibles.
+
+## 6. Riesgos residuales y pendientes
 
 - **CSP completa con nonce:** sigue pendiente (F6/F7); la política actual
   restringe `frame-ancestors`, `base-uri`, `form-action` y `object-src`, pero no

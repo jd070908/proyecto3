@@ -5,13 +5,14 @@ Runbooks para mantener el sitio en producción. Se completan antes del release
 
 | Documento | Contenido | Estado |
 | --- | --- | --- |
-| [Secretos](runbook-secretos.md) | Inventario, rotación y revocación | borrador |
-| [Base de datos](base-datos.md) | Esquema, migraciones, seed, auth y caché | vigente F4 |
-| [API pública](api.md) | Entornos, endpoints, rate limit y smoke tests | vigente F5 |
-| `deploy.md` | Deploy, migraciones y smoke tests | pendiente F7 |
-| `backups.md` | Backup, restauración y PITR | pendiente F7 |
-| `incidentes.md` | Severidades, comunicación y postmortem | pendiente F7 |
-| `monitoreo.md` | Alertas, dashboards y on-call | pendiente F7 |
+| [Secretos](runbook-secretos.md) | Inventario, rotación y revocación | vigente (revisar antes de release) |
+| [Base de datos](base-datos.md) | Esquema, migraciones, seed, auth y caché | vigente F6 |
+| [API pública](api.md) | Entornos, endpoints, rate limit y smoke tests | vigente F5/F6 |
+| [Seguridad](seguridad.md) | Auditoría, controles, ZAP y riesgos residuales | vigente F6/F7 |
+| [Deploy](deploy.md) | Deploy, migraciones, smoke tests y rollback | definido; requiere dominio/credenciales |
+| [Backups](backups.md) | Backup, restauración y PITR | procedimiento definido; activación pendiente |
+| [Incidentes](incidentes.md) | Severidades, comunicación y postmortem | vigente |
+| [Monitoreo](monitoreo.md) | Alertas, dashboards y on-call | procedimiento definido; activación pendiente |
 
 ## Contactos
 

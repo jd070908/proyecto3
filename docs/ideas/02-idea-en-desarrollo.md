@@ -2,7 +2,7 @@
 
 - **Etapa:** 2 de 3 — mientras se construye
 - **Actualizado:** 2026-12-15
-- **Fase actual:** F6 funcional completada + auditoría de seguridad; próximas F4.1 / F7
+- **Fase actual:** F7 parcial — Lighthouse CI, audit y runbooks listos; próximas staging/UAT/release o F4.1
 
 > Este archivo se actualiza en cada PR. Registra qué se hizo, qué se decidió,
 > qué se bloqueó y qué sigue. No reemplaza a los requisitos ni a los ADRs.
@@ -21,7 +21,7 @@
 | F4.1 Uploads reales | ⚪ Pendiente | UploadThing, hosts permitidos y fotos reales (bloqueada por token/fotos) |
 | F5 Carrito + WhatsApp | ✅ Completada | Carrito persistente, `/api/cart/validate`, WhatsApp y `/api/health`; métodos de pago confirmados en F6 |
 | F6 Legal/SEO/FAQ/Analytics | ✅ Funcional | Legales informativos sin datos fiscales, FAQ pública, contacto, pagos, headers/HSTS y Umami condicional; restan configuraciones no bloqueantes (horario, courier, Umami/Sentry, CSP nonce) |
-| F7 QA + Release | ⚪ Pendiente | Depende de todo; dominio Q-10 |
+| F7 QA + Release | 🟡 Parcial | Lighthouse CI, presupuesto JS, `pnpm audit` en CI y runbooks operativos; faltan staging, ZAP, UAT, dominio Q-10 y credenciales/release |
 
 ## Bitácora
 
@@ -644,6 +644,56 @@
   periódica de dependencias.
 - Detalle completo en `docs/operaciones/seguridad.md` y
   `docs/adr/0007-endurecimiento-seguridad.md`.
+
+---
+
+### 2026-12-15 — F7 parcial: Lighthouse CI, auditoría en CI y runbooks
+
+**Hecho**
+
+- **Lighthouse CI:**
+  - Nuevo `.lighthouserc.json` con URLs home, catálogo, ficha demo y FAQ; LHCI
+    móvil 4G simulado, 1 corrida, reportes en `.lighthouseci/` (ignorado).
+  - Nuevo script `pnpm test:lighthouse` (`lhci autorun` +
+    `scripts/check-lighthouse-budgets.mjs` para presupuesto de JS inicial
+    < 180 KB).
+  - Presupuestos: performance ≥ 0.85, accesibilidad ≥ 0.95, best-practices
+    ≥ 0.9, SEO ≥ 0.9, LCP ≤ 3000 ms (objetivo 2.5 s con margen de simulación),
+    CLS ≤ 0.1, TBT ≤ 500 ms (objetivo 300 ms con margen).
+  - Nuevo job `lighthouse` en `.github/workflows/ci.yml` con Postgres, seed,
+    build, Chromium headless de Playwright y artefacto `.lighthouseci/`.
+- **CI de seguridad:** `pnpm audit --prod --audit-level=high` agregado al job
+  `quality`.
+- **Runbooks F7:**
+  - `docs/operaciones/deploy.md` (precondiciones, migraciones, deploy, smoke
+    tests, rollback y checklist).
+  - `docs/operaciones/backups.md` (PITR Neon, backup lógico semanal cifrado,
+    restauración trimestral, RPO/RTO).
+  - `docs/operaciones/incidentes.md` (severidades, contención, postmortem).
+  - `docs/operaciones/monitoreo.md` (uptime, health, Sentry/Umami/Upstash,
+    alertas, retención).
+  - `docs/operaciones/seguridad.md`: procedimiento ZAP baseline para staging.
+  - `docs/operaciones/README.md` y `runbook-secretos.md` actualizados.
+- **Documentación:** `docs/features/f7-qa-release.md`, testing (presupuestos y
+  pipeline), features, requisitos, AGENTS y README.
+
+**Verificación**
+
+- `pnpm test:lighthouse` local con Chromium headless de Playwright: 4 URLs OK;
+  JS 167.0 / 169.4 / 170.5 / 167.1 KB; performance 97 / 91 / 99 / 100; LCP
+  0.9–1.4 s; CLS 0; TBT 28–367 ms.
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (60),
+  `pnpm test:integration` (45), `pnpm build`, `CI=1 pnpm test:e2e` (40) y
+  `pnpm audit --prod --audit-level=high` pasan.
+
+**Pendientes**
+
+- Dominio/DNS (Q-10) y credenciales de Vercel/Neon/Upstash/Sentry/Umami para
+  staging y producción.
+- ZAP baseline y UAT manual en staging; backup/restore real.
+- CSP completa con nonce y Sentry (F6/F7).
+- F4.1 UploadThing si se prioriza antes del release.
+- Merge a `main` y tag `v1.0.0` solo con UAT aprobado.
 
 ---
 

@@ -173,18 +173,25 @@ Flujos cubiertos hoy:
 
 ## 8. Performance
 
-Presupuestos en Lighthouse CI (móvil, 4G simulada):
+Presupuestos en Lighthouse CI (móvil, 4G simulada, `pnpm test:lighthouse`):
 
-| Métrica | Presupuesto |
-| --- | --- |
-| LCP | < 2.5 s |
-| CLS | < 0.1 |
-| INP | < 200 ms |
-| TBT | < 300 ms |
-| JS inicial | < 180 KB gzip |
-| Imágenes | AVIF/WebP, sizes correctos, sin layout shift |
+| Métrica | Presupuesto objetivo | Guard CI (`.lighthouserc.json`) |
+| --- | --- | --- |
+| LCP | < 2.5 s | ≤ 3000 ms con margen de simulación |
+| CLS | < 0.1 | ≤ 0.1 |
+| INP | < 200 ms | Se monitorea en campo; en laboratorio se usa TBT |
+| TBT | < 300 ms | ≤ 500 ms con margen de simulación |
+| JS inicial | < 180 KB gzip | ≤ 180 KB transferido (`scripts/check-lighthouse-budgets.mjs`) |
+| Performance | — | score ≥ 0.85 |
+| Accesibilidad / Best practices / SEO | — | score ≥ 0.95 / 0.9 / 0.9 |
 
 Se prueba home, catálogo, ficha y FAQ. La ficha es la más exigente (imagen LCP).
+Mediciones locales recientes: LCP 0.9–1.4 s, TBT 30–370 ms, JS 167–171 KB. En
+Windows local puede usarse el Chromium headless de Playwright vía
+`CHROME_PATH`; en CI el job `lighthouse` lo resuelve automáticamente. El script
+`scripts/check-lighthouse-budgets.mjs` falla si el JS transferido supera 180 KB.
+Los reportes quedan en `.lighthouseci/` (ignorado por Git) y se adjuntan como
+artefacto en CI.
 
 ## 9. Seguridad
 
@@ -195,7 +202,9 @@ Se prueba home, catálogo, ficha y FAQ. La ficha es la más exigente (imagen LCP
 - Test de acceso: rutas y server actions admin sin sesión → 401/403.
 - Test de uploads: SVG rechazado, > 5 MB rechazado, MIME falso rechazado.
 - Test de rate limit en login/contacto/checkout.
-- Escaneo ZAP baseline contra staging antes del release (F7).
+- Escaneo ZAP baseline contra staging antes del release (procedimiento en
+  [seguridad](../operaciones/seguridad.md#5-escaneo-zap-baseline-staging)).
+- `pnpm audit --prod --audit-level=high` en CI.
 
 ## 10. CI (GitHub Actions)
 
@@ -218,17 +227,26 @@ e2e:
 4. build
 5. test:e2e (arranca pnpm start)
 
+lighthouse:
+1. install + playwright install chromium
+2. db:migrate + db:seed
+3. build
+4. test:lighthouse (LHCI móvil 4G + presupuesto de JS)
+5. adjunta .lighthouseci/ como artefacto
+
 secrets:
 1. gitleaks
 ```
 
+- `quality` también ejecuta `pnpm audit --prod --audit-level=high`.
 - El orden `db:migrate` → `build` es obligatorio porque el build de F4 consulta
   la base para `generateStaticParams` y el sitemap.
 - Un job fallido bloquea el merge.
-- Los artefactos (reporte, capturas, videos) se adjuntan al PR.
+- Los artefactos (reporte, capturas, videos, Lighthouse) se adjuntan al PR.
 - Cobertura objetivo: **80 % en dominio**, **100 % en rutas críticas** (auth,
   checkout, mutaciones admin). La cobertura no reemplaza casos borde.
-- Lighthouse CI y ZAP quedan para F7 (ya está `@lhci/cli` en devDependencies).
+- ZAP baseline queda para staging/release (procedimiento en
+  [seguridad](../operaciones/seguridad.md#5-escaneo-zap-baseline-staging)).
 
 ## 11. Datos de prueba
 
@@ -272,6 +290,7 @@ pnpm test:integration# DB real con TEST_DATABASE_URL
 pnpm build            # requiere migraciones aplicadas en la DB
 pnpm test:e2e         # Playwright (dev local o start en CI)
 pnpm test:a11y        # Playwright --grep @a11y
+pnpm test:lighthouse  # LHCI (requiere build + servidor start + DB con seed)
 pnpm db:migrate       # antes de build/e2e en una base nueva
 pnpm test:ci          # format:check + lint + typecheck + test + build
 ```

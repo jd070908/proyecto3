@@ -1,8 +1,8 @@
 # Requerimientos — SESGO PERFUM
 
-- **Versión:** 0.5 (actualizada tras F6 funcional)
+- **Versión:** 0.6 (actualizada tras F6 y seguridad/F7 parcial)
 - **Fecha:** 2026-12-15
-- **Estado:** F0–F5 completadas — F6 funcional completada — F4.1 / F7 pendientes
+- **Estado:** F0–F5 completadas — F6 funcional completada — F7 parcial — F4.1 pendiente
 - **Basado en:** [plantilla-requerimientos.md](plantilla-requerimientos.md)
 - **Trazabilidad actual:** [docs/features/README.md](../features/README.md)
 - **Decisiones pendientes:** solo las de fases posteriores ([preguntas-abiertas.md](preguntas-abiertas.md))
@@ -390,7 +390,7 @@ squash merge, release etiquetado. **Nunca se commitea en `main`.**
 | **F4.1** | Subida real de imágenes (UploadThing), hosts permitidos y optimización | Validación de MIME/tamaño, alt, reorden y principal en producción | ⚪ Bloqueada por `UPLOADTHING_TOKEN` y fotos reales |
 | **F5** | Carrito, validación, WhatsApp, API de salud y entornos | E2E compra + unit mensaje + integración de validación | ✅ (datos reales de número/pago por confirmar) |
 | **F6** | Legal, FAQ pública, contacto, analítica, headers completos | Revisión legal + a11y | ✅ Funcional: legales informativos sin datos fiscales, FAQ pública/JSON-LD, contacto con número demo, métodos de pago, headers/HSTS y Umami condicional; pendientes no bloqueantes Q-15/Q-16/Q-20/Q-22 y CSP con nonce/Sentry |
-| **F7** | QA, staging, carga, seguridad, release | UAT aprobado, merge a `main` | ⚪ Pendiente (dominio Q-10) |
+| **F7** | QA, staging, carga, seguridad, release | UAT aprobado, merge a `main` | 🟡 Parcial: Lighthouse CI, `pnpm audit` en CI, presupuesto JS y runbooks de deploy/backups/incidentes/monitoreo; faltan staging, ZAP, UAT, dominio (Q-10), credenciales y release |
 
 > **Cambio de plan 2026-12-14:** la subida real de imágenes se separa en F4.1
 > porque no hay credenciales de UploadThing ni fotos reales todavía; F4 entrega

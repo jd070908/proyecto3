@@ -1,6 +1,6 @@
 # Runbook — Secretos
 
-- **Estado:** borrador (se completa en F6/F7)
+- **Estado:** vigente (revisar antes de cada release)
 - **Dueño:** desarrollador
 
 ## 1. Inventario

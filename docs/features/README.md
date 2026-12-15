@@ -11,6 +11,7 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | F4 — Catálogo público y SEO | [f4-catalogo-publico.md](f4-catalogo-publico.md) | Completada |
 | F5 — Carrito, validación y WhatsApp | [f5-carrito-whatsapp.md](f5-carrito-whatsapp.md) | Completada (checkout WhatsApp; pagos confirmados en F6) |
 | F6 — Legal, FAQ pública, contacto y analítica | [f6-legal-faq-analytics.md](f6-legal-faq-analytics.md) | Funcional completada (legales informativos sin datos fiscales, FAQ, contacto, pagos, headers y Umami condicional; restan configuraciones no bloqueantes) |
+| F7 — QA, rendimiento, operación y release | [f7-qa-release.md](f7-qa-release.md) | Parcial (Lighthouse CI, audit y runbooks listos; faltan staging, ZAP, UAT y release) |
 
 ## Trazabilidad de requisitos
 
@@ -81,4 +82,4 @@ Auditoría y controles verificados en `docs/operaciones/seguridad.md` y
 | F4.1 | ⚪ Pendiente | Subida real de imágenes y configuración de UploadThing/hosts |
 | F5 | ✅ Completada | Carrito, validación server-side, WhatsApp, `/api/health` y rate limit multi-entorno |
 | F6 | ✅ Funcional | Legales informativos, FAQ pública + JSON-LD, contacto con número demo, pagos (Pago Móvil, Binance y Divisa), headers/HSTS y Umami condicional; restan configuraciones no bloqueantes (Q-15/Q-16/Q-20/Q-22, Umami/Sentry y CSP con nonce) |
-| F7 | 🟡 Parcial | Hardening de seguridad base completado (rate limit, cookies, server-only, headers, auditoría); faltan staging, ZAP/Lighthouse con credenciales reales, CSP con nonce, Sentry, Upstash productivo, dominio (Q-10) y release |
+| F7 | 🟡 Parcial | Lighthouse CI + presupuesto JS + `pnpm audit` en CI y runbooks de deploy/backups/incidentes/monitoreo; faltan staging, ZAP, UAT, credenciales/dominio (Q-10), CSP con nonce, Sentry, Upstash productivo y release |

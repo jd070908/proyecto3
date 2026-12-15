@@ -23,7 +23,10 @@ docs/
 ├── features/              Resultado, criterios, tests y evidencia por fase
 │   ├── README.md          Matriz de trazabilidad RF → implementación → tests
 │   ├── f3-admin-crud.md
-│   └── f4-catalogo-publico.md
+│   ├── f4-catalogo-publico.md
+│   ├── f5-carrito-whatsapp.md
+│   ├── f6-legal-faq-analytics.md
+│   └── f7-qa-release.md
 ├── ideas/                 Ciclo de vida de la idea (3 etapas)
 │   ├── 01-idea-naciente.md
 │   ├── 02-idea-en-desarrollo.md
@@ -32,11 +35,16 @@ docs/
 ├── logs/
 │   ├── errores.md         Patrones de error: qué no repetir
 │   └── patrones-diseno.md Patrones de código y diseño adoptados
-├── operaciones/           Runbooks (base de datos, API, seguridad; deploy/backups en F7)
+├── operaciones/           Runbooks operativos (sin secretos)
+│   ├── README.md
 │   ├── base-datos.md
 │   ├── api.md
-│   └── seguridad.md       Auditoría de seguridad, controles y riesgos residuales
-```
+│   ├── seguridad.md       Auditoría, controles, ZAP y riesgos residuales
+│   ├── deploy.md
+│   ├── backups.md
+│   ├── incidentes.md
+│   ├── monitoreo.md
+│   └── runbook-secretos.md
 ```
 
 ## Reglas de documentación

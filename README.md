@@ -3,7 +3,7 @@
 Tienda online de perfumería (árabe y de diseñador) con catálogo filtrable, carrito y
 checkout por WhatsApp, y un panel de administración separado del acceso público.
 
-> **Estado actual: F6 funcional completada.** El panel `/admin` gestiona
+> **Estado actual: F6 funcional completada y F7 parcial.** El panel `/admin` gestiona
 > marcas, familias, productos, FAQ y auditoría; el catálogo público
 > `/catalogo` y la ficha `/perfumes/[slug]` tienen filtros, búsqueda,
 > paginación, SEO, JSON-LD y 404 HTTP real; el carrito valida en
@@ -15,8 +15,9 @@ checkout por WhatsApp, y un panel de administración separado del acceso públic
 > básicos, HSTS prod y Umami condicional están listos. El catálogo demo usa las
 > 5 fragancias de `IMG/` (ver `docs/00-discovery/catalogo-demo.md`).
 > Pendientes no bloqueantes: horario (Q-20), courier (Q-22), Umami/Sentry
-> reales, CSP completa, Upstash en producción/staging, F4.1 (UploadThing) y F7
-> (QA/release). Auditoría de seguridad base en
+> reales, CSP completa, Upstash en producción/staging, F4.1 (UploadThing),
+> staging/ZAP/UAT y credenciales para el release F7. Lighthouse CI, `pnpm audit`
+> y runbooks operativos ya están listos. Auditoría de seguridad base en
 > [`docs/operaciones/seguridad.md`](docs/operaciones/seguridad.md). La
 > documentación es la fuente de verdad del proyecto.
 
@@ -36,6 +37,7 @@ pnpm format:check && pnpm lint && pnpm typecheck
 pnpm test && pnpm test:integration
 pnpm db:migrate && pnpm build
 pnpm test:e2e
+pnpm test:lighthouse
 ```
 
 ## Documentación
@@ -54,6 +56,7 @@ pnpm test:e2e
 | [Base de datos](docs/operaciones/base-datos.md)                | Runbook de migraciones, seed, auth y caché            |
 | [API y entornos](docs/operaciones/api.md)                      | Contratos, rate limit, health y variables por entorno |
 | [Seguridad](docs/operaciones/seguridad.md)                     | Auditoría, controles y riesgos residuales             |
+| [Operaciones](docs/operaciones/README.md)                      | Deploy, backups, incidentes, monitoreo y secretos     |
 | [Errores](docs/logs/errores.md)                                | Patrones de error y prevención                        |
 
 ## Reglas no negociables

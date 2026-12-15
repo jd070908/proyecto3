@@ -22,6 +22,7 @@ playwright-report/
 blob-report/
 test-results/
 .nyc_output/
+.lighthouseci/
 
 # Base de datos local
 *.db

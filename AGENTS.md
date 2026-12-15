@@ -368,6 +368,8 @@ public/img/         imágenes por entidad
 pnpm dev                 # desarrollo
 pnpm build && pnpm start # producción local
 pnpm format              # Prettier
+pnpm test:e2e            # Playwright + axe (requiere build/DB)
+pnpm test:lighthouse     # LHCI móvil 4G + presupuesto JS (requiere build/seed)
 pnpm db:generate         # nueva migración
 pnpm db:migrate          # aplicar migraciones
 pnpm db:seed             # catálogo demo + owner (si hay SEED_ADMIN_*)
@@ -395,8 +397,9 @@ Ramas remotas: `main`, `develop`, features y docs.
 ## 12. Estado actual y variables de entorno
 
 - **Fases:** F0–F5 completas; F6 funcional completada (legales informativos,
-  FAQ pública, contacto, pagos, headers/HSTS y Umami condicional); pendientes
-  no bloqueantes de F6/F7: horario, courier, Umami/Sentry reales, CSP nonce,
+  FAQ pública, contacto, pagos, headers/HSTS y Umami condicional); F7 parcial
+  (Lighthouse CI, audit y runbooks operativos); pendientes: horario, courier,
+  Umami/Sentry reales, Upstash productivo, CSP nonce, staging/ZAP/UAT,
   F4.1 y release.
 - **F5 entregado:** carrito persistente con `localStorage`, validación en
   `POST /api/cart/validate`, checkout `wa.me`, `GET /api/health` y rate limit
@@ -419,5 +422,10 @@ Ramas remotas: `main`, `develop`, features y docs.
   server-only, validación de URLs de imagen, headers extra y tests de inyección
   SQL/secretos/cookies. Tests actuales: 60 unitarios, 45 de integración y 40 e2e
   en producción.
+- **F7 parcial (2026-12-15):** `.lighthouserc.json`,
+  `scripts/check-lighthouse-budgets.mjs`, script `test:lighthouse`, job
+  `lighthouse` y `pnpm audit` en CI; runbooks `deploy.md`, `backups.md`,
+  `incidentes.md`, `monitoreo.md` y sección ZAP en `seguridad.md`. Pendiente:
+  dominio Q-10, credenciales staging/producción, UAT, ZAP real y release.
 - **Preguntas abiertas:** ver `docs/00-discovery/preguntas-abiertas.md`.
 - **Regla de oro:** si no está documentado ni confirmado, no se asume.
