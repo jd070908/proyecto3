@@ -1,8 +1,8 @@
 # Idea en desarrollo — bitácora
 
 - **Etapa:** 2 de 3 — mientras se construye
-- **Actualizado:** 2026-12-13
-- **Fase actual:** F2 — Datos + Auth
+- **Actualizado:** 2026-12-14
+- **Fase actual:** F3 — Admin CRUD (completada)
 
 > Este archivo se actualiza en cada PR. Registra qué se hizo, qué se decidió,
 > qué se bloqueó y qué sigue. No reemplaza a los requisitos ni a los ADRs.
@@ -16,7 +16,7 @@
 | F0 Descubrimiento | ✅ Completada | Requisitos aprobados; preguntas bloqueantes respondidas |
 | F1 Fundaciones | ✅ Completada | Next.js 16, tokens, layout, env, tests y CI |
 | F2 Datos + Auth | ✅ Completada | Esquema, migraciones, seed demo y acceso admin protegido |
-| F3 Admin CRUD | ⚪ Pendiente | Usa placeholders de imagen |
+| F3 Admin CRUD | ✅ Completada | CRUD de catálogo, taxonomía y FAQ con auditoría |
 | F4 Catálogo | ⚪ Pendiente | Fotos reales se incorporan acá |
 | F5 Carrito + WhatsApp | ⚪ Pendiente | Falta número y métodos de pago (Q-20/Q-21) |
 | F6 Legal/SEO/Analytics | ⚪ Pendiente | Falta datos fiscales (Q-09/Q-23) |
@@ -176,6 +176,76 @@
 1. Mergear F2 a `develop` previa revisión del PR.
 2. F3: CRUD de catálogo, marcas, familias y FAQ en `/admin`.
 3. Definir método de autenticación de segundo factor para el owner (Q-04).
+
+---
+
+### 2026-12-14 — F3: CRUD del catálogo en el panel
+
+**Hecho**
+
+- Rutas nuevas en `/admin`: `marcas` y `marcas/[id]`, `familias` y
+  `familias/[id]`, `faq` y `faq/[id]`, `productos`, `productos/nuevo` y
+  `productos/[id]`, con navegación del panel actualizada.
+- Lógica de mutación en `src/lib/admin/` (`brands`, `families`, `faqs`,
+  `products`, `queries`), separada de las Server Actions delgadas que viven
+  junto a cada ruta.
+- Productos: alta como borrador con exactamente una variante inicial y una
+  imagen placeholder; edición de datos con bloqueo optimista por `version`;
+  variantes e imágenes con alta, edición, borrado, reordenamiento y una única
+  imagen principal.
+- Invariantes de publicación: al menos una imagen y una variante activa con
+  `priceCents > 0`; al archivar se conserva `publishedAt`; se puede publicar
+  desde borrador o archivo. Borrado definitivo solo con el slug exacto.
+- Marca/familia/FAQ con CRUD completo; el borrado exige escribir `ELIMINAR` y
+  la base rechaza marcas o familias con productos asociados.
+- Toda mutación registra `audit_log` en la misma transacción, con actor,
+  acción, entidad y diff antes/después. No se auditan datos sensibles.
+- El layout protegido y cada Server Action revalidan sesión y rol con
+  `requireAdminUser`; las rutas siguen con `instant = false` y `noindex`.
+- Tests: 30 unitarios (validaciones Zod y acceso), 28 de integración contra
+  Postgres real (CRUD, auditoría, rollback, constraints, bloqueo optimista,
+  invariantes de publicación, cascadas y métricas) y 3 e2e nuevos del panel
+  (CRUD de producto, CRUD de FAQ y axe en las páginas de administración).
+
+**Decisiones**
+
+- Los formularios usan un componente único (`EntityForm`) con `useActionState`
+  y campos declarativos; no se agregó una librería de formularios.
+- La confirmación de borrado se valida en la acción; el borrado de producto
+  además la revalida en el servicio contra el slug actual (defensa en
+  profundidad).
+- Las imágenes de F3 son metadatos (URL/alt/orden/principal); la subida real
+  queda para F4, como estaba previsto.
+- Los tests de integración y e2e crean su propia taxonomía con nombres únicos:
+  en CI no se ejecuta el seed.
+
+**Errores corregidos**
+
+- ERR-022: errores de Postgres envueltos por Drizzle y mensajes de constraint
+  sin traducir.
+- ERR-023: formularios duplicados durante la transición de rutas en Playwright.
+
+**Verificación**
+
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`,
+  `pnpm test:integration`, `pnpm build` y `pnpm test:e2e` pasan.
+- Para el build local se exportó temporalmente un `SEED_ADMIN_PASSWORD` válido
+  porque el valor actual de `.env.local` tiene menos de 10 caracteres; no se
+  modificó el archivo del desarrollador.
+
+**Bloqueos**
+
+- Sigue pendiente que el desarrollador complete `SEED_ADMIN_EMAIL` y un
+  `SEED_ADMIN_PASSWORD` de al menos 10 caracteres, y corra `pnpm db:seed`.
+- Q-09, Q-10, Q-12 a Q-23, Q-27 y Q-28 continúan abiertas para fases
+  posteriores.
+
+**Siguiente**
+
+1. Mergear F3 a `develop` con `--no-ff` previa revisión del PR.
+2. F4: catálogo público con datos reales, filtros e imágenes definitivas.
+3. Mantener `/faq` y `/catalogo` con placeholders hasta F4/F6, cuando lean la
+   base.
 
 ---
 
