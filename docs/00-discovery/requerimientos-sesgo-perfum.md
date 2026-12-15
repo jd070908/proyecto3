@@ -1,8 +1,8 @@
 # Requerimientos — SESGO PERFUM
 
-- **Versión:** 0.6 (actualizada tras F6 y seguridad/F7 parcial)
+- **Versión:** 0.7 (actualizada tras Q-12/Q-17 y F7 parcial)
 - **Fecha:** 2026-12-15
-- **Estado:** F0–F5 completadas — F6 funcional completada — F7 parcial — F4.1 pendiente
+- **Estado:** F0–F5 completadas — F6 funcional completada — Q-12/Q-17 implementados — F7 parcial — F4.1 pendiente
 - **Basado en:** [plantilla-requerimientos.md](plantilla-requerimientos.md)
 - **Trazabilidad actual:** [docs/features/README.md](../features/README.md)
 - **Decisiones pendientes:** solo las de fases posteriores ([preguntas-abiertas.md](preguntas-abiertas.md))

@@ -26,6 +26,8 @@
 | ID | Pregunta | Respuesta | Impacto |
 | --- | --- | --- | --- |
 | Q-09 | Datos legales/fiscales: razón social, RIF, dirección, jurisdicción. | **No hacen falta** para publicar el sitio (decisión del desarrollador). Los textos legales se publican sin identidad fiscal ni datos societarios. | F6 desbloqueada |
+| Q-12 | **Filtros adicionales**: género, concentración, rango de precio, disponibilidad. | **Implementados género (`genero`) y disponibilidad (`disponible=1`)**; rango de precio y concentración quedan fuera hasta que el catálogo crezca. | Catálogo público y UI de filtros |
+| Q-17 | **Registrar intents de compra** (carrito + clic WhatsApp). | **Implementado:** `order_intents` registra `cart_validated` y `whatsapp_click` sin datos personales, retención 90 días; si falla no bloquea el checkout. | API, privacidad y analítica de negocio |
 | Q-21 | **Pagos**: ¿cómo cobra el negocio? | **Pago Móvil, Binance y Divisa** (de momento). Los datos para pagar y la tasa aplicable, si corresponde, se confirman por WhatsApp; no se publican credenciales ni una tasa fija. | FAQ, contacto, carrito, términos |
 | Q-23 | **Impuestos/facturación**: ¿se emite factura? ¿IVA? | **No se requieren datos fiscales/facturación** para esta etapa (decisión del desarrollador). | F6 desbloqueada |
 | Q-27 | **Datos del negocio para SEO local**. | **No se usará `LocalBusiness` ni datos fiscales.** El SEO local queda limitado a `Organization` con los datos públicos disponibles (nombre, URL, WhatsApp demo). Ciudad, redes y horario quedan opcionales. | F6 sin bloqueo |
@@ -35,18 +37,16 @@
 | ID | Pregunta | Recomendación | Bloquea |
 | --- | --- | --- | --- |
 | Q-10 | ¿Dominio registrado? ¿Cuál? | `sesgoperfum.com` o similar. | F7 |
-| Q-12 | ¿Filtros adicionales: género, concentración, rango de precio, disponibilidad? | Agregar género y disponibilidad; precio si el catálogo crece. | F4+ (los filtros Must ya están en F4) |
 | Q-13 | ¿Búsqueda por texto en v1? | Sí, por nombre y marca con `pg_trgm`. | F4 (implementada; confirmar alcance) |
 | Q-14 | ¿Solo español o multi-idioma? | Solo español; arquitectura preparada para i18n. | F4+ (UI en español) |
 | Q-15 | ¿Hay tienda física? | Si existe, agregar `LocalBusiness` y dirección. | F6 |
 | Q-16 | ¿Analítica sin cookies (Umami) sin banner? | Sí; informar en privacidad. | F6 |
-| Q-17 | ¿Registrar intents de compra (carrito + clic WhatsApp)? | Sí, sin datos personales, retención 90 días. | F5/F6 (no implementado en F5) |
 | Q-18 | ¿Eliminar o archivar perfumes? | Archivar por defecto; borrado definitivo con confirmación. | F3 (implementado según recomendación; confirmar) |
 | Q-19 | ¿Precios con impuestos incluidos? ¿Se muestran cuotas? | Precio final en USD; cuotas solo si se acuerda. | F4 (se muestra precio final en USD; cuotas no) |
 | Q-20 | ¿Número de WhatsApp y horario de atención? | **Número demo confirmado:** `04249732967` → `584249732967` en `NEXT_PUBLIC_WHATSAPP_PHONE`. Horario: se verá más adelante. | Horario y confirmación del número definitivo antes del lanzamiento |
 | Q-22 | **Envíos**: ¿qué courier (MRW, Zoom, Tealca, otro), cobertura nacional, costo y retiro en tienda? | Nacional con courier; costo a cargo del cliente; retiro si hay local. | F5/F6 |
 | Q-28 | ¿Aceptás que las imágenes de placeholder sean negras/doradas y se reemplacen antes del lanzamiento? | Sí. | F3/F4 (placeholder en uso) |
-| Q-29 | **Herramientas UI:** ¿cómo se accede/exporta Google Stitch y qué modelo exacto corresponde a “Nano Banana 3”? | Coordinar acceso/export y modelo al iniciar la pasada de UI; el agente no tiene integración automática de Stitch. | UI/UX y assets (no bloquea backend) |
+| Q-29 | **Herramientas UI:** ¿cómo se accede/exporta Google Stitch y qué modelo exacto corresponde a “Nano Banana 3”? | **Coordinación al iniciar UI:** sin acceso/export automático a Stitch en el entorno; los controles funcionales actuales mantienen el sistema de diseño existente. Confirmar acceso/export y modelo para la pasada visual. | UI/UX visual y assets |
 
 ## Implementado con la recomendación (pendiente de confirmación explícita)
 
@@ -54,8 +54,9 @@ Estas decisiones se aplicaron para no frenar F3/F4, pero **no se cierran por
 suposición**: siguen en la tabla de pendientes hasta que el desarrollador las
 confirme o las cambie.
 
-- **Q-12:** filtros implementados: marca, tipo y familia olfativa. Género,
-  concentración, rango de precio y disponibilidad no están en la UI pública.
+- **Q-12 (respondida 2026-12-15):** filtros implementados: marca, tipo, familia
+  olfativa, género (`genero`) y disponibilidad (`disponible=1`). Concentración y
+  rango de precio no están en la UI pública.
 - **Q-13:** búsqueda por nombre y marca sin distinguir mayúsculas ni acentos,
   con `pg_trgm` + `unaccent` (`drizzle/0001_search_indexes.sql`).
 - **Q-14:** textos y metadata en español (es-VE); sin rutas por idioma.

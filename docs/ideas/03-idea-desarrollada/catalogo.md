@@ -2,9 +2,10 @@
 
 - **Propósito:** cómo funcionan `/catalogo`, `/perfumes/[slug]`, filtros, SEO y
   caché.
-- **Alcance:** F4.
+- **Alcance:** F4 + filtros Q-12 (género y disponibilidad).
 - **Fuentes:** [f4-catalogo-publico.md](../../features/f4-catalogo-publico.md),
-  [ADR-0004](../../adr/0004-catalogo-publico-cache-busqueda.md).
+  [ADR-0004](../../adr/0004-catalogo-publico-cache-busqueda.md),
+  [plan funcional](../../00-discovery/plan-funcional.md).
 
 ## Rutas
 
@@ -22,6 +23,8 @@ Parámetros soportados (todos opcionales, combinación AND):
 | `marca` | slug de marca | `/catalogo?marca=lattafa` |
 | `tipo` | `arabe` \| `disenador` | `/catalogo?tipo=arabe` |
 | `familia` | slug de familia | `/catalogo?familia=oriental` |
+| `genero` | `femenino` \| `masculino` \| `unisex` | `/catalogo?genero=unisex` |
+| `disponible` | `1` (variante activa con precio > 0 y stock > 0) | `/catalogo?disponible=1` |
 | `q` | texto ≤ 80 caracteres | `/catalogo?q=oud` |
 | `pagina` | entero ≥ 1 (12 por página) | `/catalogo?pagina=2` |
 

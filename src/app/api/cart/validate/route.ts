@@ -6,6 +6,7 @@ import { CART_VALIDATE_RATE_LIMIT } from "@/lib/api/rate-limit-rules";
 import { apiError, apiOk, apiRateLimited, methodNotAllowed } from "@/lib/api/response";
 import { cartValidateRequestSchema } from "@/lib/cart/schema";
 import { validateCart } from "@/lib/cart/validate";
+import { recordOrderIntent } from "@/lib/intents/intents";
 import { siteConfig } from "@/lib/site";
 
 const MAX_BODY_BYTES = 10_000;
@@ -96,6 +97,16 @@ export async function POST(request: Request) {
       siteUrl: siteConfig.url,
       whatsappPhone: siteConfig.whatsappPhone,
     });
+
+    if (result.items.length > 0 && result.rejected.length === 0) {
+      await recordOrderIntent(db, {
+        event: "cart_validated",
+        itemCount: result.itemCount,
+        totalCents: result.totalCents,
+      }).catch(() => {
+        // La analítica de intents no debe romper la validación del carrito.
+      });
+    }
 
     return apiOk(result);
   } catch {

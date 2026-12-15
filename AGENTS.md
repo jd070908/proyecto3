@@ -423,10 +423,10 @@ Ramas remotas: `main`, `develop`, features y docs.
   producción/staging, CSP completa con nonce y confirmar
   Q-12/Q-13/Q-14/Q-18/Q-19/Q-28.
 - **Seguridad (2026-12-15):** auditoría en `docs/operaciones/seguridad.md` y
-  ADR-0007; rate limit en health/cart/auth, cookies HttpOnly, módulos
+  ADR-0007; rate limit en health/cart/auth/intents, cookies HttpOnly, módulos
   server-only, validación de URLs de imagen, headers extra y tests de inyección
-  SQL/secretos/cookies. Tests actuales: 60 unitarios, 45 de integración y 40 e2e
-  en producción.
+  SQL/secretos/cookies. Tests actuales: 62 unitarios, 49 de integración y 42 e2e
+  en producción (más Lighthouse).
 - **F7 parcial (2026-12-15):** `.lighthouserc.json`,
   `scripts/check-lighthouse-budgets.mjs`, script `test:lighthouse`, job
   `lighthouse`, `pnpm audit` en CI y Dependabot semanal; runbooks `deploy.md`,
@@ -434,7 +434,11 @@ Ramas remotas: `main`, `develop`, features y docs.
   `seguridad.md`. Pendiente: dominio Q-10, credenciales staging/producción, UAT,
   ZAP real y release.
 - **Planificación (2026-12-15):** `docs/00-discovery/plan-funcional.md` y
-  `docs/metodologia/ui-design-tools.md`; la pasada de UI no está iniciada y se
-  avisará al comenzarla (Nano Banana 3 + Google Stitch, Q-29).
+  `docs/metodologia/ui-design-tools.md`; controles funcionales de filtros ya
+  integrados con el diseño existente y la pasada visual de UI (Nano Banana 3 +
+  Google Stitch) sigue pendiente de coordinar acceso/export (Q-29).
+- **Q-12/Q-17 (2026-12-15):** filtros de género/disponibilidad y `order_intents`
+  sin datos personales implementados con migración 0002; la pasada visual de UI
+  con Nano Banana 3 + Google Stitch sigue pendiente de acceso/export (Q-29).
 - **Preguntas abiertas:** ver `docs/00-discovery/preguntas-abiertas.md`.
 - **Regla de oro:** si no está documentado ni confirmado, no se asume.

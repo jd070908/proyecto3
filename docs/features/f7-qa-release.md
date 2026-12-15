@@ -46,10 +46,10 @@ presupuestos medidos en móvil 4G simulado.
 - [x] `pnpm format:check`
 - [x] `pnpm lint`
 - [x] `pnpm typecheck`
-- [x] `pnpm test` (60)
-- [x] `pnpm test:integration` (45)
+- [x] `pnpm test` (62)
+- [x] `pnpm test:integration` (49)
 - [x] `pnpm build`
-- [x] `CI=1 pnpm test:e2e` (40 en producción)
+- [x] `CI=1 pnpm test:e2e` (42 en producción)
 - [x] `pnpm test:lighthouse` (4 URLs)
 - [x] `pnpm audit --prod --audit-level=high`
 

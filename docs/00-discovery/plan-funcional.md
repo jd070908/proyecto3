@@ -63,25 +63,28 @@
 
 ### 2.2 Q-17 — Intents de compra (analítica de negocio sin datos personales)
 
-- **Estado:** pendiente de confirmación explícita (recomendación: sí, sin datos
-  personales, retención 90 días).
+- **Estado:** **implementado 2026-12-15** (sin datos personales, retención 90
+  días).
 - **Resultado observable:** registrar eventos agregados de intención de compra
   (validación de carrito exitosa y clic en “Comprar por WhatsApp”) para medir
   interés sin guardar emails, teléfonos, IPs ni contenido de conversaciones.
-- **Propuesta técnica:**
-  - Tabla `order_intents`: `id uuid`, `event` (`cart_validated` |
-    `whatsapp_click`), `item_count`, `total_cents`, `currency`, `created_at`;
-    opcionalmente IDs de producto/variante sin datos personales; retención
-    90 días con limpieza programada/documentada.
-  - Registrar `cart_validated` en servidor dentro de la validación (sin IP ni
-    headers persistidos); `whatsapp_click` mediante endpoint/Server Action con
-    Zod, body pequeño y rate limit; no bloquear el checkout si falla el registro.
-  - Panel admin (fase UI): métrica simple de intents; sin exportar datos
-    personales.
-  - Actualizar política de privacidad y FAQ si se implementa.
-  - Tests: unit de schema/eventos, integración de inserción/retención,
-    e2e de que el checkout no se rompe si falla la analítica.
-- **Bloqueo:** confirmar Q-17 antes de crear migración/endpoint.
+- **Implementación:**
+  - Tabla `order_intents` (migración `0002_cloudy_johnny_storm.sql`):
+    `id uuid`, `event` (`cart_validated` | `whatsapp_click` con CHECK),
+    `item_count`, `total_cents`, `currency` (USD con CHECK), `created_at` con
+    índices; sin columnas de IP, sesión, email o teléfono.
+  - `POST /api/cart/validate` registra `cart_validated` en servidor cuando el
+    carrito es válido (sin bloquear la respuesta si la analítica falla).
+  - `POST /api/intents/whatsapp-click` valida `{ itemCount, totalCents }` con
+    Zod, rate limit 30/60 s por IP, body máximo 1 KB y registra
+    `whatsapp_click`; el drawer lo envía con `keepalive` sin bloquear la
+    apertura de WhatsApp.
+  - Purga de eventos con más de 90 días en cada registro; política de
+    privacidad actualizada.
+  - Tests: unit de schema, integración de inserción/retención/constraints y e2e
+    del contrato del endpoint y privacidad.
+- **Pendiente/futuro (UI):** panel admin de métricas agregadas de intents, sin
+  exportar datos personales; no bloquea la función.
 
 ### 2.3 RF-39 / Q-04 — Gestión de administradores y 2FA
 
@@ -105,15 +108,18 @@
 
 ### 2.4 Q-12 — Filtros adicionales de catálogo
 
-- **Estado:** pendiente de confirmación (los filtros Must de marca, tipo y
-  familia ya están implementados).
-- **Alcance posible:** género, disponibilidad y, si el catálogo crece, rango de
-  precio. Mantener URLs con parámetros normalizados, índice y paginación 12/página.
-- **Plan técnico:** ampliar `src/lib/catalog/filters.ts` (parseo, límites,
-  URL canónica, `noindex` en filtros), condiciones Drizzle parametrizadas e
-  índices si corresponde en `src/lib/catalog/queries.ts`, UI de filtros (fase
-  UI), tests unitarios/integración/e2e y revisión de Lighthouse.
-- **Bloqueo:** confirmar Q-12 antes de agregar parámetros/UI.
+- **Estado:** **implementado 2026-12-15** para género y disponibilidad; rango de
+  precio/concentración quedan fuera hasta que el catálogo crezca.
+- **Alcance implementado:** `genero` (`femenino` | `masculino` | `unisex`) y
+  `disponible=1` (solo productos con al menos una variante activa, con precio
+  mayor a 0 y stock mayor a 0). URL normalizada, `noindex` en filtros activos,
+  paginación 12/página y `hasActiveFilters` actualizado.
+- **Plan técnico ejecutado:** ampliado `src/lib/catalog/filters.ts`, condición
+  SQL parametrizada (`EXISTS` sobre variantes) en `src/lib/catalog/queries.ts`,
+  controles de Género y Disponibilidad en `CatalogFilters`, tests unitarios,
+  integración y e2e. Búsqueda/Lighthouse sin regresiones.
+- **Fuera de alcance:** rango de precio y concentración (requieren decisión
+  futura si el catálogo crece).
 
 ### 2.5 Listado admin: paginación y búsqueda
 
@@ -153,7 +159,10 @@
 
 ### 2.8 Pasada de UI/UX (cuando llegue el momento)
 
-- **Estado:** no iniciada; **avisar al desarrollador al comenzar**.
+- **Estado:** controles funcionales de filtros (Q-12) implementados con el
+  sistema de diseño existente; **rediseño visual/UX con Nano Banana 3 + Google
+  Stitch pendiente** de coordinar acceso/export y modelo exacto (Q-29). Avisar
+  al desarrollador antes de iniciar la pasada visual.
 - **Herramientas indicadas:** Nano Banana 3 para generación/edición de imágenes
   y Google Stitch para exploración/prototipado de UI. Ver
   [ui-design-tools.md](../metodologia/ui-design-tools.md).
@@ -171,22 +180,29 @@
 
 ## 3. Orden sugerido de trabajo
 
-1. **Decisiones de negocio:** confirmar Q-17, Q-12, Q-18, Q-19, Q-28 y
-   prioridad de RF-39/Q-04; pedir token de UploadThing/fotos reales cuando
-   estén disponibles.
-2. **Funciones backend sin UI:** Q-17 si se aprueba (migración/endpoint/tests);
-   paginación/búsqueda admin en queries; dejar contratos listos para F4.1.
-3. **UI/UX:** avisar y ejecutar pasada con Nano Banana 3 + Google Stitch;
-   implementar uploader F4.1, filtros Q-12 y panel de usuarios si se aprueban,
-   manteniendo presupuestos de rendimiento y accesibilidad.
-4. **F7 release:** staging, ZAP, UAT, backup/restore y merge a `main` con tag
+1. **Decisiones de negocio:** confirmar Q-18, Q-19 y Q-28, prioridad de
+   RF-39/Q-04 y datos Q-20/Q-22/Q-15; pedir token de UploadThing/fotos reales
+   cuando estén disponibles.
+2. **Ejecutado (2026-12-15):** Q-12 (filtros de género y disponibilidad) y
+   Q-17 (intents de compra sin datos personales, retención 90 días). Los
+   controles funcionales de filtros se integraron con el sistema de diseño
+   existente.
+3. **Funciones backend sin UI pendientes:** paginación/búsqueda admin en
+   queries; contratos listos para F4.1; panel admin de métricas de intents si
+   se decide.
+4. **UI/UX:** coordinar acceso/export de Google Stitch y modelo exacto de Nano
+   Banana 3 (Q-29) para la pasada visual/assets; implementar uploader F4.1,
+   panel de usuarios u otras pantallas cuando se aprueben, manteniendo
+   presupuestos de rendimiento y accesibilidad.
+5. **F7 release:** staging, ZAP, UAT, backup/restore y merge a `main` con tag
    `v1.0.0` cuando dominio/credenciales estén disponibles.
 
 ## 4. Decisiones abiertas específicas de este plan
 
 - **Q-29 (nueva):** acceso/export de Google Stitch y modelo exacto de Nano
-  Banana 3 para el trabajo de UI. Recomendación: coordinar al iniciar UI;
-  bloquea la generación de referencias/assets, no el backend.
+  Banana 3 para el trabajo de UI. Al iniciar UI se implementaron los controles
+  funcionales de filtros sin rediseño visual; queda pendiente coordinar
+  acceso/export y modelo para la pasada visual/assets.
 - **F4.1:** confirmar si se permite agregar `sharp` para re-encode o si se
   resuelve con transformación del proveedor; confirmar `UPLOADTHING_TOKEN` y
   fotos reales.

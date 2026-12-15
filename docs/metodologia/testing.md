@@ -40,6 +40,8 @@
 | API/entornos | `rate-limit.test.ts` | `validate.integration.test.ts` | `e2e/api.spec.ts` | — | — |
 | Legal/FAQ pública | `jsonld.test.ts` | `faq.integration.test.ts` | `e2e/legal.spec.ts`, `e2e/faq.spec.ts` | axe legales/FAQ | — |
 | Seguridad | `rate-limit.test.ts`, `schemas.test.ts` | `catalog.integration.test.ts` (payloads SQL) | `e2e/security.spec.ts` (secretos, cookies, rate limit, 404) + `e2e/api.spec.ts` | headers y sesión | Auditoría en `docs/operaciones/seguridad.md` |
+| Filtros Q-12 | `filters.test.ts` | `catalog.integration.test.ts` (género/disponibilidad) | `e2e/filters.spec.ts` | labels + teclado | — |
+| Intents Q-17 | `src/lib/intents/schema.test.ts` | `src/lib/intents/intents.integration.test.ts` | `e2e/api.spec.ts` | — | retención 90 días |
 
 ## 3. Unit tests
 

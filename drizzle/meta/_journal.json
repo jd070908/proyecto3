@@ -15,6 +15,13 @@
       "when": 1797299383840,
       "tag": "0001_search_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797372640544,
+      "tag": "0002_cloudy_johnny_storm",
+      "breakpoints": true
     }
   ]
 }

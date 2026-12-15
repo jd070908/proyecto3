@@ -93,6 +93,44 @@ test.describe("API pública", () => {
     expect(empty.headers()["cache-control"]).toContain("no-store");
   });
 
+  test("intents/whatsapp-click valida contrato y registra sin datos personales", async ({
+    request,
+  }) => {
+    const getResponse = await request.get("/api/intents/whatsapp-click");
+    expect(getResponse.status()).toBe(405);
+    expect(getResponse.headers()["allow"]).toBe("POST");
+
+    const wrongType = await request.post("/api/intents/whatsapp-click", {
+      data: "{}",
+      headers: { "Content-Type": "text/plain" },
+    });
+    expect(wrongType.status()).toBe(415);
+
+    const malformed = await request.post("/api/intents/whatsapp-click", {
+      data: "{",
+      headers: { "Content-Type": "application/json" },
+    });
+    expect(malformed.status()).toBe(400);
+
+    const invalid = await request.post("/api/intents/whatsapp-click", {
+      data: { itemCount: 0, totalCents: -1 },
+      headers: { "Content-Type": "application/json" },
+    });
+    expect(invalid.status()).toBe(400);
+    expect(await invalid.json()).toMatchObject({
+      ok: false,
+      error: { code: "validation_error" },
+    });
+
+    const valid = await request.post("/api/intents/whatsapp-click", {
+      data: { itemCount: 2, totalCents: 9000 },
+      headers: { "Content-Type": "application/json" },
+    });
+    expect(valid.status()).toBe(200);
+    expect(await valid.json()).toEqual({ ok: true, data: { recorded: true } });
+    expect(valid.headers()["cache-control"]).toContain("no-store");
+  });
+
   test("cart/validate devuelve ítems canónicos y rechaza borradores", async ({
     request,
   }) => {

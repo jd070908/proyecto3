@@ -38,7 +38,9 @@ Visitante (sin sesión).
 ## No objetivos de F5
 
 - Pagos online, órdenes persistidas o reserva de stock.
-- Registro de `order_intents` (Q-17 pendiente; no se implementa).
+- Registro de `order_intents` (Q-17 se implementó posteriormente el
+  2026-12-15: `cart_validated` en servidor y `whatsapp_click` desde el drawer,
+  sin datos personales).
 - Métodos de pago o conversión USD/VES en el mensaje (en F6 se muestran los
   métodos confirmados en contacto, carrito y legales; los datos y la tasa se
   confirman por WhatsApp).

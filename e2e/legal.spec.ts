@@ -29,6 +29,7 @@ test.describe("páginas legales", () => {
 
     await page.goto("/legal/privacidad");
     await expect(page.getByText(/carrito guarda en tu navegador/i)).toBeVisible();
+    await expect(page.getByText(/intención de compra/i)).toBeVisible();
 
     await page.goto("/legal/cookies");
     await expect(page.getByText(/no usa cookies de publicidad/i)).toBeVisible();

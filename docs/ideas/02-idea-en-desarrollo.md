@@ -2,7 +2,7 @@
 
 - **Etapa:** 2 de 3 — mientras se construye
 - **Actualizado:** 2026-12-15
-- **Fase actual:** F7 parcial + planificación funcional; UI pendiente (Nano Banana 3 + Google Stitch al iniciar)
+- **Fase actual:** Q-12/Q-17 implementados (controles funcionales de frontend sin rediseño visual); F7 parcial; UI visual con Nano Banana 3 + Google Stitch pendiente (Q-29)
 
 > Este archivo se actualiza en cada PR. Registra qué se hizo, qué se decidió,
 > qué se bloqueó y qué sigue. No reemplaza a los requisitos ni a los ADRs.
@@ -715,6 +715,36 @@
     3) en `preguntas-abiertas.md`.
   - `AGENTS.md`, features, README y mapa de docs actualizados. No se modificó
     código de aplicación ni se inició la pasada de UI.
+
+- **Q-17 implementado (2026-12-15):** tabla `order_intents` + migración 0002,
+  `recordOrderIntent` con retención 90 días, registro `cart_validated` en
+  `/api/cart/validate` y `POST /api/intents/whatsapp-click` con rate limit
+  30/60 s; el drawer registra el clic sin bloquear el checkout. Política de
+  privacidad actualizada.
+- **Q-12 implementado (2026-12-15):** filtros de género (`genero`) y
+  disponibilidad (`disponible=1`) en lógica, SQL (`EXISTS` sobre variantes
+  activas con precio > 0 y stock > 0), UI de filtros y tests unit/integración/e2e.
+  Se llegó al frontend para controles funcionales manteniendo el sistema de
+  diseño existente; la pasada visual con Nano Banana 3 + Google Stitch queda
+  pendiente de coordinar acceso/export y modelo (Q-29).
+- **Tests nuevos:** `src/lib/intents/schema.test.ts`,
+  `src/lib/intents/intents.integration.test.ts`, ampliaciones en
+  `filters.test.ts`, `catalog.integration.test.ts`, `e2e/filters.spec.ts`,
+  `e2e/api.spec.ts` y `e2e/legal.spec.ts`.
+
+**Verificación**
+
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (62),
+  `pnpm test:integration` (49), `pnpm build`, `CI=1 pnpm test:e2e` (42) y
+  `pnpm test:lighthouse` (4 URLs: JS 167.2 / 169.8 / 170.7 / 167.2 KB) pasan.
+
+**Pendientes**
+
+- Q-29: coordinar acceso/export de Google Stitch y modelo exacto de Nano
+  Banana 3 para la pasada visual de UI; los controles de filtros funcionales
+  usan el diseño existente.
+- Panel admin de métricas de intents (opcional), RF-39/Q-04, F4.1, Q-20/Q-22,
+  F7 staging/ZAP/UAT/release.
 
 ---
 

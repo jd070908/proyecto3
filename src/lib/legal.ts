@@ -37,6 +37,7 @@ export const legalDocuments = {
         title: "Analítica sin cookies",
         paragraphs: [
           "El sitio está preparado para usar una analítica sin cookies (Umami), que registra visitas agregadas sin identificar personas. Si la analítica está activa, no combina esos datos con tu número de WhatsApp ni con datos personales.",
+          "También registramos eventos agregados de intención de compra (validación de carrito y clic en el checkout de WhatsApp) con cantidad de ítems y total, sin datos personales, con retención máxima de 90 días.",
         ],
       },
       {
