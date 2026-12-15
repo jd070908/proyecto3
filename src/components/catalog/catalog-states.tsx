@@ -15,8 +15,8 @@ export function CatalogEmptyState({ filtered }: CatalogEmptyStateProps) {
       </h2>
       <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-muted">
         {filtered
-          ? "Probá con otra marca, familia o término de búsqueda; también podés volver al catálogo completo."
-          : "Estamos preparando la selección. Mientras tanto, podés escribirnos para recibir asesoría personalizada."}
+          ? "Prueba con otra marca, familia o término de búsqueda; también puedes volver al catálogo completo."
+          : "Estamos preparando la selección. Mientras tanto, puedes escribirnos para recibir asesoría personalizada."}
       </p>
       <div className="mt-8 flex justify-center">
         {filtered ? (

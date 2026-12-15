@@ -77,14 +77,14 @@ export default async function EditFaqPage({
               Eliminar pregunta
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-red-200/80">
-              La eliminación es definitiva. Si solo querés ocultarla del público, desmarcá
-              «Publicada en la FAQ».
+              La eliminación es definitiva. Si solo quieres ocultarla del público,
+              desmarca «Publicada en la FAQ».
             </p>
             <div className="mt-6">
               <DeleteForm
                 action={deleteFaqAction}
                 hidden={{ id: faq.id }}
-                prompt="Escribí ELIMINAR para confirmar la eliminación de esta pregunta."
+                prompt="Escribe ELIMINAR para confirmar la eliminación de esta pregunta."
                 placeholder="ELIMINAR"
                 buttonLabel="Eliminar pregunta"
               />

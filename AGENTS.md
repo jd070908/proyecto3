@@ -158,7 +158,9 @@ Reglas de escritura:
 - Validar toda entrada externa con Zod en el borde (forms, query params, env).
 - Dinero en **centavos enteros** (`priceCents`), nunca `float`.
 - Fechas en UTC; formatear en la vista.
-- Nombres de código en inglés; textos de interfaz en español.
+- Nombres de código en inglés; textos de interfaz en español neutro (es-VE),
+  con tratamiento de tú y sin voseo ni modismos rioplatenses (evitar “tenés”,
+  “podés”, “elegí”, “escribinos”, “acá”, “sin vueltas”).
 - Comentarios solo cuando explican **por qué**, no qué.
 
 ### 4.2 Next.js 16

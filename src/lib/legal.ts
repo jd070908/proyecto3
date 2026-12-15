@@ -16,21 +16,21 @@ export const legalDocuments = {
   privacidad: {
     title: "Política de privacidad",
     intro:
-      "Cómo tratamos los datos que nos compartís cuando usás el sitio o nos escribís por WhatsApp.",
+      "Cómo tratamos los datos que nos compartes cuando usas el sitio o nos escribes por WhatsApp.",
     updatedAt: "2026-12-15",
     sections: [
       {
         title: "Datos que recopilamos",
         paragraphs: [
-          "No creamos cuentas de clientes ni pedimos datos personales para navegar el catálogo. El carrito guarda en tu navegador los productos y cantidades que elegís; esa información no se envía a nuestros servidores hasta que decidís abrir WhatsApp.",
-          "Si nos escribís por WhatsApp o usás los botones de contacto, recibimos tu número, tu nombre de perfil y el contenido del mensaje para responder tu consulta y coordinar el pedido.",
-          "El sitio no procesa pagos en línea. Los datos para pagar se comparten directamente por WhatsApp cuando confirmás el pedido.",
+          "No creamos cuentas de clientes ni pedimos datos personales para navegar el catálogo. El carrito guarda en tu navegador los productos y cantidades que eliges; esa información no se envía a nuestros servidores hasta que decides abrir WhatsApp.",
+          "Si nos escribes por WhatsApp o usas los botones de contacto, recibimos tu número, tu nombre de perfil y el contenido del mensaje para responder tu consulta y coordinar el pedido.",
+          "El sitio no procesa pagos en línea. Los datos para pagar se comparten directamente por WhatsApp cuando confirmas el pedido.",
         ],
       },
       {
         title: "Uso de los datos",
         paragraphs: [
-          "Usamos los datos que nos compartís solo para responder consultas, confirmar disponibilidad, coordinar el envío y dar seguimiento al pedido. No los usamos para publicidad ni los vendemos a terceros.",
+          "Usamos los datos que nos compartes solo para responder consultas, confirmar disponibilidad, coordinar el envío y dar seguimiento al pedido. No los usamos para publicidad ni los vendemos a terceros.",
         ],
       },
       {
@@ -42,15 +42,15 @@ export const legalDocuments = {
       {
         title: "Conservación y derechos",
         paragraphs: [
-          "Conservamos las conversaciones de WhatsApp durante el tiempo necesario para atender tu consulta y el pedido. Podés pedirnos acceso, corrección o eliminación de tus datos escribiéndonos por WhatsApp.",
-          "También podés consultar la Política de cookies para saber qué almacenamiento usa el sitio.",
+          "Conservamos las conversaciones de WhatsApp durante el tiempo necesario para atender tu consulta y el pedido. Puedes pedirnos acceso, corrección o eliminación de tus datos escribiéndonos por WhatsApp.",
+          "También puedes consultar la Política de cookies para saber qué almacenamiento usa el sitio.",
         ],
       },
     ],
   },
   cookies: {
     title: "Política de cookies",
-    intro: "Qué tecnologías de almacenamiento usamos y cómo podés controlarlas.",
+    intro: "Qué tecnologías de almacenamiento usamos y cómo puedes controlarlas.",
     updatedAt: "2026-12-15",
     sections: [
       {
@@ -62,7 +62,7 @@ export const legalDocuments = {
       {
         title: "Almacenamiento local del carrito",
         paragraphs: [
-          "El carrito usa el almacenamiento local (localStorage) de tu navegador para recordar los productos y cantidades que elegís. Esa información no contiene datos personales y podés borrarla vaciando el carrito o eliminando los datos del navegador.",
+          "El carrito usa el almacenamiento local (localStorage) de tu navegador para recordar los productos y cantidades que eliges. Esa información no contiene datos personales y puedes borrarla vaciando el carrito o eliminando los datos del navegador.",
         ],
       },
       {
@@ -74,7 +74,7 @@ export const legalDocuments = {
       {
         title: "Cómo configurar tu navegador",
         paragraphs: [
-          "Podés bloquear o borrar cookies y almacenamiento local desde la configuración de tu navegador. Si bloqueás el almacenamiento local, el carrito no conservará los productos entre visitas.",
+          "Puedes bloquear o borrar cookies y almacenamiento local desde la configuración de tu navegador. Si bloqueas el almacenamiento local, el carrito no conservará los productos entre visitas.",
         ],
       },
     ],
@@ -88,7 +88,7 @@ export const legalDocuments = {
       {
         title: "Uso del sitio",
         paragraphs: [
-          "SESGO PERFUM publica un catálogo informativo de perfumes. Al navegar aceptás usar el sitio de forma lícita y respetar su contenido. El sitio no tiene cuentas de clientes ni procesa pagos en línea.",
+          "SESGO PERFUM publica un catálogo informativo de perfumes. Al navegar aceptas usar el sitio de forma lícita y respetar su contenido. El sitio no tiene cuentas de clientes ni procesa pagos en línea.",
         ],
       },
       {
@@ -109,7 +109,7 @@ export const legalDocuments = {
         title: "Envíos, cambios y devoluciones",
         paragraphs: [
           "Los envíos se coordinan dentro de Venezuela. El costo, el plazo y el courier se confirman según el destino antes de despachar.",
-          "Los cambios y devoluciones se evalúan caso por caso. Escribinos por WhatsApp con tu número de pedido para revisar la situación.",
+          "Los cambios y devoluciones se evalúan caso por caso. Escríbenos por WhatsApp con tu número de pedido para revisar la situación.",
         ],
       },
       {
@@ -140,13 +140,13 @@ export const legalDocuments = {
       {
         title: "Recepción del pedido",
         paragraphs: [
-          "Al despachar compartimos los datos de seguimiento disponibles. Revisá el paquete al recibirlo y avisanos por WhatsApp si hay algún inconveniente.",
+          "Al despachar compartimos los datos de seguimiento disponibles. Revisa el paquete al recibirlo y avísanos por WhatsApp si hay algún inconveniente.",
         ],
       },
       {
         title: "Cambios y devoluciones",
         paragraphs: [
-          "Si el producto tiene un problema o no coincide con tu pedido, escribinos por WhatsApp con tu número de pedido y una descripción del caso. Cada situación se evalúa y se coordina la solución o devolución que corresponda.",
+          "Si el producto tiene un problema o no coincide con tu pedido, escríbenos por WhatsApp con tu número de pedido y una descripción del caso. Cada situación se evalúa y se coordina la solución o devolución que corresponda.",
         ],
       },
     ],

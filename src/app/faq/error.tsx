@@ -7,7 +7,7 @@ export default function FaqError({ reset }: { error: Error; reset: () => void })
     <CatalogErrorState
       onRetry={reset}
       title="No pudimos cargar las preguntas frecuentes."
-      description="Puede ser un problema temporal de conexión. Probá de nuevo o escribinos por WhatsApp."
+      description="Puede ser un problema temporal de conexión. Prueba de nuevo o escríbenos por WhatsApp."
     />
   );
 }

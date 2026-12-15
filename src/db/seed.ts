@@ -15,7 +15,7 @@ config({ path: ".env.local" });
 const connectionString = process.env.DATABASE_URL;
 
 if (!connectionString) {
-  throw new Error("DATABASE_URL no está definida. Revisá .env.local.");
+  throw new Error("DATABASE_URL no está definida. Revisa .env.local.");
 }
 
 const client = postgres(connectionString, { prepare: false, max: 1 });
@@ -199,19 +199,19 @@ const faqs = [
   {
     question: "¿Los perfumes son originales?",
     answer:
-      "Trabajamos con fragancias árabes y de diseñador seleccionadas. Cada producto indica su marca y origen; si tenés dudas sobre una referencia, consultanos por WhatsApp antes de comprar.",
+      "Trabajamos con fragancias árabes y de diseñador seleccionadas. Cada producto indica su marca y origen; si tienes dudas sobre una referencia, consúltanos por WhatsApp antes de comprar.",
     category: "Productos",
   },
   {
     question: "¿Cuál es la diferencia entre un perfume árabe y uno de diseñador?",
     answer:
-      "Los árabes suelen usar oud, ámbar y especias con mayor concentración y permanencia. Los de diseñador responden a casas internacionales y perfiles más conocidos. No hay uno mejor que otro: depende de lo que buscás.",
+      "Los árabes suelen usar oud, ámbar y especias con mayor concentración y permanencia. Los de diseñador responden a casas internacionales y perfiles más conocidos. No hay uno mejor que otro: depende de lo que buscas.",
     category: "Productos",
   },
   {
     question: "¿Cómo elijo una familia olfativa?",
     answer:
-      "Empezá por lo que te gusta oler: cítrico y fresco, floral, amaderado, oriental o dulce. Si no estás seguro, contanos qué perfumes usás y para qué ocasión lo buscás.",
+      "Empieza por lo que te gusta oler: cítrico y fresco, floral, amaderado, oriental o dulce. Si no estás seguro, cuéntanos qué perfumes usas y para qué ocasión los buscas.",
     category: "Productos",
   },
   {
@@ -223,7 +223,7 @@ const faqs = [
   {
     question: "¿Cómo hago un pedido?",
     answer:
-      "Elegí el producto y el tamaño, agregalo al carrito y enviá el pedido por WhatsApp. Te confirmamos disponibilidad, forma de pago y envío antes de cerrar la compra.",
+      "Elige el producto y el tamaño, agrégalo al carrito y envía el pedido por WhatsApp. Te confirmamos disponibilidad, forma de pago y envío antes de cerrar la compra.",
     category: "Pedidos",
   },
   {
@@ -240,7 +240,7 @@ const faqs = [
   {
     question: "¿Puedo cambiar o devolver un producto?",
     answer:
-      "Los cambios y devoluciones se evalúan caso por caso. Escribinos por WhatsApp con tu número de pedido y te indicamos el procedimiento.",
+      "Los cambios y devoluciones se evalúan caso por caso. Escríbenos por WhatsApp con tu número de pedido y te indicamos el procedimiento.",
     category: "Devoluciones",
   },
   {

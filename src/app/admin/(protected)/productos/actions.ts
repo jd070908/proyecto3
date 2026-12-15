@@ -76,7 +76,7 @@ function combineFieldStates(...states: AdminFormState[]): AdminFormState {
 
   return {
     ok: false,
-    error: "Revisá los campos marcados.",
+    error: "Revisa los campos marcados.",
     fieldErrors,
   };
 }
@@ -95,7 +95,7 @@ function invalidProductId(): AdminFormState {
 }
 
 function invalidVersion(): AdminFormState {
-  return { ok: false, error: "La versión enviada no es válida. Recargá la página." };
+  return { ok: false, error: "La versión enviada no es válida. Recarga la página." };
 }
 
 export async function createProductAction(
@@ -319,7 +319,7 @@ export async function deleteVariantAction(
   if (readString(formData, "confirmation") !== "ELIMINAR") {
     return {
       ok: false,
-      error: "Escribí ELIMINAR para confirmar la eliminación.",
+      error: "Escribe ELIMINAR para confirmar la eliminación.",
       fieldErrors: { confirmation: ["La confirmación no coincide."] },
     };
   }
@@ -464,7 +464,7 @@ export async function deleteImageAction(
   if (readString(formData, "confirmation") !== "ELIMINAR") {
     return {
       ok: false,
-      error: "Escribí ELIMINAR para confirmar la eliminación.",
+      error: "Escribe ELIMINAR para confirmar la eliminación.",
       fieldErrors: { confirmation: ["La confirmación no coincide."] },
     };
   }

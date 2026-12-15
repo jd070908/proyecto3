@@ -34,8 +34,8 @@ export default function ContactPage() {
             Hablemos de aroma.
           </h1>
           <p className="mt-8 max-w-xl text-base leading-relaxed text-muted">
-            Contanos qué buscás, para qué ocasión y cuánto querés invertir. La atención es
-            personal y directa por WhatsApp.
+            Cuéntanos qué buscas, para qué ocasión y cuánto quieres invertir. La atención
+            es personal y directa por WhatsApp.
           </p>
 
           <div className="mt-10">
@@ -62,7 +62,7 @@ export default function ContactPage() {
             </p>
             <p className="mt-4 text-sm leading-relaxed text-muted">
               El horario de atención se confirmará próximamente. Mientras tanto,
-              escribinos por WhatsApp y te respondemos lo antes posible.
+              escríbenos por WhatsApp y te respondemos lo antes posible.
             </p>
           </div>
 

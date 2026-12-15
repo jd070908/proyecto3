@@ -90,7 +90,7 @@ export function CartDrawer() {
                 Tu carrito está vacío.
               </p>
               <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted">
-                Explorá el catálogo y agregá el tamaño que prefieras.
+                Explora el catálogo y agrega el tamaño que prefieras.
               </p>
               <div className="mt-7">
                 <ButtonLink href="/catalogo" onClick={closeCart}>
@@ -306,10 +306,10 @@ export function CartDrawer() {
                       : validation.status === "error"
                         ? "No pudimos validar el carrito."
                         : data?.rejected.length
-                          ? "Corregí los ítems marcados antes de continuar."
+                          ? "Corrige los ítems marcados antes de continuar."
                           : data && data.items.length > 0 && !data.whatsappUrl
-                            ? "El checkout por WhatsApp no está configurado. Escribinos desde contacto."
-                            : "Agregá un producto disponible para continuar."}
+                            ? "El checkout por WhatsApp no está configurado. Escríbenos desde contacto."
+                            : "Agrega un producto disponible para continuar."}
                   </p>
                   {data && data.items.length > 0 && !data.whatsappUrl ? (
                     <Link

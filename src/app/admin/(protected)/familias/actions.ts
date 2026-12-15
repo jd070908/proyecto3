@@ -94,7 +94,7 @@ export async function deleteFamilyAction(
   if (readString(formData, "confirmation") !== "ELIMINAR") {
     return {
       ok: false,
-      error: "Escribí ELIMINAR para confirmar la eliminación.",
+      error: "Escribe ELIMINAR para confirmar la eliminación.",
       fieldErrors: { confirmation: ["La confirmación no coincide."] },
     };
   }

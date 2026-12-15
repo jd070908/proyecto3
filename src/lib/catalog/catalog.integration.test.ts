@@ -20,7 +20,7 @@ import {
 const connectionString = process.env.TEST_DATABASE_URL;
 
 if (!connectionString) {
-  throw new Error("TEST_DATABASE_URL no está definida. Agregala en .env.local.");
+  throw new Error("TEST_DATABASE_URL no está definida. Agrégala en .env.local.");
 }
 
 const client = postgres(connectionString, { prepare: false, max: 1 });

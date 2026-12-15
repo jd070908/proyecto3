@@ -50,7 +50,7 @@ const imagePathOrUrl = z
   .max(500, "La URL no puede superar 500 caracteres")
   .refine(
     (value) => value === "" || value.startsWith("/") || value.startsWith("https://"),
-    "Usá una ruta interna (/img/...) o una URL que empiece con https://",
+    "Usa una ruta interna (/img/...) o una URL que empiece con https://",
   );
 
 export const slugSchema = z
@@ -58,7 +58,7 @@ export const slugSchema = z
   .trim()
   .min(2, "El slug debe tener al menos 2 caracteres")
   .max(90, "El slug no puede superar 90 caracteres")
-  .regex(SLUG_PATTERN, "Usá minúsculas, números y guiones (sin espacios ni acentos)");
+  .regex(SLUG_PATTERN, "Usa minúsculas, números y guiones (sin espacios ni acentos)");
 
 export const brandSchema = z.object({
   name: z
@@ -118,17 +118,17 @@ export const productSchema = z.object({
     .min(2, "El nombre debe tener al menos 2 caracteres")
     .max(120, "El nombre no puede superar 120 caracteres"),
   slug: slugSchema,
-  brandId: z.uuid({ error: "Elegí una marca válida" }),
-  familyId: z.uuid({ error: "Elegí una familia olfativa válida" }),
-  type: z.enum(["arabe", "disenador"], { error: "Elegí un tipo válido" }),
+  brandId: z.uuid({ error: "Elige una marca válida" }),
+  familyId: z.uuid({ error: "Elige una familia olfativa válida" }),
+  type: z.enum(["arabe", "disenador"], { error: "Elige un tipo válido" }),
   gender: z
     .enum(["", "femenino", "masculino", "unisex"], {
-      error: "Elegí un género válido",
+      error: "Elige un género válido",
     })
     .transform((value) => (value === "" ? null : value)),
   concentration: z
     .enum(["", "edc", "edt", "edp", "parfum", "extrait"], {
-      error: "Elegí una concentración válida",
+      error: "Elige una concentración válida",
     })
     .transform((value) => (value === "" ? null : value)),
   notesTop: notesSchema,
@@ -145,7 +145,7 @@ export const priceUsdSchema = z
   .string({ error: "El precio es obligatorio" })
   .trim()
   .min(1, "El precio es obligatorio")
-  .regex(/^\d+(?:\.\d{1,2})?$/, "Usá un precio en USD positivo con hasta dos decimales")
+  .regex(/^\d+(?:\.\d{1,2})?$/, "Usa un precio en USD positivo con hasta dos decimales")
   .transform((value) => Math.round(Number(value) * 100))
   .refine((cents) => cents <= 100_000_000, "El precio no puede superar US$ 1.000.000");
 
@@ -173,7 +173,7 @@ export const imageSchema = z.object({
     .max(500, "La URL no puede superar 500 caracteres")
     .refine(
       (value) => value.startsWith("/") || value.startsWith("https://"),
-      "Usá una ruta interna (/img/...) o una URL que empiece con https://",
+      "Usa una ruta interna (/img/...) o una URL que empiece con https://",
     ),
   alt: z
     .string({ error: "El texto alternativo es obligatorio" })
@@ -198,20 +198,20 @@ export function getPublishReadinessError(input: {
   const missingVariant = input.activePricedVariantCount < 1;
 
   if (missingImage && missingVariant) {
-    return "Para publicar necesitás al menos una imagen y una variante activa con precio mayor a 0.";
+    return "Para publicar necesitas al menos una imagen y una variante activa con precio mayor a 0.";
   }
   if (missingImage) {
-    return "Para publicar necesitás al menos una imagen.";
+    return "Para publicar necesitas al menos una imagen.";
   }
   if (missingVariant) {
-    return "Para publicar necesitás al menos una variante activa con precio mayor a 0.";
+    return "Para publicar necesitas al menos una variante activa con precio mayor a 0.";
   }
   return null;
 }
 
 export function getVariantPublishError(activePricedVariantCount: number): string | null {
   if (activePricedVariantCount < 1) {
-    return "El producto está publicado: dejá al menos una variante activa con precio mayor a 0.";
+    return "El producto está publicado: deja al menos una variante activa con precio mayor a 0.";
   }
   return null;
 }

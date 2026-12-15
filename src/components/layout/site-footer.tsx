@@ -52,8 +52,8 @@ export function SiteFooter() {
               Contacto
             </h2>
             <p className="mt-6 max-w-xs text-sm leading-relaxed text-muted">
-              Escribinos y te ayudamos a encontrar una fragancia según tu estilo, la
-              ocasión y las notas que disfrutás.
+              Escríbenos y te ayudamos a encontrar una fragancia según tu estilo, la
+              ocasión y las notas que disfrutas.
             </p>
             <ButtonLink
               href={whatsappUrl ?? "/contacto"}

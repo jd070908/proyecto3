@@ -12,7 +12,7 @@ config({ path: ".env.local" });
 const connectionString = process.env.DATABASE_URL;
 
 if (!connectionString) {
-  throw new Error("DATABASE_URL no está definida. Revisá .env.local.");
+  throw new Error("DATABASE_URL no está definida. Revisa .env.local.");
 }
 
 const databaseUrl: string = connectionString;

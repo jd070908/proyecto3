@@ -171,7 +171,7 @@ export default async function EditProductPage({
             <div className="mt-6 space-y-3">
               {variants.length === 0 ? (
                 <p className="border border-line px-4 py-6 text-sm text-muted">
-                  Este producto no tiene variantes. Agregá una antes de publicarlo.
+                  Este producto no tiene variantes. Agrega una antes de publicarlo.
                 </p>
               ) : (
                 variants.map((variant) => (
@@ -221,7 +221,7 @@ export default async function EditProductPage({
                         <DeleteForm
                           action={deleteVariantAction}
                           hidden={{ id: variant.id, productId: product.id }}
-                          prompt="Escribí ELIMINAR para confirmar la eliminación de esta variante."
+                          prompt="Escribe ELIMINAR para confirmar la eliminación de esta variante."
                           placeholder="ELIMINAR"
                           buttonLabel="Eliminar variante"
                         />
@@ -335,7 +335,7 @@ export default async function EditProductPage({
                       <DeleteForm
                         action={deleteImageAction}
                         hidden={{ id: image.id, productId: product.id }}
-                        prompt="Escribí ELIMINAR para confirmar la eliminación de esta imagen."
+                        prompt="Escribe ELIMINAR para confirmar la eliminación de esta imagen."
                         placeholder="ELIMINAR"
                         buttonLabel="Eliminar imagen"
                       />
@@ -380,7 +380,7 @@ export default async function EditProductPage({
               <DeleteForm
                 action={deleteProductAction}
                 hidden={{ id: product.id }}
-                prompt={`Escribí el slug «${product.slug}» para confirmar la eliminación.`}
+                prompt={`Escribe el slug «${product.slug}» para confirmar la eliminación.`}
                 placeholder={product.slug}
                 buttonLabel="Eliminar producto"
               />

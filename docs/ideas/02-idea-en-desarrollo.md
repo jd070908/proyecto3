@@ -545,6 +545,43 @@
 
 ---
 
+### 2026-12-15 — Tono neutro en la interfaz y la FAQ
+
+**Pedido del desarrollador**
+
+- La aplicación se sentía argentina (voseo y modismos rioplatenses); pasar a un
+  tono más neutral.
+
+**Hecho**
+
+- Se reemplazó el voseo por español neutro con tratamiento de tú en todas las
+  cadenas visibles del sitio público y del panel: “Explora”, “Elige”, “Agrega”,
+  “Escríbenos”, “Cuéntanos”, “Prueba”, “Revisa”, “Vuelve”, “Tienes”, “Puedes”,
+  “Quieres”, “Sabes”, “Buscas”, “Usas”, “Necesitas”, “Escribe ELIMINAR”, etc.
+- Se quitaron modismos: “sin vueltas” → “sin complicaciones”, “acá” → “aquí”,
+  “se parece más a vos” → “se parece más a ti”, “pedile al owner” → “pídele al
+  administrador principal”.
+- Se actualizaron los mensajes de error de API, validaciones del panel, prompts
+  de eliminación, metadatos, legales, estados vacío/error y la FAQ del seed.
+- Se actualizó la respuesta de las 5 preguntas modificadas directamente en la
+  base local y se ejecutó `pnpm db:seed` (idempotente).
+- Se agregó la regla de tono neutro en `AGENTS.md` y en
+  `docs/logs/patrones-diseno.md` para evitar regresiones.
+
+**Verificación**
+
+- Búsqueda en `src/` y `e2e/` sin restos de voseo ni modismos listados.
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (58),
+  `pnpm test:integration` (44), `pnpm build` y `pnpm test:e2e` en producción
+  (34) pasan.
+
+**Pendientes**
+
+- Los mismos pendientes de F6/F7 (horario Q-20, courier Q-22, Umami/Sentry,
+  CSP con nonce, F4.1 y release).
+
+---
+
 ## Registro de cambios de alcance
 
 | Fecha | Cambio | Motivo | Impacto |

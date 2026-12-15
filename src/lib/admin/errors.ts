@@ -79,7 +79,7 @@ export function getPgErrorCode(error: unknown): string | null {
 
 export function toMutationError(
   error: unknown,
-  fallback = "No se pudo completar la operación. Intentá de nuevo.",
+  fallback = "No se pudo completar la operación. Intenta de nuevo.",
 ): MutationResult<never> {
   if (error instanceof DomainError) {
     return {
@@ -104,7 +104,7 @@ export function toMutationError(
       return {
         ok: false,
         code: "validation",
-        message: "Tu sesión ya no es válida. Iniciá sesión de nuevo.",
+        message: "Tu sesión ya no es válida. Inicia sesión de nuevo.",
       };
     }
 
@@ -142,7 +142,7 @@ export function toFieldFormState(error: z.ZodError): AdminFormState {
 
   return {
     ok: false,
-    error: "Revisá los campos marcados.",
+    error: "Revisa los campos marcados.",
     fieldErrors,
   };
 }

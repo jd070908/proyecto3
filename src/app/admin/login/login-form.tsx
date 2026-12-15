@@ -24,7 +24,7 @@ export function LoginForm() {
       });
 
       if (signInError) {
-        setError("Email o contraseña incorrectos. Intentá de nuevo.");
+        setError("Email o contraseña incorrectos. Intenta de nuevo.");
         return;
       }
 
@@ -90,8 +90,8 @@ export function LoginForm() {
       </Button>
 
       <p className="text-xs leading-relaxed text-muted">
-        Acceso exclusivo para administración. Si no tenés cuenta, pedile al owner que te
-        invite.
+        Acceso exclusivo para administración. Si no tienes cuenta, pídele al administrador
+        principal que te invite.
       </p>
     </form>
   );

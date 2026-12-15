@@ -23,7 +23,7 @@ export function brandFields(brand?: {
       type: "text",
       defaultValue: brand?.slug,
       required: true,
-      hint: "Se usa en la URL. Si lo dejás vacío, se genera desde el nombre.",
+      hint: "Se usa en la URL. Si lo dejas vacío, se genera desde el nombre.",
       placeholder: "lattafa",
     },
     {
@@ -57,7 +57,7 @@ export function familyFields(family?: {
       type: "text",
       defaultValue: family?.slug,
       required: true,
-      hint: "Si lo dejás vacío, se genera desde el nombre.",
+      hint: "Si lo dejas vacío, se genera desde el nombre.",
       placeholder: "oriental",
     },
     {
@@ -146,7 +146,7 @@ export function productFields(options: {
       type: "text",
       defaultValue: product?.slug,
       required: true,
-      hint: "Si lo dejás vacío, se genera desde el nombre.",
+      hint: "Si lo dejas vacío, se genera desde el nombre.",
       placeholder: "lattafa-oud-mood",
     },
     {

@@ -55,7 +55,7 @@ async function FaqContent() {
     return (
       <div className="mt-12 border border-line bg-surface p-6 sm:p-8">
         <p className="text-sm leading-relaxed text-muted">
-          Todavía no hay preguntas publicadas. Escribinos por WhatsApp o desde la página
+          Todavía no hay preguntas publicadas. Escríbenos por WhatsApp o desde la página
           de contacto y te respondemos personalmente.
         </p>
         <div className="mt-6">
@@ -116,8 +116,8 @@ export default function FaqPage() {
           Preguntas frecuentes.
         </h1>
         <p className="mt-8 max-w-xl text-base leading-relaxed text-muted">
-          Respuestas sobre productos, pedidos, envíos y devoluciones. Si no encontrás lo
-          que buscás, escribinos por WhatsApp.
+          Respuestas sobre productos, pedidos, envíos y devoluciones. Si no encuentras lo
+          que buscas, escríbenos por WhatsApp.
         </p>
 
         <Suspense fallback={<FaqLoading />}>

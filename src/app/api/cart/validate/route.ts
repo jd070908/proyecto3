@@ -44,7 +44,7 @@ export async function POST(request: Request) {
       return apiError(
         429,
         "rate_limited",
-        "Demasiadas solicitudes. Probá de nuevo en unos segundos.",
+        "Demasiadas solicitudes. Prueba de nuevo en unos segundos.",
         { headers: { "Retry-After": String(rateLimit.retryAfterSeconds) } },
       );
     }
@@ -54,7 +54,7 @@ export async function POST(request: Request) {
       return apiError(
         415,
         "unsupported_media_type",
-        "Enviá el carrito con Content-Type: application/json.",
+        "Envía el carrito con Content-Type: application/json.",
       );
     }
 
@@ -80,7 +80,7 @@ export async function POST(request: Request) {
       return apiError(
         400,
         "validation_error",
-        "Revisá los ítems del carrito.",
+        "Revisa los ítems del carrito.",
         fieldErrors ? { fieldErrors } : undefined,
       );
     }
@@ -95,7 +95,7 @@ export async function POST(request: Request) {
     return apiError(
       500,
       "server_error",
-      "No se pudo validar el carrito. Intentá de nuevo.",
+      "No se pudo validar el carrito. Intenta de nuevo.",
     );
   }
 }

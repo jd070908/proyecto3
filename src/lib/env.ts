@@ -32,7 +32,7 @@ const parsed = publicEnvSchema.safeParse({
 
 if (!parsed.success) {
   throw new Error(
-    `Entorno público inválido:\n${z.prettifyError(parsed.error)}\nRevisá .env.example.`,
+    `Entorno público inválido:\n${z.prettifyError(parsed.error)}\nRevisa .env.example.`,
   );
 }
 
