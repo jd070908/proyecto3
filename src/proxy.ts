@@ -1,8 +1,7 @@
-import { and, eq } from "drizzle-orm";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { db } from "@/db/client";
-import { products } from "@/db/schema";
+import { isPublishedProductSlug } from "@/lib/catalog/queries";
 import { siteConfig } from "@/lib/site";
 
 function notFoundHtml(): string {
@@ -102,12 +101,7 @@ export async function proxy(request: NextRequest) {
   let exists = false;
   if (slug) {
     try {
-      const [product] = await db
-        .select({ id: products.id })
-        .from(products)
-        .where(and(eq(products.slug, slug), eq(products.status, "published")))
-        .limit(1);
-      exists = Boolean(product);
+      exists = await isPublishedProductSlug(db, slug);
     } catch {
       return NextResponse.next();
     }

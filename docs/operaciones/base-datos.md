@@ -92,9 +92,15 @@ Reglas:
   `CHECK`/defaults en la base.
 - El owner inicial se crea con `pnpm db:seed` y las variables `SEED_ADMIN_*`.
 - `/admin` redirige a `/admin/login` sin sesión y está marcado `noindex`.
-- Rate limit: Better Auth aplica en producción un límite por defecto de 3
-  intentos de login cada 10 s por IP. En Playwright se desactiva solo para la
-  suite con `AUTH_E2E_DISABLE_RATE_LIMIT=1`; no usar esa variable en producción.
+- Cookies de sesión con `HttpOnly`, `SameSite=Lax`, `Path=/` y `Secure` bajo
+  HTTPS; prefijo `sesgo-perfum`. `document.cookie` no puede leerlas.
+- Rate limit: wrapper de aplicación 20 req/60 s por IP en `/api/auth/*` y reglas
+  Better Auth (login 5/60 s; registro/cambios sensibles 3/60 s). El bypass de
+  Playwright solo se honra con `APP_ENV=test` y `AUTH_E2E_DISABLE_RATE_LIMIT=1`;
+  no usar esa bandera en producción.
+- `src/db/client.ts`, `src/lib/env.server.ts`, `src/lib/auth.ts` y
+  `src/lib/session.ts` son `server-only`; las consultas se agrupan en módulos de
+  dominio (`src/db/health.ts`, `src/lib/*/queries.ts`, `src/lib/admin/*`).
 
 ## Caché y datos públicos
 
@@ -103,8 +109,8 @@ Reglas:
 - La ficha `/perfumes/[slug]` y `/sitemap.xml` usan `use cache` con
   `cacheLife("hours")` y `cacheTag("catalog")`. Las Server Actions de admin
   llaman a `updateTag("catalog")` tras cada mutación exitosa.
-- `src/proxy.ts` consulta la base para devolver 404 HTTP real en slugs no
-  publicados/inexistentes.
+- `src/proxy.ts` consulta la base a través de `isPublishedProductSlug` para
+  devolver 404 HTTP real en slugs no publicados/inexistentes.
 
 ## Tests
 

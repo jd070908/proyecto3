@@ -52,7 +52,20 @@ local/test y solo las lee `pnpm db:seed`.
 
 - Si la base falla: 503 `{ "ok": false, "error": { "code": "server_error", "message": "La base de datos no está disponible." } }`.
 - No expone versiones, hosts, credenciales ni stack traces.
+- Rate limit por IP hasheada: **30 requests / 60 s** (`bucket: health`);
+  responde 429 con `Retry-After` y `Cache-Control: no-store`.
 - Uso: smoke tests post-deploy y monitoreo de uptime (F6/F7).
+
+### `/api/auth/*`
+
+- Proxy de Better Auth (`toNextJsHandler`) envuelto por rate limit de
+  aplicación: **20 requests / 60 s por IP** (`bucket: auth`) con Upstash REST o
+  fallback en memoria.
+- Better Auth aplica además reglas propias: login `5/60 s`, registro y cambios
+  sensibles `3/60 s`. El bypass de Playwright solo funciona con `APP_ENV=test`
+  y `AUTH_E2E_DISABLE_RATE_LIMIT=1`.
+- Cookies de sesión: `HttpOnly`, `SameSite=Lax`, `Path=/` y `Secure` cuando el
+  `baseURL` es HTTPS; prefijo `sesgo-perfum`. Registro público deshabilitado.
 
 ### `POST /api/cart/validate`
 
@@ -124,28 +137,47 @@ Todas las respuestas llevan `Cache-Control: no-store` y
 
 ## 3. Rate limit
 
-- Local/test/desarrollo: fallback en memoria (`createMemoryRateLimiter`), sin
-  dependencias externas.
+- Local/test/desarrollo: fallback en memoria (`createMemoryRateLimiter`), con
+  tope de 10.000 claves y purga de entradas vencidas; sin dependencias externas.
 - Preview/staging/producción: configurar `UPSTASH_REDIS_REST_URL` y
   `UPSTASH_REDIS_REST_TOKEN`. La clave es
   `rl:<bucket>:<sha256(ip).slice(32)>`; no se guarda la IP en claro.
 - Si Upstash falla o no está configurado, la API no se cae: usa el limitador en
   memoria (en serverless esto limita por instancia; por eso en producción se
   requiere Upstash).
-- Para ajustar límites: `RATE_LIMIT_RULE` en
-  `src/app/api/cart/validate/route.ts`.
+- Reglas centralizadas en `src/lib/api/rate-limit-rules.ts`:
+  - `cart-validate`: 30 req / 60 s.
+  - `health`: 30 req / 60 s.
+  - `auth`: 20 req / 60 s; Better Auth suma login 5/60 s y cambios sensibles
+    3/60 s.
+- IP: se priorizan `x-vercel-forwarded-for`, `x-real-ip` y `x-forwarded-for`
+  (en Vercel la plataforma sobrescribe esos encabezados) y se valida el formato
+  antes de hashear.
+- Todas las respuestas 429 incluyen `Retry-After`; `cart/validate` y `health`
+  usan el contrato uniforme con `Cache-Control: no-store`.
 
 ## 4. Seguridad
 
 - Headers globales (`next.config.ts`): `X-Content-Type-Options: nosniff`,
   `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`,
-  `Permissions-Policy` (cámara/micrófono/geolocalización deshabilitados),
-  `Content-Security-Policy: frame-ancestors 'none'` y sin `X-Powered-By`.
+  `X-DNS-Prefetch-Control: off`, `X-Permitted-Cross-Domain-Policies: none`,
+  `Cross-Origin-Opener-Policy: same-origin`,
+  `Cross-Origin-Resource-Policy: same-origin`, `Permissions-Policy`
+  (cámara/micrófono/geolocalización/pago/usb deshabilitados),
+  `Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'`
+  y sin `X-Powered-By`. HSTS se agrega solo en producción de Vercel.
 - No hay CORS abierto ni credenciales en la API de carrito.
 - Los precios/nombres salen siempre de la base, nunca del cliente.
 - Los logs de error no incluyen cuerpos del carrito ni datos personales.
-- Pendiente F6: CSP completa con nonce y rate limit de login/contacto con
-  Upstash.
+- Base de datos y auth solo en módulos `server-only`; las consultas se agrupan
+  en `src/lib/*/queries.ts`, `src/lib/admin/*`, `src/db/health.ts` y
+  `src/lib/cart/validate.ts`. No hay endpoint que exponga tablas ni esquema.
+- En producción/staging, `BETTER_AUTH_URL` y `NEXT_PUBLIC_SITE_URL` deben usar
+  `https://` y no apuntar a localhost (validado por Zod al arranque).
+- Auditoría completa y riesgos residuales: [seguridad.md](seguridad.md),
+  [ADR-0007](../adr/0007-endurecimiento-seguridad.md).
+- Pendiente F6/F7: CSP completa con nonce, Sentry y configuración real de
+  Upstash en producción/staging.
 
 ## 5. Verificación por entorno
 

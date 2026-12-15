@@ -39,6 +39,7 @@
 | Carrito | `storage.test.ts` | `validate.integration.test.ts` | `e2e/cart.spec.ts` | axe drawer | — |
 | API/entornos | `rate-limit.test.ts` | `validate.integration.test.ts` | `e2e/api.spec.ts` | — | — |
 | Legal/FAQ pública | `jsonld.test.ts` | `faq.integration.test.ts` | `e2e/legal.spec.ts`, `e2e/faq.spec.ts` | axe legales/FAQ | — |
+| Seguridad | `rate-limit.test.ts`, `schemas.test.ts` | `catalog.integration.test.ts` (payloads SQL) | `e2e/security.spec.ts` (secretos, cookies, rate limit, 404) + `e2e/api.spec.ts` | headers y sesión | Auditoría en `docs/operaciones/seguridad.md` |
 
 ## 3. Unit tests
 

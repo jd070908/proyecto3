@@ -1,14 +1,14 @@
 import { z } from "zod";
 
 import { db } from "@/db/client";
-import { apiError, apiOk, methodNotAllowed } from "@/lib/api/response";
 import { consumeRateLimit, extractClientIp } from "@/lib/api/rate-limit";
+import { CART_VALIDATE_RATE_LIMIT } from "@/lib/api/rate-limit-rules";
+import { apiError, apiOk, apiRateLimited, methodNotAllowed } from "@/lib/api/response";
 import { cartValidateRequestSchema } from "@/lib/cart/schema";
 import { validateCart } from "@/lib/cart/validate";
 import { siteConfig } from "@/lib/site";
 
 const MAX_BODY_BYTES = 10_000;
-const RATE_LIMIT_RULE = { windowMs: 60_000, max: 30 };
 
 function fieldErrorsFromZod(error: z.ZodError): Record<string, string[]> | undefined {
   const flat = z.flattenError(error).fieldErrors;
@@ -37,20 +37,18 @@ export async function POST(request: Request) {
     const rateLimit = await consumeRateLimit({
       bucket: "cart-validate",
       clientIp: extractClientIp(request.headers),
-      rule: RATE_LIMIT_RULE,
+      rule: CART_VALIDATE_RATE_LIMIT,
     });
 
     if (!rateLimit.allowed) {
-      return apiError(
-        429,
-        "rate_limited",
-        "Demasiadas solicitudes. Prueba de nuevo en unos segundos.",
-        { headers: { "Retry-After": String(rateLimit.retryAfterSeconds) } },
-      );
+      return apiRateLimited(rateLimit.retryAfterSeconds);
     }
 
-    const contentType = request.headers.get("content-type") ?? "";
-    if (!contentType.toLowerCase().startsWith("application/json")) {
+    const mediaType = (request.headers.get("content-type") ?? "")
+      .split(";")[0]
+      ?.trim()
+      .toLowerCase();
+    if (mediaType !== "application/json") {
       return apiError(
         415,
         "unsupported_media_type",
@@ -58,8 +56,17 @@ export async function POST(request: Request) {
       );
     }
 
+    const declaredLength = Number(request.headers.get("content-length") ?? "");
+    if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
+      return apiError(
+        413,
+        "payload_too_large",
+        "El carrito enviado es demasiado grande.",
+      );
+    }
+
     const rawBody = await request.text();
-    if (rawBody.length > MAX_BODY_BYTES) {
+    if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
       return apiError(
         413,
         "payload_too_large",
