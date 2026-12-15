@@ -1,11 +1,13 @@
 # Arquitectura — SESGO PERFUM
 
 - **Propósito:** explicar cómo está organizada la aplicación y por qué.
-- **Alcance:** código hasta F4 (catálogo público y admin CRUD).
+- **Alcance:** código hasta F6 y hardening de seguridad/F7 parcial.
 - **Dueño:** desarrollador + IA.
 - **Fuentes:** [ADR-0001](../../adr/0001-stack.md),
   [ADR-0004](../../adr/0004-catalogo-publico-cache-busqueda.md),
   [ADR-0005](../../adr/0005-ajustes-arquitectura-f3-f4.md),
+  [ADR-0006](../../adr/0006-api-entornos-y-validacion-carrito.md),
+  [ADR-0007](../../adr/0007-endurecimiento-seguridad.md),
   [patrones](../../logs/patrones-diseno.md).
 
 ## Stack implementado
@@ -16,9 +18,9 @@
 | UI | React 19.3.1, TypeScript strict, Tailwind CSS 4, componentes propios |
 | Datos | PostgreSQL 16 local / Neon; Drizzle ORM + drizzle-kit |
 | Auth | Better Auth 1.7 con `user`/`session`/`account`/`verification` |
-| Tests | Vitest + Testing Library, Playwright + axe; `@lhci/cli` disponible para F7 |
-| Imágenes | `next/image`; F3/F4 con placeholders/metadatos; UploadThing en F4.1 |
-| CI | GitHub Actions (quality, e2e, gitleaks) |
+| Tests | Vitest + Testing Library, Playwright + axe, Lighthouse CI (`pnpm test:lighthouse`) |
+| Imágenes | `next/image`; demo locales en `public/img/`; UploadThing en F4.1 |
+| CI | GitHub Actions (quality + audit, lighthouse, e2e, gitleaks) + Dependabot semanal |
 
 ## Estructura
 
@@ -117,7 +119,13 @@ src/
 - Sin dependencias de formularios ni Radix mientras no sean necesarias
   (ADR-0005).
 - **F5:** carrito, `/api/cart/validate`, `/api/health`, rate limit multi-entorno,
-  headers de seguridad básicos; F6 completa CSP/legal/FAQ/analítica.
+  headers de seguridad básicos.
+- **F6:** FAQ pública desde DB con `FAQPage`, legales informativos, contacto y
+  pagos, Umami condicional, headers/HSTS; CSP completa con nonce pendiente.
+- **Seguridad (ADR-0007):** rate limit en health/cart/auth con Upstash o
+  memoria acotada; cookies `HttpOnly`/`SameSite=Lax`/`Secure`; módulos
+  `server-only` para DB, env, auth y sesión; validación estricta de URLs de
+  imagen y body; headers COOP/CORP/CSP parcial.
 - **F4.1:** UploadThing y hosts de imagen permitidos.
 
 ## Apéndice F5 — carrito y API
@@ -128,8 +136,12 @@ src/
   `CartButton` (contador) y `CartDrawer` (`<dialog>`, cantidades, rechazos,
   checkout).
 - `src/lib/api/`: `app-environment`, `environment`, `rate-limit(-core)`,
-  `response` (contrato `apiOk`/`apiError`).
+  `rate-limit-rules`, `response` (contrato `apiOk`/`apiError`/`apiRateLimited`).
+- `src/db/health.ts`: chequeo de conectividad modular (`checkDatabaseConnection`).
+- `src/lib/catalog/queries.ts`: `isPublishedProductSlug` usado por el proxy.
 - `src/app/api/cart/validate/route.ts`: POST validado + rate limit;
-  `src/app/api/health/route.ts`: health dinámico.
-- `next.config.ts`: headers básicos de seguridad y `poweredByHeader: false`.
-- Runbook: [api.md](../../operaciones/api.md).
+  `src/app/api/health/route.ts`: health dinámico + rate limit;
+  `src/app/api/auth/[...all]/route.ts`: wrapper de rate limit sobre Better Auth.
+- `next.config.ts`: headers de seguridad y `poweredByHeader: false`.
+- Runbook: [api.md](../../operaciones/api.md) y
+  [seguridad.md](../../operaciones/seguridad.md).

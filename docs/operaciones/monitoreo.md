@@ -38,6 +38,8 @@
   sin datos personales.
 - **Umami:** cargar `NEXT_PUBLIC_UMAMI_WEBSITE_ID` y `NEXT_PUBLIC_UMAMI_SRC`
   (https). Sin website ID no se carga script.
+- Dependabot semanal configurado en `.github/dependabot.yml` (npm y GitHub
+  Actions) y `pnpm audit --prod --audit-level=high` en CI.
 - Los secretos se cargan desde el panel del proveedor; nunca en el repo.
 
 ## 3. Rutina operativa

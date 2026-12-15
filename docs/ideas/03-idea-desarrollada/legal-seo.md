@@ -49,4 +49,5 @@
 - **Revisión legal profesional** recomendada antes de escalar; los textos son
   informativos.
 - **F4.1:** subida real de imágenes a UploadThing.
-- **F7:** Lighthouse CI, ZAP, staging, backups y release (dominio Q-10).
+- **F7:** staging, ZAP baseline, UAT y release (dominio Q-10/credenciales);
+  Lighthouse CI y runbooks ya están listos.

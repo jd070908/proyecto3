@@ -30,6 +30,8 @@ presupuestos medidos en móvil 4G simulado.
 - `.lighthouserc.json` y `scripts/check-lighthouse-budgets.mjs`.
 - `package.json`: script `test:lighthouse`.
 - `.github/workflows/ci.yml`: step `pnpm audit` y job `lighthouse`.
+- `.github/dependabot.yml`: actualizaciones semanales agrupadas de npm y
+  GitHub Actions.
 - Runbooks: `deploy.md`, `backups.md`, `incidentes.md`, `monitoreo.md`.
 - `docs/operaciones/seguridad.md`: sección de ZAP baseline.
 - `pnpm test:lighthouse` local (Chromium headless de Playwright):
