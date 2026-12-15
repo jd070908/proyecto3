@@ -182,12 +182,43 @@ export async function createTestProduct(input: {
   });
 }
 
+export async function createTestFaq(input?: {
+  question?: string;
+  answer?: string;
+  category?: string | null;
+  position?: number;
+  isPublished?: boolean;
+}): Promise<{ id: string; question: string }> {
+  const suffix = uniqueSuffix();
+  const question = input?.question ?? `¿Pregunta demo ${suffix}?`;
+  const answer = input?.answer ?? "Respuesta de demostración para pruebas e2e.";
+
+  return withDb(async (db) => {
+    const [faq] = await db
+      .insert(schema.faqs)
+      .values({
+        question,
+        answer,
+        category: input?.category ?? "Productos",
+        position: input?.position ?? 50,
+        isPublished: input?.isPublished ?? true,
+      })
+      .returning({ id: schema.faqs.id, question: schema.faqs.question });
+
+    return faq;
+  });
+}
+
 export async function cleanupCatalogFixtures(input: {
   productIds?: string[];
   brandIds?: string[];
   familyIds?: string[];
+  faqIds?: string[];
 }): Promise<void> {
   await withDb(async (db) => {
+    if (input.faqIds && input.faqIds.length > 0) {
+      await db.delete(schema.faqs).where(inArray(schema.faqs.id, input.faqIds));
+    }
     if (input.productIds && input.productIds.length > 0) {
       await db
         .delete(schema.products)

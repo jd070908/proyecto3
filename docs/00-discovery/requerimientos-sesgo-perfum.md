@@ -340,7 +340,7 @@ requisito. Resumen:
 | CRUD perfumes | `schemas.test.ts` | `admin.integration.test.ts` | `admin-crud.spec.ts` | Sí |
 | Admin usuarios | Roles | Invitación/desactivación | `admin-users.spec.ts` | Sí (futuro) |
 | Imágenes | `schemas.test.ts` | metadatos/orden/principal | `admin-crud.spec.ts` | — |
-| FAQ | `schemas.test.ts` | CRUD + publicación | `admin-crud.spec.ts` | Sí (pública F6) |
+| FAQ | `schemas.test.ts` | CRUD + publicación + `faq.integration.test.ts` | `admin-crud.spec.ts`, `faq.spec.ts` | Sí |
 | SEO | `jsonld.test.ts` | sitemap entries | `seo.spec.ts` | — |
 | Legal | — | — | `home.spec.ts` (enlaces) | Sí (F6 definitivo) |
 
@@ -385,7 +385,7 @@ squash merge, release etiquetado. **Nunca se commitea en `main`.**
 | **F4** | Catálogo público, filtros, búsqueda, ficha, SEO, 404 y JSON-LD | E2E catálogo + ficha + SEO + axe | ✅ |
 | **F4.1** | Subida real de imágenes (UploadThing), hosts permitidos y optimización | Validación de MIME/tamaño, alt, reorden y principal en producción | ⚪ Bloqueada por `UPLOADTHING_TOKEN` y fotos reales |
 | **F5** | Carrito, validación, WhatsApp, API de salud y entornos | E2E compra + unit mensaje + integración de validación | ✅ (datos reales de número/pago por confirmar) |
-| **F6** | Legal, FAQ pública, contacto, analítica, headers completos | Revisión legal + a11y | ⚪ Parcialmente bloqueada por Q-09/Q-15/Q-16/Q-22/Q-23/Q-27 |
+| **F6** | Legal, FAQ pública, contacto, analítica, headers completos | Revisión legal + a11y | 🟡 Parcial: FAQ pública/JSON-LD, contacto con número demo, headers básicos/HSTS y Umami condicional listos; faltan Q-09/Q-15/Q-16/Q-22/Q-23/Q-27 y CSP con nonce/Sentry |
 | **F7** | QA, staging, carga, seguridad, release | UAT aprobado, merge a `main` | ⚪ Pendiente (dominio Q-10) |
 
 > **Cambio de plan 2026-12-14:** la subida real de imágenes se separa en F4.1

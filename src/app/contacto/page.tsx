@@ -60,8 +60,8 @@ export default function ContactPage() {
               Horario
             </p>
             <p className="mt-4 text-sm leading-relaxed text-muted">
-              Lunes a sábado. Las consultas recibidas fuera de horario se responden al día
-              siguiente.
+              El horario de atención se confirmará próximamente. Mientras tanto,
+              escribinos por WhatsApp y te respondemos lo antes posible.
             </p>
           </div>
         </div>

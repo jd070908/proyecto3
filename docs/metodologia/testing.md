@@ -1,4 +1,4 @@
-# Sistema de testing — SESGO PERFUM
+﻿# Sistema de testing — SESGO PERFUM
 
 - **Objetivo:** cada feature tiene tests propios y evidencia verificable antes de
   integrarse. Nada se mergea “porque funciona en mi máquina”.
@@ -62,7 +62,8 @@
 - `FilterBar`: selección múltiple, limpiar, estado activo, teclado.
 - `CartDrawer`: abrir/cerrar con teclado, foco atrapado, total, vacío.
 - `ProductForm`: errores de validación, submit deshabilitado, conflicto 409.
-- `FaqAccordion`: expandir/colapsar, `aria-expanded`.
+- Acordeón de FAQ pública (nativo `<details>/<summary>` de `/faq`):
+  expandir/colapsar, teclado y `FAQPage`; cubierto por e2e y axe.
 - `EmptyState` / `ErrorState`: mensajes y acciones.
 
 Se usa **Testing Library** con consultas por rol/texto, no por clases CSS.
@@ -112,7 +113,7 @@ Configuración:
   está levantado).
 - El webServer de Playwright recibe `AUTH_E2E_DISABLE_RATE_LIMIT=1` para evitar
   el límite de 3 logins/10 s de Better Auth con workers en paralelo, y
-  `NEXT_PUBLIC_WHATSAPP_PHONE=584120000000` (número exclusivo de prueba) para
+  `NEXT_PUBLIC_WHATSAPP_PHONE=584249732967` (número exclusivo de prueba) para
   poder verificar el checkout `wa.me`; producción usa el límite y el número
   reales.
 - `e2e/global-setup.ts` crea el owner `e2e-owner@sesgo.test`; no usa el email
@@ -130,7 +131,7 @@ Configuración:
   fichas no prerenderizadas deben filtrarse por `visible: true` (ERR-032).
 - Sin llamadas reales a WhatsApp: se valida la URL `wa.me` generada por el
   servidor; Playwright inicia el webServer con `NEXT_PUBLIC_WHATSAPP_PHONE` de
-  prueba (`584120000000`) y producción usa el número real. Si se corre contra un
+  prueba (`584249732967`) y producción usa el número real. Si se corre contra un
   server ya levantado, el enlace depende de su entorno.
 - Sin llamadas reales a UploadThing en CI: F4 usa placeholders/metadatos; F4.1
   definirá adapter fake o storage local si aplica.

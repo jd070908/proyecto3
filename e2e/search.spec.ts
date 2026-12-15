@@ -27,15 +27,19 @@ test.describe("búsqueda del catálogo", () => {
 
       await expect(page).toHaveURL(/[?&]q=/);
       await expect(page).toHaveURL(new RegExp(`marca=${brand.slug}`));
-      await expect(page.getByTestId("product-card")).toHaveCount(1);
-      await expect(page.getByText(product.name)).toBeVisible();
+      await expect(
+        page.getByTestId("product-card").filter({ visible: true }),
+      ).toHaveCount(1);
+      await expect(page.getByText(product.name).filter({ visible: true })).toBeVisible();
 
       const formByBrand = page.locator('form[aria-label="Filtrar catálogo"]:visible');
       await formByBrand.getByLabel("Buscar").fill(brand.name.toLowerCase());
       await formByBrand.getByRole("button", { name: "Aplicar filtros" }).click();
 
-      await expect(page.getByTestId("product-card")).toHaveCount(1);
-      await expect(page.getByText(product.name)).toBeVisible();
+      await expect(
+        page.getByTestId("product-card").filter({ visible: true }),
+      ).toHaveCount(1);
+      await expect(page.getByText(product.name).filter({ visible: true })).toBeVisible();
     } finally {
       await cleanupCatalogFixtures({
         productIds: [product.id],

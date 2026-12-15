@@ -13,6 +13,7 @@ docs/
 │   ├── preguntas-abiertas.md
 │   ├── stack-propuesto.md
 │   ├── modelo-datos.md
+│   ├── catalogo-demo.md   Fragancias demo de IMG/, notas y fuentes
 │   └── activos-imagenes.md
 ├── metodologia/           Cómo trabajamos
 │   ├── odd.md

@@ -1,4 +1,4 @@
-import { defineConfig, devices } from "@playwright/test";
+﻿import { defineConfig, devices } from "@playwright/test";
 
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
 
@@ -40,7 +40,7 @@ export default defineConfig({
       ...serverEnv,
       AUTH_E2E_DISABLE_RATE_LIMIT: "1",
       // Número exclusivo de pruebas; producción usa el valor real del deploy.
-      NEXT_PUBLIC_WHATSAPP_PHONE: "584120000000",
+      NEXT_PUBLIC_WHATSAPP_PHONE: "584249732967",
     },
   },
 });

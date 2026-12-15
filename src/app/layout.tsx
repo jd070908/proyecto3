@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Manrope } from "next/font/google";
+import Script from "next/script";
 
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { CartProvider } from "@/components/cart/cart-provider";
+import { publicEnv } from "@/lib/env";
 import { siteConfig } from "@/lib/site";
 
 import "./globals.css";
@@ -98,6 +100,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SiteFooter />
           <CartDrawer />
         </CartProvider>
+        {publicEnv.NEXT_PUBLIC_UMAMI_WEBSITE_ID && publicEnv.NEXT_PUBLIC_UMAMI_SRC ? (
+          <Script
+            defer
+            src={publicEnv.NEXT_PUBLIC_UMAMI_SRC}
+            data-website-id={publicEnv.NEXT_PUBLIC_UMAMI_WEBSITE_ID}
+            strategy="afterInteractive"
+          />
+        ) : null}
       </body>
     </html>
   );

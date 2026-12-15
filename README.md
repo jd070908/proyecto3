@@ -3,15 +3,16 @@
 Tienda online de perfumería (árabe y de diseñador) con catálogo filtrable, carrito y
 checkout por WhatsApp, y un panel de administración separado del acceso público.
 
-> **Estado actual: F5 completada.** El panel `/admin` gestiona marcas,
-> familias, productos (variantes e imágenes como metadatos), FAQ y auditoría; el
-> catálogo público `/catalogo` y la ficha `/perfumes/[slug]` tienen filtros,
-> búsqueda, paginación, SEO, JSON-LD y 404 HTTP real; el carrito persiste en el
-> navegador, valida precios/stock en `POST /api/cart/validate` y abre WhatsApp
-> con un mensaje canónico; `/api/health` y el rate limit funcionan por entorno.
-> Siguientes: F4.1 (subida real de imágenes, bloqueada por token), F6 (legal,
-> FAQ pública, analítica, CSP completa) y F7 (QA y release). La documentación es
-> la fuente de verdad del proyecto.
+> **Estado actual: F5 completada y F6 parcial.** El panel `/admin` gestiona
+> marcas, familias, productos, FAQ y auditoría; el catálogo público
+> `/catalogo` y la ficha `/perfumes/[slug]` tienen filtros, búsqueda,
+> paginación, SEO, JSON-LD y 404 HTTP real; el carrito valida en
+> `POST /api/cart/validate` y abre WhatsApp con el número demo
+> `584249732967`; `/faq` pública lee la base con `FAQPage`; `/api/health`,
+> headers básicos y Umami condicional están listos. El catálogo demo usa las 5
+> fragancias de `IMG/` (ver `docs/00-discovery/catalogo-demo.md`). Pendientes:
+> legales/horario/pagos (datos del negocio), F4.1 (UploadThing), CSP completa y
+> F7 (QA/release). La documentación es la fuente de verdad del proyecto.
 
 ## Inicio rápido
 
@@ -39,6 +40,7 @@ pnpm test:e2e
 | [Requisitos](docs/00-discovery/requerimientos-sesgo-perfum.md) | Alcance, RF, RNF y fases                              |
 | [Preguntas abiertas](docs/00-discovery/preguntas-abiertas.md)  | Decisiones pendientes del desarrollador               |
 | [Modelo de datos](docs/00-discovery/modelo-datos.md)           | Entidades, invariantes ACID, índices y migraciones    |
+| [Catálogo demo](docs/00-discovery/catalogo-demo.md)            | Fragancias de `IMG/`, notas investigadas y fuentes    |
 | [Features y trazabilidad](docs/features/README.md)             | RF → implementación → tests por fase                  |
 | [Bitácora](docs/ideas/02-idea-en-desarrollo.md)                | Qué se hizo, decisiones, bloqueos y siguiente paso    |
 | [ADRs](docs/adr/README.md)                                     | Decisiones de arquitectura (stack, diseño, catálogo)  |

@@ -491,6 +491,46 @@
   ignorado por ESLint; correr `pnpm lint` después de una ejecución e2e antes de
   commitear.
 
+### ERR-034 — FAQ pública cacheada no reflejaba fixtures insertados directo en DB
+- **Fecha:** 2026-12-15
+- **Fase:** F6
+- **Estado:** corregido
+- **Patrón:** servir `/faq` con `getCachedPublishedFaqs` (`"use cache"`) y
+  insertar preguntas de prueba directo en Postgres sin pasar por el panel.
+- **Síntoma:** en el build de producción las preguntas nuevas no aparecían en
+  `/faq`; dos e2e fallaban esperando los fixtures publicados.
+- **Causa raíz:** `/faq` quedaba prerenderizada con la caché de `use cache`; la
+  invalidación por etiqueta `catalog` solo ocurría al mutar desde Server
+  Actions. Los fixtures e2e no ejecutan esas acciones.
+- **Fix:** `/faq` lee `listPublishedFaqs(db)` en cada request dentro de
+  `<Suspense>` (igual que el listado del catálogo); se eliminó
+  `src/lib/faq/cached.ts`. El JSON-LD `FAQPage` se mantiene y las acciones
+  admin siguen invalidando `catalog` para ficha y sitemap.
+- **Prevención:** si un dato público es pequeño y se edita desde el panel sin
+  requisito de caché, leerlo dinámicamente detrás de `<Suspense>`; si se cachea,
+  los tests deben mutar por la Server Action o invalidar la etiqueta.
+
+### ERR-035 — Locators estrictos duplicados en e2e de catálogo y FAQ (PPR/Suspense)
+- **Fecha:** 2026-12-15
+- **Fase:** F6
+- **Estado:** corregido
+- **Patrón:** usar `getByTestId("catalog-count")`, `getByText(nombre)` o
+  `locator("details")` sin filtrar por visibles al navegar o esperar contenido
+  de páginas con PPR/Suspense.
+- **Síntoma:** Playwright fallaba por `strict mode violation` con dos nodos
+  para el mismo contador, producto o pregunta; uno estaba oculto y el snapshot
+  accesible mostraba uno solo. En `admin-crud` el botón de guardar dejaba el
+  DOM anterior mientras la nueva FAQ todavía se renderizaba.
+- **Causa raíz:** el streaming PPR y las transiciones de Next conservan
+  temporalmente el DOM anterior oculto mientras llega el nuevo contenido.
+- **Fix:** aplicar `.filter({ visible: true })` en los locators de contadores,
+  tarjetas, nombres de producto y preguntas de FAQ; en filtros se reutiliza el
+  locator filtrado para las siguientes aserciones. Se actualizó el comentario
+  del test de admin que ya documentaba el patrón.
+- **Prevención:** es la reaparición de ERR-032 en catálogo/FAQ; cualquier
+  locator de texto o `data-testid` en una vista con PPR/Suspense debe filtrar
+  visibles y evitar `.first()` como solución permanente.
+
 ## Checklist antes de cada commit
 
 - [ ] No hay secretos ni `.env` en el diff.

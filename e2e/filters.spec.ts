@@ -47,10 +47,17 @@ test.describe("filtros del catálogo", () => {
 
       await expect(page).toHaveURL(new RegExp(`marca=${brand.slug}`));
       await expect(page).toHaveURL(/tipo=arabe/);
-      await expect(page.getByTestId("catalog-count")).toContainText("2 perfumes");
-      await expect(page.getByText("Árabe oriental filtros")).toBeVisible();
-      await expect(page.getByText("Árabe fresco filtros")).toBeVisible();
-      await expect(page.getByText("Diseñador oriental filtros")).toHaveCount(0);
+      const firstCount = page.getByTestId("catalog-count").filter({ visible: true });
+      await expect(firstCount).toContainText("2 perfumes");
+      await expect(
+        page.getByText("Árabe oriental filtros").filter({ visible: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByText("Árabe fresco filtros").filter({ visible: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByText("Diseñador oriental filtros").filter({ visible: true }),
+      ).toHaveCount(0);
 
       const secondForm = page.locator('form[aria-label="Filtrar catálogo"]:visible');
       await secondForm
@@ -60,9 +67,13 @@ test.describe("filtros del catálogo", () => {
 
       await expect(page).toHaveURL(new RegExp(`familia=${oriental.slug}`));
       await expect(page).toHaveURL(/tipo=arabe/);
-      await expect(page.getByTestId("catalog-count")).toContainText("1 perfume");
-      await expect(page.getByText("Árabe oriental filtros")).toBeVisible();
-      await expect(page.getByText("Árabe fresco filtros")).toHaveCount(0);
+      await expect(firstCount).toContainText("1 perfume");
+      await expect(
+        page.getByText("Árabe oriental filtros").filter({ visible: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByText("Árabe fresco filtros").filter({ visible: true }),
+      ).toHaveCount(0);
 
       const thirdForm = page.locator('form[aria-label="Filtrar catálogo"]:visible');
       await thirdForm.getByRole("link", { name: "Limpiar" }).click();
@@ -71,9 +82,15 @@ test.describe("filtros del catálogo", () => {
       await expect(page.getByLabel("Marca")).toHaveValue("");
       await expect(page.getByLabel("Tipo")).toHaveValue("");
       await expect(page.getByLabel("Familia olfativa")).toHaveValue("");
-      await expect(page.getByText(arabeOriental.name)).toBeVisible();
-      await expect(page.getByText(arabeFresca.name)).toBeVisible();
-      await expect(page.getByText(disenadorOriental.name)).toBeVisible();
+      await expect(
+        page.getByText(arabeOriental.name).filter({ visible: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByText(arabeFresca.name).filter({ visible: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByText(disenadorOriental.name).filter({ visible: true }),
+      ).toBeVisible();
     } finally {
       await cleanupCatalogFixtures({
         productIds: [arabeOriental.id, arabeFresca.id, disenadorOriental.id],
@@ -91,9 +108,13 @@ test.describe("filtros del catálogo", () => {
     try {
       await page.goto(`/catalogo?marca=${brand.slug}&tipo=arabe&familia=${family.slug}`);
 
-      await expect(page.getByTestId("product-card")).toHaveCount(1);
-      await expect(page.getByText(product.name)).toBeVisible();
-      await expect(page.getByTestId("catalog-count")).toContainText("1 perfume");
+      await expect(
+        page.getByTestId("product-card").filter({ visible: true }),
+      ).toHaveCount(1);
+      await expect(page.getByText(product.name).filter({ visible: true })).toBeVisible();
+      await expect(
+        page.getByTestId("catalog-count").filter({ visible: true }),
+      ).toContainText("1 perfume");
     } finally {
       await cleanupCatalogFixtures({
         productIds: [product.id],

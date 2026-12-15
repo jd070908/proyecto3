@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
+import { JsonLd } from "@/components/seo/json-ld";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { db } from "@/db/client";
+import { buildFaqPageJsonLd } from "@/lib/catalog/jsonld";
+import { listPublishedFaqs } from "@/lib/faq/queries";
+import { siteConfig } from "@/lib/site";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 export const metadata: Metadata = {
   title: "Preguntas frecuentes",
@@ -11,21 +18,94 @@ export const metadata: Metadata = {
     canonical: "/faq",
   },
   robots: {
-    index: false,
+    index: true,
     follow: true,
+  },
+  openGraph: {
+    title: "Preguntas frecuentes — SESGO PERFUM",
+    description:
+      "Preguntas frecuentes sobre productos, pedidos, pagos, envíos y devoluciones en SESGO PERFUM.",
+    url: "/faq",
+    type: "website",
   },
 };
 
-const topics = [
-  "Originalidad y procedencia de los perfumes",
-  "Diferencia entre árabe y diseñador",
-  "Cómo elegir una familia olfativa",
-  "Duración y proyección",
-  "Cómo hacer un pedido",
-  "Métodos de pago y conversión a bolívares",
-  "Envíos nacionales y plazos",
-  "Cambios y devoluciones",
-];
+const whatsappUrl = buildWhatsAppUrl(
+  siteConfig.whatsappPhone,
+  "Hola SESGO PERFUM, tengo una consulta.",
+);
+
+function FaqLoading() {
+  return (
+    <div role="status" aria-live="polite" className="mt-12 space-y-4">
+      <span className="sr-only">Cargando preguntas frecuentes…</span>
+      {Array.from({ length: 5 }, (_, index) => (
+        <div key={index} aria-hidden className="h-16 border border-line bg-surface" />
+      ))}
+    </div>
+  );
+}
+
+async function FaqContent() {
+  // Igual que el listado del catálogo: lectura en cada request detrás de
+  // <Suspense> para que publicar u ocultar desde el panel se refleje al instante.
+  const faqs = await listPublishedFaqs(db);
+
+  if (faqs.length === 0) {
+    return (
+      <div className="mt-12 border border-line bg-surface p-6 sm:p-8">
+        <p className="text-sm leading-relaxed text-muted">
+          Todavía no hay preguntas publicadas. Escribinos por WhatsApp o desde la página
+          de contacto y te respondemos personalmente.
+        </p>
+        <div className="mt-6">
+          <ButtonLink
+            href={whatsappUrl ?? "/contacto"}
+            external={Boolean(whatsappUrl)}
+            variant="outline"
+          >
+            {whatsappUrl ? "Escribir por WhatsApp" : "Ir a contacto"}
+          </ButtonLink>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <JsonLd data={buildFaqPageJsonLd(faqs)} />
+      <div className="mt-12 border-t border-line">
+        {faqs.map((faq) => (
+          <details key={faq.id} className="group border-b border-line">
+            <summary className="flex cursor-pointer list-none items-start justify-between gap-6 px-1 py-6">
+              <span>
+                {faq.category ? (
+                  <span className="mb-2 block text-[0.52rem] font-semibold tracking-[0.24em] text-gold uppercase">
+                    {faq.category}
+                  </span>
+                ) : null}
+                <span className="font-display text-2xl leading-tight font-light text-ivory transition-colors group-open:text-gold">
+                  {faq.question}
+                </span>
+              </span>
+              <span
+                aria-hidden
+                className="mt-1 text-xl leading-none text-gold transition-transform group-open:rotate-45"
+              >
+                +
+              </span>
+            </summary>
+            <div className="px-1 pb-6">
+              <p className="max-w-3xl text-sm leading-relaxed text-muted sm:text-base">
+                {faq.answer}
+              </p>
+            </div>
+          </details>
+        ))}
+      </div>
+    </>
+  );
+}
 
 export default function FaqPage() {
   return (
@@ -36,24 +116,21 @@ export default function FaqPage() {
           Preguntas frecuentes.
         </h1>
         <p className="mt-8 max-w-xl text-base leading-relaxed text-muted">
-          Estamos redactando las respuestas definitivas sobre productos, pedidos, pagos,
-          envíos y devoluciones. Mientras tanto, escribinos por WhatsApp.
+          Respuestas sobre productos, pedidos, envíos y devoluciones. Si no encontrás lo
+          que buscás, escribinos por WhatsApp.
         </p>
 
-        <ul className="mt-12 grid gap-x-10 gap-y-4 border-t border-line pt-8 sm:grid-cols-2">
-          {topics.map((topic) => (
-            <li key={topic} className="flex items-baseline gap-3 text-sm text-muted">
-              <span aria-hidden className="text-gold">
-                —
-              </span>
-              {topic}
-            </li>
-          ))}
-        </ul>
+        <Suspense fallback={<FaqLoading />}>
+          <FaqContent />
+        </Suspense>
 
         <div className="mt-12">
-          <ButtonLink href="/contacto" variant="outline">
-            Ir a contacto
+          <ButtonLink
+            href={whatsappUrl ?? "/contacto"}
+            external={Boolean(whatsappUrl)}
+            variant="outline"
+          >
+            {whatsappUrl ? "Escribir por WhatsApp" : "Ir a contacto"}
           </ButtonLink>
         </div>
       </Container>

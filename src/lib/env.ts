@@ -4,6 +4,9 @@ import { z } from "zod";
  * Variables públicas. Se validan al arranque para fallar rápido si el entorno
  * está mal configurado. Nunca agregar secretos con prefijo NEXT_PUBLIC_.
  */
+const emptyToUndefined = (value: unknown) =>
+  typeof value === "string" && value.trim() === "" ? undefined : value;
+
 const publicEnvSchema = z.object({
   NEXT_PUBLIC_SITE_URL: z
     .url("NEXT_PUBLIC_SITE_URL debe ser una URL válida")
@@ -16,11 +19,15 @@ const publicEnvSchema = z.object({
       "NEXT_PUBLIC_WHATSAPP_PHONE debe tener entre 10 y 15 dígitos, sin + ni espacios",
     )
     .default(""),
+  NEXT_PUBLIC_UMAMI_WEBSITE_ID: z.preprocess(emptyToUndefined, z.string().optional()),
+  NEXT_PUBLIC_UMAMI_SRC: z.preprocess(emptyToUndefined, z.url().optional()),
 });
 
 const parsed = publicEnvSchema.safeParse({
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
   NEXT_PUBLIC_WHATSAPP_PHONE: process.env.NEXT_PUBLIC_WHATSAPP_PHONE,
+  NEXT_PUBLIC_UMAMI_WEBSITE_ID: process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID,
+  NEXT_PUBLIC_UMAMI_SRC: process.env.NEXT_PUBLIC_UMAMI_SRC,
 });
 
 if (!parsed.success) {

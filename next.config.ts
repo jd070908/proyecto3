@@ -8,6 +8,13 @@ const securityHeaders = [
   { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
 ];
 
+if (process.env.NODE_ENV === "production" && process.env.VERCEL_ENV === "production") {
+  securityHeaders.push({
+    key: "Strict-Transport-Security",
+    value: "max-age=31536000; includeSubDomains",
+  });
+}
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   cacheComponents: true,

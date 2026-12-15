@@ -220,7 +220,9 @@ test de integración).
 
 `faqs` con `category` textual opcional, `position` (check `>= 0`) e
 `is_published`. El administrador puede crear, editar, ordenar, publicar/ocultar
-y eliminar. La lectura pública desde la base y su JSON-LD `FAQPage` llegan en F6.
+y eliminar. La lectura pública desde la base y su JSON-LD `FAQPage` quedaron
+implementados en F6 (`/faq`, `src/lib/faq/`), filtrados por `is_published` y
+ordenados por posición/fecha.
 
 ## 3. Invariantes y restricciones
 
@@ -392,8 +394,9 @@ Reglas:
 
 ## 8. Seed y datos de prueba
 
-- **Seed base:** 4 marcas, 6 familias olfativas, 12 perfumes publicados
-  (árabes y de diseñador) con variantes, imágenes placeholder y 10 FAQs.
+- **Seed base:** 3 marcas (Afnan, Armaf, Lattafa), 6 familias olfativas, 5
+  fragancias demo con imágenes locales y notas investigadas (ver
+  [catalogo-demo.md](catalogo-demo.md)) y 10 FAQs. Precios/stock son de demo.
 - **Idempotencia:** `onConflictDoNothing` por slug/SKU/storage key; FAQs solo si
   la tabla está vacía.
 - **Owner:** se crea solo si `SEED_ADMIN_EMAIL` y `SEED_ADMIN_PASSWORD` son
@@ -412,7 +415,8 @@ Reglas:
 | `src/db/schema.integration.test.ts` | CHECK/UNIQUE/FK, cascadas, una imagen principal, roles y emails duplicados |
 | `src/lib/admin/admin.integration.test.ts` | CRUD, rollback por auditoría, publicación, bloqueo optimista, variantes, imágenes, marcas/familias en uso, consultas del panel |
 | `src/lib/catalog/catalog.integration.test.ts` | Solo publicados, filtros AND, búsqueda sin acentos/por marca, paginación, detalle sin stock exacto, opciones de filtro, sitemap |
-| `src/db/seed.ts` | Seed demo + owner local (script manual) |
+| `src/lib/faq/faq.integration.test.ts` | FAQ públicas: solo publicadas, orden por posición/fecha |
+| `src/db/seed.ts` | Seed demo (5 fragancias de `IMG/` con notas investigadas) + owner local |
 
 ## 10. Preguntas que afectan el modelo
 

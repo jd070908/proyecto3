@@ -49,6 +49,23 @@ export function buildBreadcrumbJsonLd(
   };
 }
 
+export function buildFaqPageJsonLd(
+  faqs: { question: string; answer: string }[],
+): JsonLdObject {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: faq.answer,
+      },
+    })),
+  };
+}
+
 export type ProductJsonLdInput = {
   name: string;
   description: string | null;
