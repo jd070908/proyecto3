@@ -35,6 +35,7 @@ async function checkUpstash(
       body: JSON.stringify([
         ["SET", key, "0", "EX", String(windowSeconds), "NX"],
         ["INCR", key],
+        ["TTL", key],
       ]),
       signal: AbortSignal.timeout(1500),
     });
@@ -45,6 +46,7 @@ async function checkUpstash(
 
     const results = (await response.json()) as UpstashPipelineResponse;
     const count = Number(results[1]?.result);
+    const ttl = Number(results[2]?.result);
 
     if (!Number.isFinite(count) || count < 1) {
       return null;
@@ -53,7 +55,7 @@ async function checkUpstash(
     return {
       allowed: count <= rule.max,
       remaining: Math.max(0, rule.max - count),
-      retryAfterSeconds: windowSeconds,
+      retryAfterSeconds: Number.isFinite(ttl) && ttl > 0 ? Math.ceil(ttl) : windowSeconds,
     };
   } catch {
     return null;

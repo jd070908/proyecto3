@@ -56,6 +56,21 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | RF-38 | Selección de variante en ficha y carrito | `e2e/product.spec.ts`, `e2e/cart.spec.ts` | ✅ |
 | RF-39 | Gestión de administradores | — | ⚪ Futuro (Could) |
 
+## Seguridad transversal (2026-12-15)
+
+Auditoría y controles verificados en `docs/operaciones/seguridad.md` y
+[ADR-0007](../adr/0007-endurecimiento-seguridad.md):
+
+| Control | Implementación / prueba | Estado |
+| --- | --- | --- |
+| Inyección SQL | Drizzle parametrizado + `catalog.integration.test.ts` con payloads maliciosos | ✅ |
+| Rate limit de endpoints | `cart/validate` 30/60 s, `health` 30/60 s, `/api/auth/*` 20/60 s + reglas Better Auth; `rate-limit.test.ts`, `e2e/security.spec.ts` | ✅ |
+| Secretos fuera del frontend | `server-only` en DB/env/auth/sesión; `e2e/security.spec.ts` inspecciona HTML/JS y valores privados | ✅ |
+| Tablas y errores no expuestos | Solo endpoints de dominio, errores genéricos, DB modular en `src/db/*` y `src/lib/*/queries.ts` | ✅ |
+| Cookies de sesión | `HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS, prefijo propio; test e2e de `document.cookie` | ✅ |
+| Otros (XSS, URLs de imagen, headers, body) | JSON-LD escapado, `imageSchema` endurecido, headers COOP/CORP/CSP parcial, límites de body; tests unit/e2e | ✅ |
+| CSP completa con nonce / Upstash productivo / Sentry / 2FA | Pendientes F6/F7 o decisión del owner | 🟡 |
+
 ## Estado de fases
 
 | Fase | Estado | Notas |
@@ -66,4 +81,4 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | F4.1 | ⚪ Pendiente | Subida real de imágenes y configuración de UploadThing/hosts |
 | F5 | ✅ Completada | Carrito, validación server-side, WhatsApp, `/api/health` y rate limit multi-entorno |
 | F6 | ✅ Funcional | Legales informativos, FAQ pública + JSON-LD, contacto con número demo, pagos (Pago Móvil, Binance y Divisa), headers/HSTS y Umami condicional; restan configuraciones no bloqueantes (Q-15/Q-16/Q-20/Q-22, Umami/Sentry y CSP con nonce) |
-| F7 | ⚪ Pendiente | QA, staging, seguridad, dominio (Q-10), release; configurar número/Upstash/Umami reales |
+| F7 | 🟡 Parcial | Hardening de seguridad base completado (rate limit, cookies, server-only, headers, auditoría); faltan staging, ZAP/Lighthouse con credenciales reales, CSP con nonce, Sentry, Upstash productivo, dominio (Q-10) y release |

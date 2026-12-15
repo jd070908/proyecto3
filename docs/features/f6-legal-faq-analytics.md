@@ -87,7 +87,7 @@ Visitante y administrador.
 - [x] `pnpm format:check`
 - [x] `pnpm lint`
 - [x] `pnpm typecheck`
-- [x] `pnpm test` (58)
-- [x] `pnpm test:integration` (44)
+- [x] `pnpm test` (60)
+- [x] `pnpm test:integration` (45)
 - [x] `pnpm build`
-- [x] `pnpm test:e2e` (34 en producción, `CI=1`)
+- [x] `pnpm test:e2e` (40 en producción, `CI=1`; incluye `e2e/security.spec.ts`)

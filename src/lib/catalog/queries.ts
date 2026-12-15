@@ -254,6 +254,19 @@ export async function getCatalogProductBySlug(
   };
 }
 
+export async function isPublishedProductSlug(
+  database: Database,
+  slug: string,
+): Promise<boolean> {
+  const [row] = await database
+    .select({ id: products.id })
+    .from(products)
+    .where(and(eq(products.slug, slug), eq(products.status, "published")))
+    .limit(1);
+
+  return Boolean(row);
+}
+
 export async function listCatalogFilterOptions(database: Database): Promise<{
   brands: CatalogFilterOption[];
   families: CatalogFilterOption[];

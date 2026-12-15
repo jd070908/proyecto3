@@ -232,6 +232,13 @@ Reglas de escritura:
   desde el cliente; sesiones con expiración.
 - Rate limiting en login, contacto y validación de carrito (F5).
 - No registrar datos personales en logs, analítica ni auditoría.
+- El acceso a la base de datos y a secretos vive solo en módulos `server-only`
+  (`src/db/client.ts`, `env.server.ts`, `auth.ts`, `session.ts`); las consultas
+  se agrupan en `src/db/*` y `src/lib/*/queries.ts`. Nunca ejecutar SQL directo
+  desde rutas, componentes o el cliente.
+- Rate limit obligatorio en endpoints públicos y de autenticación (Upstash REST
+  en producción/staging; fallback en memoria con tope de claves). Cookies de
+  sesión siempre `HttpOnly`, `SameSite=Lax` y `Secure` bajo HTTPS.
 - Legales en `/legal/*`: privacidad, cookies, términos, envíos. Por decisión
   del negocio (2026-12-15, Q-09/Q-23) no se incluyen datos fiscales ni
   societarios; los textos son informativos y deben reflejar el funcionamiento
@@ -405,6 +412,12 @@ Ramas remotas: `main`, `develop`, features y docs.
 - **Pendiente del desarrollador:** horario (Q-20), courier/costos/retiro
   (Q-22), tienda física y analítica (Q-15/Q-16), intents (Q-17), dominio
   (Q-10), `UPLOADTHING_TOKEN` (F4.1), Umami/Sentry reales, Upstash en
-  producción/staging y confirmar Q-12/Q-13/Q-14/Q-18/Q-19/Q-28.
+  producción/staging, CSP completa con nonce y confirmar
+  Q-12/Q-13/Q-14/Q-18/Q-19/Q-28.
+- **Seguridad (2026-12-15):** auditoría en `docs/operaciones/seguridad.md` y
+  ADR-0007; rate limit en health/cart/auth, cookies HttpOnly, módulos
+  server-only, validación de URLs de imagen, headers extra y tests de inyección
+  SQL/secretos/cookies. Tests actuales: 60 unitarios, 45 de integración y 40 e2e
+  en producción.
 - **Preguntas abiertas:** ver `docs/00-discovery/preguntas-abiertas.md`.
 - **Regla de oro:** si no está documentado ni confirmado, no se asume.

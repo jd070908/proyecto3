@@ -2,7 +2,7 @@
 
 - **Etapa:** 2 de 3 — mientras se construye
 - **Actualizado:** 2026-12-15
-- **Fase actual:** F6 funcional completada (legales, FAQ, contacto, pagos, headers/Umami condicional); próximas F4.1 / F7
+- **Fase actual:** F6 funcional completada + auditoría de seguridad; próximas F4.1 / F7
 
 > Este archivo se actualiza en cada PR. Registra qué se hizo, qué se decidió,
 > qué se bloqueó y qué sigue. No reemplaza a los requisitos ni a los ADRs.
@@ -579,6 +579,71 @@
 
 - Los mismos pendientes de F6/F7 (horario Q-20, courier Q-22, Umami/Sentry,
   CSP con nonce, F4.1 y release).
+
+---
+
+### 2026-12-15 — Auditoría de seguridad y endurecimiento
+
+**Pedido del desarrollador**
+
+- Revisar inyecciones SQL, rate limits en endpoints, claves hardcodeadas en el
+  frontend, exposición de tablas y cookies, acceso modular a la base de datos y
+  otras vulnerabilidades comunes.
+
+**Hallazgos y correcciones**
+
+- **SQL injection:** auditoría de todas las consultas; Drizzle parametrizado,
+  `LIKE` con `ESCAPE` y sin `sql.raw`; se agregaron tests de integración con
+  payloads de inyección/borrado/`UNION`/`pg_sleep`.
+- **Rate limits:** `/api/health` no tenía límite; `/api/auth/*` dependía solo
+  de memoria por instancia de Better Auth. Se centralizaron reglas
+  (`rate-limit-rules.ts`), se agregó wrapper de auth con Upstash/memoria, health
+  30/60 s, auth 20/60 s y reglas Better Auth (login 5/60 s, cambios sensibles
+  3/60 s). El bypass e2e solo aplica con `APP_ENV=test`.
+- **Memoria del limitador:** tope de 10.000 claves y purga de vencidas; TTL real
+  en Upstash.
+- **IP de rate limit:** prioridad a headers de plataforma
+  (`x-vercel-forwarded-for`, `x-real-ip`, `x-forwarded-for`) con validación de
+  formato.
+- **Secretos y frontend:** `src/db/client.ts`, `env.server.ts`, `auth.ts` y
+  `session.ts` ahora son `server-only`; `auth.ts` usa `serverEnv` validado,
+  `trustedOrigins` sin localhost en producción y `secret` sin fallback crudo.
+- **Cookies:** atributos explícitos `HttpOnly`, `SameSite=Lax`, `Secure` bajo
+  HTTPS, `Path=/` y prefijo `sesgo-perfum`; test e2e verifica que
+  `document.cookie` no lee la sesión.
+- **Entorno:** en producción/staging `BETTER_AUTH_URL` y
+  `NEXT_PUBLIC_SITE_URL` deben ser HTTPS y no localhost (validación Zod).
+- **URLs de imagen:** se rechazan `//host`, `http://`, credenciales embebidas,
+  barras invertidas y caracteres de control.
+- **Body de carrito:** media type JSON exacto, chequeo de `Content-Length` y
+  bytes UTF-8 reales (10 KB).
+- **Headers:** se suman COOP, CORP, `X-DNS-Prefetch-Control`,
+  `X-Permitted-Cross-Domain-Policies`, `payment`/`usb` en Permissions-Policy y
+  directivas CSP `base-uri`, `form-action`, `object-src` (sin romper Next).
+- **Acceso a datos modular:** `src/db/health.ts` y `isPublishedProductSlug` en
+  `queries.ts`; health y proxy ya no ejecutan SQL directo.
+- **Sin tablas expuestas:** solo endpoints de dominio; respuestas de error
+  genéricas; health expone únicamente service/environment/database/timestamp.
+- **Dependencias:** `pnpm audit --prod --audit-level=high` sin vulnerabilidades
+  conocidas al 2026-12-15.
+- **Tests nuevos:** `e2e/security.spec.ts` (secretos en HTML/JS, cookie
+  HttpOnly, 404 sin reflejo de slug, rate limit 429 en health y cart),
+  ampliaciones en `rate-limit.test.ts`, `schemas.test.ts` y
+  `catalog.integration.test.ts`.
+
+**Verificación**
+
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (60),
+  `pnpm test:integration` (45), `pnpm build`, `CI=1 pnpm test:e2e` (40) y
+  `pnpm audit --prod --audit-level=high` pasan.
+
+**Pendientes y riesgos residuales**
+
+- CSP completa con nonce y Sentry (F6/F7); `Upstash` real en producción/staging
+  (el fallback en memoria limita por instancia); 2FA del owner; revisión
+  periódica de dependencias.
+- Detalle completo en `docs/operaciones/seguridad.md` y
+  `docs/adr/0007-endurecimiento-seguridad.md`.
 
 ---
 

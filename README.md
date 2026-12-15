@@ -15,8 +15,10 @@ checkout por WhatsApp, y un panel de administración separado del acceso públic
 > básicos, HSTS prod y Umami condicional están listos. El catálogo demo usa las
 > 5 fragancias de `IMG/` (ver `docs/00-discovery/catalogo-demo.md`).
 > Pendientes no bloqueantes: horario (Q-20), courier (Q-22), Umami/Sentry
-> reales, CSP completa, F4.1 (UploadThing) y F7 (QA/release). La documentación
-> es la fuente de verdad del proyecto.
+> reales, CSP completa, Upstash en producción/staging, F4.1 (UploadThing) y F7
+> (QA/release). Auditoría de seguridad base en
+> [`docs/operaciones/seguridad.md`](docs/operaciones/seguridad.md). La
+> documentación es la fuente de verdad del proyecto.
 
 ## Inicio rápido
 
@@ -51,6 +53,7 @@ pnpm test:e2e
 | [Testing](docs/metodologia/testing.md)                         | Pirámide, matriz por feature y datos de prueba        |
 | [Base de datos](docs/operaciones/base-datos.md)                | Runbook de migraciones, seed, auth y caché            |
 | [API y entornos](docs/operaciones/api.md)                      | Contratos, rate limit, health y variables por entorno |
+| [Seguridad](docs/operaciones/seguridad.md)                     | Auditoría, controles y riesgos residuales             |
 | [Errores](docs/logs/errores.md)                                | Patrones de error y prevención                        |
 
 ## Reglas no negociables

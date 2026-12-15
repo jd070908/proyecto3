@@ -44,13 +44,32 @@ function intFromString(label: string, min: number, max: number) {
   );
 }
 
+function isSafeImageLocation(value: string): boolean {
+  if (value.startsWith("/")) {
+    return (
+      !value.startsWith("//") && !value.includes("\\") && !/[\u0000-\u001f]/.test(value)
+    );
+  }
+
+  if (!value.startsWith("https://")) {
+    return false;
+  }
+
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
 const imagePathOrUrl = z
   .string()
   .trim()
   .max(500, "La URL no puede superar 500 caracteres")
   .refine(
-    (value) => value === "" || value.startsWith("/") || value.startsWith("https://"),
-    "Usa una ruta interna (/img/...) o una URL que empiece con https://",
+    (value) => value === "" || isSafeImageLocation(value),
+    "Usa una ruta interna (/img/...) o una URL https:// válida",
   );
 
 export const slugSchema = z
@@ -172,8 +191,8 @@ export const imageSchema = z.object({
     .min(1, "La URL es obligatoria")
     .max(500, "La URL no puede superar 500 caracteres")
     .refine(
-      (value) => value.startsWith("/") || value.startsWith("https://"),
-      "Usa una ruta interna (/img/...) o una URL que empiece con https://",
+      (value) => isSafeImageLocation(value),
+      "Usa una ruta interna (/img/...) o una URL https:// válida",
     ),
   alt: z
     .string({ error: "El texto alternativo es obligatorio" })

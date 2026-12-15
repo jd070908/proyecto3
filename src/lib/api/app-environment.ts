@@ -37,3 +37,24 @@ export function resolveAppEnvironment(input: {
 export function isProductionLikeEnvironment(environment: AppEnvironment): boolean {
   return environment === "production" || environment === "staging";
 }
+
+/**
+ * El bypass de rate limit de autenticación solo se permite en el entorno
+ * lógico `test` (Playwright/CI). Así, activar la bandera por accidente en
+ * producción o staging no desactiva la protección.
+ */
+export function canDisableAuthRateLimit(input: {
+  appEnv?: AppEnvironment;
+  vercelEnv?: string;
+  nodeEnv?: string;
+  e2eFlag?: string;
+}): boolean {
+  return (
+    input.e2eFlag === "1" &&
+    resolveAppEnvironment({
+      appEnv: input.appEnv,
+      vercelEnv: input.vercelEnv,
+      nodeEnv: input.nodeEnv,
+    }) === "test"
+  );
+}

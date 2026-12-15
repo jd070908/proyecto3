@@ -57,3 +57,12 @@ export function methodNotAllowed(allow: string) {
     headers: { Allow: allow },
   });
 }
+
+export function apiRateLimited(retryAfterSeconds: number) {
+  return apiError(
+    429,
+    "rate_limited",
+    "Demasiadas solicitudes. Prueba de nuevo en unos segundos.",
+    { headers: { "Retry-After": String(retryAfterSeconds) } },
+  );
+}

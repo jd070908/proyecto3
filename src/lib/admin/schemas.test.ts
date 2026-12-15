@@ -176,6 +176,27 @@ describe("marcas, familias, FAQ e imágenes", () => {
     ).toBe(false);
     expect(
       imageSchema.safeParse({
+        url: "//evil.example/oud.jpg",
+        alt: "Oud Mood",
+        isPrimary: true,
+      }).success,
+    ).toBe(false);
+    expect(
+      imageSchema.safeParse({
+        url: "http://cdn.example.com/oud.jpg",
+        alt: "Oud Mood",
+        isPrimary: true,
+      }).success,
+    ).toBe(false);
+    expect(
+      imageSchema.safeParse({
+        url: "https://user:pass@cdn.example.com/oud.jpg",
+        alt: "Oud Mood",
+        isPrimary: true,
+      }).success,
+    ).toBe(false);
+    expect(
+      imageSchema.safeParse({
         url: "/img/products/placeholder.jpg",
         alt: "",
         isPrimary: true,

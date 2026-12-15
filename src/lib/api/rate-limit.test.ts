@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { resolveAppEnvironment } from "./app-environment";
+import { canDisableAuthRateLimit, resolveAppEnvironment } from "./app-environment";
 import {
   createMemoryRateLimiter,
   extractClientIp,
@@ -25,6 +25,33 @@ describe("entorno lógico de la API", () => {
     expect(resolveAppEnvironment({ nodeEnv: "test" })).toBe("test");
     expect(resolveAppEnvironment({ nodeEnv: "production" })).toBe("production");
     expect(resolveAppEnvironment({ nodeEnv: "development" })).toBe("local");
+  });
+
+  it("solo permite desactivar el rate limit de auth en entorno test", () => {
+    expect(
+      canDisableAuthRateLimit({
+        appEnv: "test",
+        e2eFlag: "1",
+      }),
+    ).toBe(true);
+    expect(
+      canDisableAuthRateLimit({
+        appEnv: "production",
+        e2eFlag: "1",
+      }),
+    ).toBe(false);
+    expect(
+      canDisableAuthRateLimit({
+        nodeEnv: "production",
+        e2eFlag: "1",
+      }),
+    ).toBe(false);
+    expect(
+      canDisableAuthRateLimit({
+        appEnv: "test",
+        e2eFlag: "0",
+      }),
+    ).toBe(false);
   });
 });
 
@@ -54,6 +81,22 @@ describe("rate limit en memoria", () => {
     expect(limiter.check("b", rule).allowed).toBe(true);
     expect(limiter.check("a", rule).allowed).toBe(false);
   });
+
+  it("limita la cantidad de claves en memoria y purga las vencidas", () => {
+    let now = 0;
+    const limiter = createMemoryRateLimiter({ now: () => now, maxEntries: 2 });
+    const rule = { windowMs: 1_000, max: 5 };
+
+    limiter.check("a", rule);
+    limiter.check("b", rule);
+    limiter.check("c", rule);
+    expect(limiter.size()).toBe(2);
+
+    now = 2_000;
+    limiter.check("d", rule);
+    limiter.check("e", rule);
+    expect(limiter.size()).toBe(2);
+  });
 });
 
 describe("helpers de rate limit", () => {
@@ -66,13 +109,25 @@ describe("helpers de rate limit", () => {
     expect(first).not.toContain("190.0.0.1");
   });
 
-  it("extrae la IP desde x-forwarded-for o x-real-ip", () => {
+  it("extrae la IP priorizando encabezados de plataforma", () => {
     const headers = new Headers({
+      "x-vercel-forwarded-for": "203.0.113.5, 10.0.0.1",
+      "x-real-ip": "198.51.100.7",
       "x-forwarded-for": "190.0.0.1, 10.0.0.1",
-      "x-real-ip": "10.0.0.2",
     });
-    expect(extractClientIp(headers)).toBe("190.0.0.1");
-    expect(extractClientIp(new Headers({ "x-real-ip": "10.0.0.2" }))).toBe("10.0.0.2");
+    expect(extractClientIp(headers)).toBe("203.0.113.5");
+    expect(
+      extractClientIp(
+        new Headers({
+          "x-real-ip": "198.51.100.7",
+          "x-forwarded-for": "190.0.0.1",
+        }),
+      ),
+    ).toBe("198.51.100.7");
+    expect(
+      extractClientIp(new Headers({ "x-forwarded-for": "190.0.0.1, 10.0.0.1" })),
+    ).toBe("190.0.0.1");
+    expect(extractClientIp(new Headers({ "x-real-ip": "no-es-una-ip" }))).toBe("unknown");
     expect(extractClientIp(new Headers())).toBe("unknown");
   });
 });

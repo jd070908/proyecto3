@@ -247,6 +247,38 @@ describe("consultas públicas del catálogo", () => {
     expect(withWildcard.total).toBe(0);
   });
 
+  it("neutraliza intentos de inyección SQL en búsqueda y filtros", async () => {
+    await insertFixture({ name: "Oud Mood", slug: "lattafa-oud-mood" });
+
+    const payloads = [
+      "%' OR 1=1 --",
+      "'; DROP TABLE products; --",
+      "' UNION SELECT password FROM account --",
+      "\\'; SELECT pg_sleep(1); --",
+    ];
+
+    for (const q of payloads) {
+      const result = await listCatalogProducts(db, normalizeCatalogFilters({ q }));
+      expect(result.total).toBe(0);
+    }
+
+    const byBrand = await listCatalogProducts(db, {
+      page: 1,
+      brand: "lattafa' OR '1'='1",
+    });
+    expect(byBrand.total).toBe(0);
+
+    const byFamily = await listCatalogProducts(db, {
+      page: 1,
+      family: "oriental'; DELETE FROM products; --",
+    });
+    expect(byFamily.total).toBe(0);
+
+    const intact = await listCatalogProducts(db, normalizeCatalogFilters({ q: "oud" }));
+    expect(intact.total).toBe(1);
+    expect(intact.items[0]?.slug).toBe("lattafa-oud-mood");
+  });
+
   it("pagina de 12 en 12 sin duplicados y ordena por publicación", async () => {
     for (let index = 0; index < 13; index += 1) {
       await insertFixture({

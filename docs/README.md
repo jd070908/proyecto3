@@ -28,11 +28,15 @@ docs/
 │   ├── 01-idea-naciente.md
 │   ├── 02-idea-en-desarrollo.md
 │   └── 03-idea-desarrollada/   Wiki operativa del sistema construido
-├── adr/                   Architecture Decision Records (0001–0005)
+├── adr/                   Architecture Decision Records (0001–0007)
 ├── logs/
 │   ├── errores.md         Patrones de error: qué no repetir
 │   └── patrones-diseno.md Patrones de código y diseño adoptados
-└── operaciones/           Runbooks (base de datos vigente; deploy/backups en F7)
+├── operaciones/           Runbooks (base de datos, API, seguridad; deploy/backups en F7)
+│   ├── base-datos.md
+│   ├── api.md
+│   └── seguridad.md       Auditoría de seguridad, controles y riesgos residuales
+```
 ```
 
 ## Reglas de documentación
