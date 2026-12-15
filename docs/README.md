@@ -14,12 +14,14 @@ docs/
 │   ├── stack-propuesto.md
 │   ├── modelo-datos.md
 │   ├── catalogo-demo.md   Fragancias demo de IMG/, notas y fuentes
+│   ├── plan-funcional.md  Roadmap de funciones pendientes y orden de trabajo
 │   └── activos-imagenes.md
 ├── metodologia/           Cómo trabajamos
 │   ├── odd.md
 │   ├── branching.md
 │   ├── testing.md
-│   └── entornos.md
+│   ├── entornos.md
+│   └── ui-design-tools.md   Flujo UI con Nano Banana 3 y Google Stitch
 ├── features/              Resultado, criterios, tests y evidencia por fase
 │   ├── README.md          Matriz de trazabilidad RF → implementación → tests
 │   ├── f3-admin-crud.md

@@ -264,6 +264,11 @@ Reglas de escritura:
 - Mobile-first, contraste AA, foco visible, navegación por teclado.
 - Microinteracciones sutiles; nada que distraiga de la fragancia.
 - Cada pantalla nueva se revisa contra el logo y la home antes del PR.
+- **Herramientas de UI (instrucción del desarrollador, 2026-12-15):** al llegar
+  al apartado de UI/frontend, trabajar con **Nano Banana 3** (assets visuales)
+  y **Google Stitch** (exploración/prototipado). Avisar antes de iniciar la
+  pasada de UI; coordinar acceso/export de Stitch y modelo exacto (Q-29). Ver
+  `docs/metodologia/ui-design-tools.md`.
 
 ---
 
@@ -428,5 +433,8 @@ Ramas remotas: `main`, `develop`, features y docs.
   `backups.md`, `incidentes.md`, `monitoreo.md` y sección ZAP en
   `seguridad.md`. Pendiente: dominio Q-10, credenciales staging/producción, UAT,
   ZAP real y release.
+- **Planificación (2026-12-15):** `docs/00-discovery/plan-funcional.md` y
+  `docs/metodologia/ui-design-tools.md`; la pasada de UI no está iniciada y se
+  avisará al comenzarla (Nano Banana 3 + Google Stitch, Q-29).
 - **Preguntas abiertas:** ver `docs/00-discovery/preguntas-abiertas.md`.
 - **Regla de oro:** si no está documentado ni confirmado, no se asume.

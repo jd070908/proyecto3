@@ -2,7 +2,7 @@
 
 - **Etapa:** 2 de 3 — mientras se construye
 - **Actualizado:** 2026-12-15
-- **Fase actual:** F7 parcial — Lighthouse CI, audit y runbooks listos; próximas staging/UAT/release o F4.1
+- **Fase actual:** F7 parcial + planificación funcional; UI pendiente (Nano Banana 3 + Google Stitch al iniciar)
 
 > Este archivo se actualiza en cada PR. Registra qué se hizo, qué se decidió,
 > qué se bloqueó y qué sigue. No reemplaza a los requisitos ni a los ADRs.
@@ -701,6 +701,20 @@
 - **Wiki sincronizada:** `operaciones.md`, `troubleshooting.md`,
   `arquitectura.md`, `legal-seo.md` y README de la wiki actualizados con F6,
   seguridad, F7 parcial, runbooks, tests y número demo.
+
+- **Planificación funcional (2026-12-15):**
+  - Nuevo `docs/00-discovery/plan-funcional.md` con estado actual, plan de
+    F4.1 (UploadThing, validaciones, re-encode, UI admin), Q-17 intents de
+    compra sin datos personales, RF-39/Q-04 administradores y 2FA, Q-12
+    filtros, paginación/búsqueda admin, Q-20/Q-22/Q-15, observabilidad/CSP y
+    pasada de UI/UX.
+  - Nuevo `docs/metodologia/ui-design-tools.md`: flujo para usar **Nano Banana
+    3** (assets) y **Google Stitch** (prototipado) al iniciar UI; restricciones
+    de marca, accesibilidad, assets y privacidad.
+  - Nueva Q-29 (acceso/export de Google Stitch y modelo exacto de Nano Banana
+    3) en `preguntas-abiertas.md`.
+  - `AGENTS.md`, features, README y mapa de docs actualizados. No se modificó
+    código de aplicación ni se inició la pasada de UI.
 
 ---
 
