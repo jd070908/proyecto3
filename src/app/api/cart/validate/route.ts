@@ -1,0 +1,101 @@
+import { z } from "zod";
+
+import { db } from "@/db/client";
+import { apiError, apiOk, methodNotAllowed } from "@/lib/api/response";
+import { consumeRateLimit, extractClientIp } from "@/lib/api/rate-limit";
+import { cartValidateRequestSchema } from "@/lib/cart/schema";
+import { validateCart } from "@/lib/cart/validate";
+import { siteConfig } from "@/lib/site";
+
+const MAX_BODY_BYTES = 10_000;
+const RATE_LIMIT_RULE = { windowMs: 60_000, max: 30 };
+
+function fieldErrorsFromZod(error: z.ZodError): Record<string, string[]> | undefined {
+  const flat = z.flattenError(error).fieldErrors;
+  const fieldErrors: Record<string, string[]> = {};
+
+  for (const [field, messages] of Object.entries(flat)) {
+    if (Array.isArray(messages)) {
+      const strings = messages.filter(
+        (message): message is string => typeof message === "string",
+      );
+      if (strings.length > 0) {
+        fieldErrors[field] = strings;
+      }
+    }
+  }
+
+  return Object.keys(fieldErrors).length > 0 ? fieldErrors : undefined;
+}
+
+export function GET() {
+  return methodNotAllowed("POST");
+}
+
+export async function POST(request: Request) {
+  try {
+    const rateLimit = await consumeRateLimit({
+      bucket: "cart-validate",
+      clientIp: extractClientIp(request.headers),
+      rule: RATE_LIMIT_RULE,
+    });
+
+    if (!rateLimit.allowed) {
+      return apiError(
+        429,
+        "rate_limited",
+        "Demasiadas solicitudes. Probá de nuevo en unos segundos.",
+        { headers: { "Retry-After": String(rateLimit.retryAfterSeconds) } },
+      );
+    }
+
+    const contentType = request.headers.get("content-type") ?? "";
+    if (!contentType.toLowerCase().startsWith("application/json")) {
+      return apiError(
+        415,
+        "unsupported_media_type",
+        "Enviá el carrito con Content-Type: application/json.",
+      );
+    }
+
+    const rawBody = await request.text();
+    if (rawBody.length > MAX_BODY_BYTES) {
+      return apiError(
+        413,
+        "payload_too_large",
+        "El carrito enviado es demasiado grande.",
+      );
+    }
+
+    let payload: unknown;
+    try {
+      payload = JSON.parse(rawBody);
+    } catch {
+      return apiError(400, "validation_error", "El cuerpo no es un JSON válido.");
+    }
+
+    const parsed = cartValidateRequestSchema.safeParse(payload);
+    if (!parsed.success) {
+      const fieldErrors = fieldErrorsFromZod(parsed.error);
+      return apiError(
+        400,
+        "validation_error",
+        "Revisá los ítems del carrito.",
+        fieldErrors ? { fieldErrors } : undefined,
+      );
+    }
+
+    const result = await validateCart(db, parsed.data.items, {
+      siteUrl: siteConfig.url,
+      whatsappPhone: siteConfig.whatsappPhone,
+    });
+
+    return apiOk(result);
+  } catch {
+    return apiError(
+      500,
+      "server_error",
+      "No se pudo validar el carrito. Intentá de nuevo.",
+    );
+  }
+}

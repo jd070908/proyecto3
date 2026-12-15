@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Logo } from "@/components/brand/logo";
+import { CartButton } from "@/components/cart/cart-button";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { siteConfig } from "@/lib/site";
@@ -41,7 +42,9 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="flex items-center justify-end gap-3">
+        <div className="flex items-center justify-end gap-2 sm:gap-3">
+          <CartButton />
+
           <ButtonLink
             href={whatsappUrl ?? "/contacto"}
             external={Boolean(whatsappUrl)}

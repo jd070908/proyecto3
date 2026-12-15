@@ -15,6 +15,11 @@
 - Metadata por página con canónica, OG/Twitter, sitemap y robots.
 - JSON-LD: `Organization` en home, `Product`/`Offer`/`BreadcrumbList` en ficha.
 - `src/lib/legal.ts` centraliza títulos/intro/secciones de legales.
+- Headers básicos en `next.config.ts` (F5): `X-Content-Type-Options: nosniff`,
+  `Referrer-Policy`, `X-Frame-Options: DENY`, `Permissions-Policy`,
+  `Content-Security-Policy: frame-ancestors 'none'` y sin `X-Powered-By`.
+- `GET /api/health` y contrato API documentados en
+  [api.md](../../operaciones/api.md).
 
 ## Pendiente F6
 
@@ -36,7 +41,8 @@
   cuando corresponda.
 - Contacto: formulario/rate limit o derivación clara a WhatsApp según decisión.
 - Analítica Umami sin cookies (script condicional por env) y Sentry.
-- Headers de seguridad: CSP, HSTS, `X-Content-Type-Options`,
-  `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors 'none'`; tests.
-- Rate limit de contacto/checkout con Upstash (F5/F6).
+- Headers de seguridad completos: CSP con nonce, HSTS y tests de headers
+  (los básicos ya están en F5).
+- Rate limit de contacto con Upstash; el de carrito ya está implementado
+  (Upstash REST opcional + fallback memoria).
 - Lighthouse en home/catálogo/ficha/FAQ y presupuestos de performance.

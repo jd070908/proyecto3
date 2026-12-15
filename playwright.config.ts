@@ -39,6 +39,8 @@ export default defineConfig({
     env: {
       ...serverEnv,
       AUTH_E2E_DISABLE_RATE_LIMIT: "1",
+      // Número exclusivo de pruebas; producción usa el valor real del deploy.
+      NEXT_PUBLIC_WHATSAPP_PHONE: "584120000000",
     },
   },
 });

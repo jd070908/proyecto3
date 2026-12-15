@@ -53,6 +53,18 @@ src/
 └── test/                      setup Vitest
 ```
 
+## Estructura F5
+
+```text
+src/
+├── lib/cart/          storage (localStorage), schema Zod, validateCart (DB), types
+├── lib/api/           app-environment, environment, rate-limit, response
+├── components/cart/   CartProvider, CartButton, CartDrawer
+├── app/api/cart/validate/route.ts   POST validación + rate limit
+├── app/api/health/route.ts          GET salud dinámico
+└── next.config.ts                   headers básicos + sin X-Powered-By
+```
+
 ## Flujos principales
 
 1. **Público:** request → Proxy (solo fichas) → layout/header → página →
@@ -90,6 +102,8 @@ src/
 | `BETTER_AUTH_URL` | Better Auth | `env.server.ts` |
 | `NEXT_PUBLIC_SITE_URL` | canonical, sitemap, JSON-LD, WhatsApp | `env.ts` |
 | `NEXT_PUBLIC_WHATSAPP_PHONE` | enlaces `wa.me`; vacío degrada a `/contacto` | `env.ts` |
+| `APP_ENV` | entorno lógico de API (`local/test/preview/staging/production`) | `env.server.ts` (opcional) |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | rate limit compartido del carrito; si faltan usa memoria | `env.server.ts` (opcional) |
 | `TEST_DATABASE_URL` | `pnpm test:integration` | setup de tests |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | solo `pnpm db:seed` | Zod en `seed.ts` (contraseña ≥ 10) |
 | `AUTH_E2E_DISABLE_RATE_LIMIT` | solo Playwright webServer | no usar en producción |
@@ -102,4 +116,20 @@ src/
 - Dinero en centavos USD; fechas UTC.
 - Sin dependencias de formularios ni Radix mientras no sean necesarias
   (ADR-0005).
-- Imágenes externas sin optimizar hasta configurar UploadThing/hosts.
+- **F5:** carrito, `/api/cart/validate`, `/api/health`, rate limit multi-entorno,
+  headers de seguridad básicos; F6 completa CSP/legal/FAQ/analítica.
+- **F4.1:** UploadThing y hosts de imagen permitidos.
+
+## Apéndice F5 — carrito y API
+
+- `src/lib/cart/`: storage puro (IDs/cantidades), schema Zod y `validateCart`
+  contra DB.
+- `src/components/cart/`: `CartProvider` (estado global + validación),
+  `CartButton` (contador) y `CartDrawer` (`<dialog>`, cantidades, rechazos,
+  checkout).
+- `src/lib/api/`: `app-environment`, `environment`, `rate-limit(-core)`,
+  `response` (contrato `apiOk`/`apiError`).
+- `src/app/api/cart/validate/route.ts`: POST validado + rate limit;
+  `src/app/api/health/route.ts`: health dinámico.
+- `next.config.ts`: headers básicos de seguridad y `poweredByHeader: false`.
+- Runbook: [api.md](../../operaciones/api.md).

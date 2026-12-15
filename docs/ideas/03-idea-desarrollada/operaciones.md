@@ -10,9 +10,14 @@
 
 - **Local:** Postgres 16 con `sesgo_perfum_dev` / `sesgo_perfum_test`; ver
   [base-datos.md](../../operaciones/base-datos.md).
+- **API:** contratos, rate limit, health y matriz de entornos en
+  [api.md](../../operaciones/api.md).
 - **CI:** GitHub Actions con Postgres service; `db:migrate` antes de build/e2e.
-- **Variable de test:** `AUTH_E2E_DISABLE_RATE_LIMIT=1` solo para Playwright.
-- **Build:** requiere base migrada (sitemap y `generateStaticParams`).
+- **Variables de test:** `AUTH_E2E_DISABLE_RATE_LIMIT=1` y
+  `NEXT_PUBLIC_WHATSAPP_PHONE=584120000000` solo en el webServer de Playwright
+  (también definidas en CI como placeholder de prueba).
+- **Build:** requiere base migrada (sitemap y `generateStaticParams`) y define
+  `NEXT_PUBLIC_WHATSAPP_PHONE` real para producción.
 
 ## Pendiente F7
 

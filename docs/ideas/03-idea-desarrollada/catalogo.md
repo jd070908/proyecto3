@@ -48,9 +48,8 @@ Parámetros soportados (todos opcionales, combinación AND):
 - Datos: marca (enlaza a filtro), familia (enlaza a filtro), tipo, género,
   concentración, descripción y notas de salida/corazón/fondo si existen.
 - Selector de variantes activas con precio > 0: muestra precio y
-  Disponible/Sin stock; CTA “Consultar por WhatsApp” si el número está
-  configurado o “Consultar disponibilidad” a `/contacto`. F5 reemplazará el CTA
-  por el carrito.
+  Disponible/Sin stock; “Agregar al carrito” agrega la variante elegida y abre
+  el drawer (F5). Sin stock queda deshabilitado.
 - `Product` + `Offer` por variante y `BreadcrumbList` en JSON-LD; home incluye
   `Organization`.
 

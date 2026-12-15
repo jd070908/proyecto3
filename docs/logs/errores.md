@@ -421,6 +421,76 @@
 - **Prevención:** no usar opacidades sobre tokens de texto sin verificar
   contraste; enlaces dentro de párrafos siempre con subrayado visible.
 
+### ERR-030 — `react-hooks/set-state-in-effect` al hidratar y validar el carrito
+- **Fecha:** 2026-12-14
+- **Fase:** F5
+- **Estado:** corregido
+- **Patrón:** leer `localStorage` y marcar `setValidation("loading")`
+  sincrónicamente en el cuerpo de un `useEffect` del `CartProvider`.
+- **Síntoma:** ESLint (React hooks) fallaba con “Calling setState synchronously
+  within an effect can trigger cascading renders”.
+- **Causa raíz:** el estado de hidratación/validación se actualizaba en el
+  primer tick del efecto en lugar de en una transición externa o diferida.
+- **Fix:** la hidratación desde `localStorage` se difiere con `setTimeout(0)` y
+  se limpia el timer; la validación se inicia dentro de una función `async`
+  tras un microtask y se cancela con `AbortController`. El estado del carrito se
+  actualiza con updaters puros al agregar/editar/quitar.
+- **Prevención:** los efectos solo sincronizan sistemas externos; los estados
+  derivados de fetch/localStorage se actualizan en callbacks asincrónicos o
+  reducers puros.
+
+### ERR-031 — Nombre accesible del CTA de ficha no coincidía con su texto visible
+- **Fecha:** 2026-12-14
+- **Fase:** F5
+- **Estado:** corregido
+- **Patrón:** agregar `aria-label="Agregar {producto} {tamaño} al carrito"` a un
+  botón cuyo texto visible era “Agregar al carrito”.
+- **Síntoma:** axe reportó `label-content-name-mismatch` (serio): el texto
+  visible no formaba parte del nombre accesible.
+- **Causa raíz:** el `aria-label` personalizado estaba en español pero no
+  contenía literalmente el texto visible del botón.
+- **Fix:** quitar el `aria-label` y dejar que el nombre accesible sea el texto
+  visible “Agregar al carrito”/“Sin stock”; el contexto lo da la ficha.
+- **Prevención:** si se usa `aria-label`, incluir exactamente el texto visible
+  o preferir el contenido del botón; axe en e2e cubre la ficha y el drawer.
+
+### ERR-032 — Doble nodo oculto en streaming PPR rompía locators estrictos
+- **Fecha:** 2026-12-14
+- **Fase:** F5
+- **Estado:** corregido
+- **Patrón:** en e2e contra `pnpm start`, usar `getByTestId("product-cta")` o
+  `getByText(...)` globales apenas termina `page.goto()` en una ficha no
+  prerenderizada.
+- **Síntoma:** Playwright lanzaba “strict mode violation: resolved to 2
+  elements” con dos copias del mismo botón/párrafo; en el snapshot accesible
+  solo había una visible.
+- **Causa raíz:** con PPR/streaming, React envía el contenido en un contenedor
+  oculto que mueve al hidratar; durante unos milisegundos coexisten la copia
+  visible y la oculta. Los locators de texto/testid cuentan ambas; los locators
+  por rol accesible no.
+- **Fix:** en los e2e de ficha y carrito se filtra `.filter({ visible: true })`
+  para interactuar solo con la copia visible; se mantiene una prueba de axe y
+  de producción para detectar regresiones reales.
+- **Prevención:** en páginas con PPR/Suspense, los e2e deben usar locators
+  visibles o esperar a que el contenido hidrate; no alcanza con que el snapshot
+  accesible muestre un solo nodo.
+
+### ERR-033 — ESLint analizaba reportes generados por Playwright
+- **Fecha:** 2026-12-14
+- **Fase:** F5
+- **Estado:** corregido
+- **Patrón:** ejecutar `pnpm lint` con `playwright-report/` presente; el
+  archivo está en `.gitignore` pero ESLint no lo ignoraba.
+- **Síntoma:** miles de errores/warnings de React Hooks dentro de los bundles
+  JS de `playwright-report/trace/*.js`.
+- **Causa raíz:** `eslint.config.mjs` solo ignoraba `.next`, `out`, `build` y
+  `next-env.d.ts`; no incluía artefactos de tests.
+- **Fix:** agregar `coverage/**`, `playwright-report/**`, `test-results/**` y
+  `blob-report/**` a `globalIgnores` de ESLint.
+- **Prevención:** todo artefacto generado y gitignored debe estar también
+  ignorado por ESLint; correr `pnpm lint` después de una ejecución e2e antes de
+  commitear.
+
 ## Checklist antes de cada commit
 
 - [ ] No hay secretos ni `.env` en el diff.

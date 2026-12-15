@@ -2,7 +2,7 @@
 
 - **Etapa:** 2 de 3 — mientras se construye
 - **Actualizado:** 2026-12-14
-- **Fase actual:** F4 — Catálogo público (completada); próximas F4.1 / F5
+- **Fase actual:** F5 — Carrito y API (completada); próximas F4.1 / F6 / F7
 
 > Este archivo se actualiza en cada PR. Registra qué se hizo, qué se decidió,
 > qué se bloqueó y qué sigue. No reemplaza a los requisitos ni a los ADRs.
@@ -19,8 +19,8 @@
 | F3 Admin CRUD | ✅ Completada | CRUD de catálogo, taxonomía y FAQ con auditoría |
 | F4 Catálogo público | ✅ Completada | Listado, filtros, búsqueda, ficha, SEO, JSON-LD y 404 HTTP |
 | F4.1 Uploads reales | ⚪ Pendiente | UploadThing, hosts permitidos y fotos reales (bloqueada por token/fotos) |
-| F5 Carrito + WhatsApp | ⚪ Bloqueada | Faltan número y métodos de pago (Q-20/Q-21) |
-| F6 Legal/SEO/FAQ/Analytics | ⚪ Parcialmente bloqueada | Faltan datos fiscales/legales (Q-09/Q-15/Q-16/Q-22/Q-23/Q-27) |
+| F5 Carrito + WhatsApp | ✅ Completada | Carrito persistente, `/api/cart/validate`, WhatsApp y `/api/health`; número real y pagos pendientes de confirmar |
+| F6 Legal/SEO/FAQ/Analytics | ⚪ Parcialmente bloqueada | Headers básicos aplicados; faltan datos fiscales/legales (Q-09/Q-15/Q-16/Q-22/Q-23/Q-27) |
 | F7 QA + Release | ⚪ Pendiente | Depende de todo; dominio Q-10 |
 
 ## Bitácora
@@ -338,6 +338,88 @@
 
 ---
 
+### 2026-12-14 — F5: carrito, validación server-side, WhatsApp y API multi-entorno
+
+**Hecho**
+
+- Carrito persistente en `localStorage` con solo `{ variantId, quantity }`
+  (nunca precios ni nombres), provider global, contador en el header y drawer
+  accesible con `<dialog>` nativo (foco, Escape, backdrop, retorno de foco).
+- Ficha de producto: el CTA ahora agrega la variante seleccionada al carrito;
+  sin stock queda deshabilitado. La variante elegida es la que viaja al carrito.
+- `POST /api/cart/validate`: Zod en el borde, límite de cuerpo 10 KB, JSON
+  estricto, rate limit y recálculo de precios/publicación/stock desde la base.
+  Devuelve ítems canónicos con imagen, rechazos (`unavailable`,
+  `out_of_stock`, `insufficient_stock` sin revelar stock exacto), total,
+  `canCheckout` y `whatsappUrl` armado en el servidor con `buildCartMessage`.
+- Drawer: cantidades +/- y quitar, estados de carga/error con reintento,
+  ítems rechazados con acción para quitar, total, checkout deshabilitado con
+  motivo claro, estado vacío con acceso al catálogo y “Vaciar carrito”.
+- API y entornos (`docs/operaciones/api.md`, ADR-0006):
+  - `GET /api/health` dinámico con chequeo `SELECT 1`, entorno lógico y
+    `Cache-Control: no-store`.
+  - `getAppEnvironment()` (`APP_ENV` / `VERCEL_ENV` / `NODE_ENV`) y variable
+    opcional `APP_ENV`.
+  - Rate limit con Upstash REST si `UPSTASH_REDIS_REST_*` está configurado y
+    fallback en memoria por instancia; clave con hash SHA-256 de la IP.
+  - Contrato uniforme de error (`validation_error`, `rate_limited`,
+    `not_found`, `method_not_allowed`, `unsupported_media_type`,
+    `payload_too_large`, `server_error`) y headers `no-store`/`nosniff`.
+- Riesgos atendidos:
+  - Headers de seguridad básicos en `next.config.ts` (`nosniff`,
+    `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`,
+    `frame-ancestors 'none'`, sin `X-Powered-By`); CSP completa queda F6.
+  - Se restauró `<Suspense>` en la ficha de producto (elimina el warning de
+    Next por `params` fuera de Suspense y mantiene estado de carga).
+  - CI define `NEXT_PUBLIC_WHATSAPP_PHONE` de prueba y Playwright lo inyecta en
+    el webServer; documentado que en producción el número real se configura en
+    build/runtime.
+- Tests: 10 unitarios/componente nuevos (57 total), 6 de integración del
+  carrito (42 total) y e2e de carrito/API/headers; axe en ficha y drawer.
+
+**Decisiones**
+
+- Ver ADR-0006 (API pública, entornos y validación de carrito).
+- El drop-in del mensaje de WhatsApp se arma en el servidor; el cliente solo
+  recibe `whatsappUrl` validado.
+- El checkout no menciona métodos de pago ni conversión a bolívares; eso queda
+  en Q-21 y en la confirmación por WhatsApp.
+
+**Errores corregidos**
+
+- ERR-030: `react-hooks/set-state-in-effect` en hidratación/validación del
+  carrito.
+- ERR-031: `label-content-name-mismatch` de axe en el CTA de la ficha.
+- ERR-032: doble nodo oculto de PPR/streaming en locators estrictos de e2e.
+- ERR-033: ESLint analizaba reportes generados por Playwright.
+
+**Verificación**
+
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (57),
+  `pnpm test:integration` (42), `pnpm build` y `pnpm test:e2e` en producción
+  (29 tests) pasan.
+
+**Bloqueos / pendientes**
+
+- El número de WhatsApp real (Q-20) y los métodos de pago (Q-21) siguen sin
+  confirmarse; la mecánica funciona con `NEXT_PUBLIC_WHATSAPP_PHONE` y el
+  mensaje genérico de pedido. Si falta el número, el checkout se deshabilita y
+  deriva a `/contacto`.
+- Q-17 (intents) no se implementó.
+- Upstash debe configurarse en producción/staging; en local/CI funciona el
+  fallback en memoria.
+- El desarrollador indicó que ya corrió el comando de seed; verificar en el
+  entorno local que el owner real exista antes de cargar datos reales.
+
+**Siguiente**
+
+1. Revisar y mergear F5 a `develop` con `--no-ff`.
+2. Definir Q-20/Q-21 para publicar el número y métodos de pago reales.
+3. F6: FAQ pública desde DB, legales definitivos, contacto, Umami, CSP completa
+   y rate limit con Upstash; o F4.1 si se priorizan imágenes reales.
+
+---
+
 ## Registro de cambios de alcance
 
 | Fecha | Cambio | Motivo | Impacto |
@@ -345,6 +427,8 @@
 | 2026-12-13 | v0.1 inicial | Puesta en marcha | Ninguno |
 | 2026-12-14 | F4 se cierra con placeholders; subida real pasa a F4.1 | Falta `UPLOADTHING_TOKEN` y fotos reales | F4.1 nueva; F5–F7 sin cambios de orden |
 | 2026-12-14 | Paginación pública por `?pagina=` (12/página) en lugar de cursor | RF-01 y URL pública lo piden así | Cursor queda como evolución documentada |
+| 2026-12-14 | F5 implementa checkout con mensaje genérico; no incluye métodos de pago ni intents | Q-17/Q-21 siguen abiertas; no se inventan datos | La mecánica de carrito/WhatsApp queda lista; el contenido de pagos se agrega al confirmar Q-21 |
+| 2026-12-14 | Rate limit del carrito con Upstash REST opcional + fallback en memoria | Evitar dependencia nueva y no romper local/preview sin credenciales | En producción/staging se debe configurar Upstash |
 
 ## Enlaces
 

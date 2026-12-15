@@ -382,13 +382,16 @@ Ramas remotas: `main`, `develop`, features y docs.
 
 ## 12. Estado actual y variables de entorno
 
-- **Fases:** F0–F4 completas. Siguiente: F4.1 (subida real de imágenes, bloqueada
-  por `UPLOADTHING_TOKEN`) o F5 (carrito/WhatsApp, bloqueada por Q-20/Q-21).
-- **F4 entregado:** catálogo, filtros, búsqueda, ficha, SEO/JSON-LD, sitemap y
-  404 HTTP; la subida real de imágenes (RF-26) queda en F4.1.
-- **Pendiente del desarrollador:** completar `SEED_ADMIN_EMAIL` y un
-  `SEED_ADMIN_PASSWORD` de al menos 10 caracteres en `.env.local` y correr
-  `pnpm db:seed` para el owner real; configurar `UPLOADTHING_TOKEN` y confirmar
-  Q-12/Q-13/Q-14/Q-18/Q-19/Q-28 al retomar las siguientes fases.
+- **Fases:** F0–F5 completas. Siguientes: F4.1 (subida real de imágenes,
+  bloqueada por `UPLOADTHING_TOKEN`) o F6 (legal, FAQ pública, analítica, CSP
+  completa), y F7 (QA/release).
+- **F5 entregado:** carrito persistente con `localStorage`, validación en
+  `POST /api/cart/validate`, checkout `wa.me`, `GET /api/health` y rate limit
+  con Upstash opcional + fallback en memoria. El mensaje no incluye métodos de
+  pago ni datos inventados.
+- **Pendiente del desarrollador:** confirmar número de WhatsApp real (Q-20) y
+  métodos de pago (Q-21); configurar `UPSTASH_REDIS_REST_URL` y
+  `UPSTASH_REDIS_REST_TOKEN` en producción/staging; configurar
+  `UPLOADTHING_TOKEN` para F4.1 y confirmar Q-12/Q-13/Q-14/Q-17/Q-18/Q-19/Q-28.
 - **Preguntas abiertas:** ver `docs/00-discovery/preguntas-abiertas.md`.
 - **Regla de oro:** si no está documentado ni confirmado, no se asume.

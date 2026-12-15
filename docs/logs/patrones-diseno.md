@@ -70,6 +70,11 @@ Postgres real.
 | Proxy para 404 HTTP | `/perfumes/:slug` | Cache Components responde 200 al streamear un `notFound()` |
 | JSON-LD con escape de `<` | Home y ficha | SEO sin riesgo de cierre de `<script>` |
 | Imágenes con `next/image` | Catálogo y ficha | Optimización local; externas `unoptimized` hasta F4.1 |
+| Carrito local mínimo | `localStorage` solo `{ variantId, quantity }` | Evita precios/nombres manipulables; totales siempre del servidor |
+| `<dialog>` nativo | Drawer del carrito | Foco atrapado, Escape y backdrop sin dependencia extra |
+| API uniforme | `apiOk`/`apiError` + Zod en el borde | Mismo contrato en todos los entornos y errores sin fugas |
+| Rate limit por bucket | Hash SHA-256 de IP + Upstash REST/fallback memoria | Sin IP en claro; no tumba el endpoint si falta Redis |
+| Entorno lógico de API | `resolveAppEnvironment` (`APP_ENV`/`VERCEL_ENV`/`NODE_ENV`) | Health y operación conscientes del entorno sin acoplar secretos |
 
 ### Formularios
 

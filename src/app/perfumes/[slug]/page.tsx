@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
 import { ProductGallery } from "@/components/catalog/product-gallery";
 import { ProductPurchasePanel } from "@/components/catalog/product-purchase-panel";
@@ -20,7 +21,6 @@ import {
 } from "@/lib/catalog/jsonld";
 import { listPublishedProductSlugs } from "@/lib/catalog/queries";
 import { siteConfig } from "@/lib/site";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 type ProductPageProps = {
   params: Promise<{ slug: string }>;
@@ -106,7 +106,7 @@ function NotesList({ title, notes }: { title: string; notes: string[] }) {
   );
 }
 
-export default async function ProductPage({ params }: ProductPageProps) {
+async function ProductDetail({ params }: ProductPageProps) {
   const { slug } = await params;
   const product = await getCachedCatalogProduct(slug);
 
@@ -117,15 +117,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const baseUrl = siteConfig.url;
   const productPath = `/perfumes/${product.slug}`;
   const productUrl = toAbsoluteUrl(productPath, baseUrl);
-  const contactUrls = Object.fromEntries(
-    product.variants.map((variant) => [
-      variant.id,
-      buildWhatsAppUrl(
-        siteConfig.whatsappPhone,
-        `Hola SESGO PERFUM, quiero consultar por ${product.name} de ${product.brandName} (${variant.sizeMl} ml).`,
-      ),
-    ]),
-  );
 
   const productJsonLd = buildProductJsonLd({
     name: product.name,
@@ -229,11 +220,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
               </div>
 
               <div className="mt-8">
-                <ProductPurchasePanel
-                  productName={product.name}
-                  variants={product.variants}
-                  contactUrls={contactUrls}
-                />
+                <ProductPurchasePanel variants={product.variants} />
               </div>
 
               <p className="mt-4 text-xs text-muted">
@@ -251,5 +238,31 @@ export default async function ProductPage({ params }: ProductPageProps) {
         </Container>
       </section>
     </>
+  );
+}
+
+export default function ProductPage({ params }: ProductPageProps) {
+  return (
+    <Suspense
+      fallback={
+        <div role="status" aria-live="polite" className="border-b border-line">
+          <span className="sr-only">Cargando producto…</span>
+          <div
+            aria-hidden
+            className="mx-auto grid max-w-6xl gap-10 px-6 py-16 lg:grid-cols-2"
+          >
+            <div className="aspect-[4/5] border border-line bg-surface" />
+            <div className="space-y-6">
+              <div className="h-3 w-24 bg-line" />
+              <div className="h-14 w-4/5 bg-line" />
+              <div className="h-4 w-full bg-line" />
+              <div className="h-4 w-2/3 bg-line" />
+            </div>
+          </div>
+        </div>
+      }
+    >
+      <ProductDetail params={params} />
+    </Suspense>
   );
 }

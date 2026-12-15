@@ -1,8 +1,8 @@
 # Requerimientos — SESGO PERFUM
 
-- **Versión:** 0.3 (actualizada tras F4)
+- **Versión:** 0.4 (actualizada tras F5)
 - **Fecha:** 2026-12-14
-- **Estado:** F0–F4 completadas — F4.1 y F5–F7 pendientes
+- **Estado:** F0–F5 completadas — F4.1 / F6 / F7 pendientes
 - **Basado en:** [plantilla-requerimientos.md](plantilla-requerimientos.md)
 - **Trazabilidad actual:** [docs/features/README.md](../features/README.md)
 - **Decisiones pendientes:** solo las de fases posteriores ([preguntas-abiertas.md](preguntas-abiertas.md))
@@ -333,8 +333,9 @@ requisito. Resumen:
 | Ficha de producto | `jsonld.test.ts` | `catalog.integration.test.ts` | `product.spec.ts` | Sí |
 | Variantes | `filters`/`jsonld` + integración | variante activa/precio/stock | `product.spec.ts` | Sí |
 | Estados del catálogo | `catalog-states.test.tsx` | — | `catalog.spec.ts` | Sí |
-| Carrito | Reducer + totales | Validación de precios | `cart.spec.ts` | Sí (F5) |
-| WhatsApp | `whatsapp.test.ts` | — | `whatsapp.spec.ts` | — (F5) |
+| Carrito | `storage.test.ts` | `validate.integration.test.ts` | `cart.spec.ts` | axe drawer |
+| WhatsApp | `whatsapp.test.ts` | URL/mensaje canónico en validación | `cart.spec.ts` | — |
+| API/entornos | `rate-limit.test.ts` (memoria/entorno) | `validate.integration.test.ts` | `api.spec.ts` (health, contrato, headers) | — |
 | Admin auth | `access.test.ts` | sesión/rol | `admin.spec.ts` | Sí |
 | CRUD perfumes | `schemas.test.ts` | `admin.integration.test.ts` | `admin-crud.spec.ts` | Sí |
 | Admin usuarios | Roles | Invitación/desactivación | `admin-users.spec.ts` | Sí (futuro) |
@@ -383,16 +384,19 @@ squash merge, release etiquetado. **Nunca se commitea en `main`.**
 | **F3** | CRUD admin de perfumes/marcas/familias/imágenes/FAQ | E2E admin completo | ✅ |
 | **F4** | Catálogo público, filtros, búsqueda, ficha, SEO, 404 y JSON-LD | E2E catálogo + ficha + SEO + axe | ✅ |
 | **F4.1** | Subida real de imágenes (UploadThing), hosts permitidos y optimización | Validación de MIME/tamaño, alt, reorden y principal en producción | ⚪ Bloqueada por `UPLOADTHING_TOKEN` y fotos reales |
-| **F5** | Carrito, validación y WhatsApp | E2E compra + unit mensaje | ⚪ Bloqueada por Q-20/Q-21 |
-| **F6** | Legal, FAQ pública, contacto, analítica, headers | Revisión legal + a11y | ⚪ Parcialmente bloqueada por Q-09/Q-15/Q-16/Q-22/Q-23/Q-27 |
+| **F5** | Carrito, validación, WhatsApp, API de salud y entornos | E2E compra + unit mensaje + integración de validación | ✅ (datos reales de número/pago por confirmar) |
+| **F6** | Legal, FAQ pública, contacto, analítica, headers completos | Revisión legal + a11y | ⚪ Parcialmente bloqueada por Q-09/Q-15/Q-16/Q-22/Q-23/Q-27 |
 | **F7** | QA, staging, carga, seguridad, release | UAT aprobado, merge a `main` | ⚪ Pendiente (dominio Q-10) |
 
 > **Cambio de plan 2026-12-14:** la subida real de imágenes se separa en F4.1
 > porque no hay credenciales de UploadThing ni fotos reales todavía; F4 entrega
 > el catálogo público con placeholders y metadatos. La paginación pública usa
-> `?pagina=` (12 por página) en lugar de cursor para cumplir RF-01. Ver
-> [ADR-0004](../adr/0004-catalogo-publico-cache-busqueda.md) y
-> [ADR-0005](../adr/0005-ajustes-arquitectura-f3-f4.md).
+> `?pagina=` (12 por página) en lugar de cursor para cumplir RF-01. F5 entrega
+> carrito/validación/WhatsApp con mensaje genérico y API multi-entorno; métodos
+> de pago e intents quedan para cuando se confirmen Q-17/Q-20/Q-21. Ver
+> [ADR-0004](../adr/0004-catalogo-publico-cache-busqueda.md),
+> [ADR-0005](../adr/0005-ajustes-arquitectura-f3-f4.md) y
+> [ADR-0006](../adr/0006-api-entornos-y-validacion-carrito.md).
 
 ## 21. Aprobación
 

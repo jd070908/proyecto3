@@ -11,6 +11,7 @@ el enlace.
 | [0003](0003-diseno-editorial.md) | Dirección de diseño editorial y componentes propios | aceptado | 2026-12-13 |
 | [0004](0004-catalogo-publico-cache-busqueda.md) | Catálogo público: consultas, caché, búsqueda y 404 HTTP | aceptado | 2026-12-14 |
 | [0005](0005-ajustes-arquitectura-f3-f4.md) | Ajustes de arquitectura tras F3 y F4 | aceptado | 2026-12-14 |
+| [0006](0006-api-entornos-y-validacion-carrito.md) | API pública, entornos y validación de carrito | aceptado | 2026-12-14 |
 
 ## Plantilla
 

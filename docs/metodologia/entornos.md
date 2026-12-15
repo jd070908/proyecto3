@@ -21,6 +21,8 @@
 | `BETTER_AUTH_URL` | localhost | URL preview | staging | prod |
 | `NEXT_PUBLIC_SITE_URL` | localhost | preview | staging | prod |
 | `NEXT_PUBLIC_WHATSAPP_PHONE` | test | test | real | real |
+| `APP_ENV` | local | preview | staging | production (se infiere) |
+| `UPSTASH_*` | opcional (memoria) | opcional | recomendado | requerido |
 | `UPLOADTHING_TOKEN` | dev | dev | staging | prod |
 | `UPSTASH_*` | dev | dev | staging | prod |
 | `RESEND_API_KEY` | opcional | opcional | staging | prod |
@@ -56,12 +58,13 @@ feature → PR → preview (Vercel + Neon branch)
 
 Contra staging y producción:
 
+- [ ] `/api/health` responde 200 con `database: "ok"`.
+- [ ] `POST /api/cart/validate` rechaza un body inválido con 400 JSON.
 - [ ] Home responde 200 y renderiza el logo.
 - [ ] `/catalogo` lista productos publicados.
 - [ ] Filtros funcionan y la URL se actualiza.
 - [ ] Ficha de producto responde y muestra precio.
-- [ ] Carrito agrega y calcula total.
-- [ ] WhatsApp abre con mensaje.
+- [ ] Carrito agrega, valida y abre WhatsApp con el número real.
 - [ ] `/admin` redirige a login sin sesión.
 - [ ] Login admin funciona.
 - [ ] `/sitemap.xml` y `/robots.txt` responden.
