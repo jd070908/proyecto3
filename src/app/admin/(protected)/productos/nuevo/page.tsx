@@ -41,7 +41,8 @@ export default async function NewProductPage() {
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
             El producto se crea como borrador con una imagen placeholder y la primera
-            variante. Después podés agregar más variantes, cambiar la imagen y publicarlo.
+            variante. Después puedes agregar más variantes, cambiar la imagen y
+            publicarlo.
           </p>
         </div>
 
@@ -49,7 +50,7 @@ export default async function NewProductPage() {
           {missingTaxonomy ? (
             <div className="space-y-4 text-sm leading-relaxed text-muted">
               <p className="text-ivory">
-                Antes de crear un producto necesitás al menos una marca y una familia
+                Antes de crear un producto necesitas al menos una marca y una familia
                 olfativa.
               </p>
               <p>

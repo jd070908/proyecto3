@@ -74,7 +74,7 @@ function notFoundHtml(): string {
     <main>
       <p class="eyebrow">Error 404</p>
       <h1>Esta página no está en el catálogo.</h1>
-      <p class="copy">Puede que el enlace haya cambiado o que el producto ya no esté disponible. Volvé al inicio para seguir explorando.</p>
+      <p class="copy">Puede que el enlace haya cambiado o que el producto ya no esté disponible. Vuelve al inicio para seguir explorando.</p>
       <a href="/">Volver al inicio</a>
     </main>
   </body>

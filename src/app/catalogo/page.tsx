@@ -28,7 +28,7 @@ export async function generateMetadata({
   const filters = parseCatalogFilters(await searchParams);
   const filtered = hasActiveFilters(filters) || filters.page > 1;
   const description =
-    "Explorá perfumes árabes y de diseñador en SESGO PERFUM. Filtrá por marca, tipo y familia olfativa, o buscá por nombre.";
+    "Explora perfumes árabes y de diseñador en SESGO PERFUM. Filtra por marca, tipo y familia olfativa o busca por nombre.";
 
   return {
     title: "Catálogo de perfumes",
@@ -119,7 +119,7 @@ export default function CatalogPage({ searchParams }: CatalogPageProps) {
           La selección.
         </h1>
         <p className="mt-6 max-w-xl text-base leading-relaxed text-muted">
-          Perfumes árabes y de diseñador con notas, tamaños y precios en USD. Filtrá por
+          Perfumes árabes y de diseñador con notas, tamaños y precios en USD. Filtra por
           marca, tipo o familia olfativa para encontrar tu próxima fragancia.
         </p>
 

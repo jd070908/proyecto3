@@ -121,7 +121,7 @@ function assertVersion(
   if (currentVersion !== expectedVersion) {
     throw new DomainError(
       "conflict",
-      `Otro administrador modificó este ${entity}. Recargá la página e intentá de nuevo.`,
+      `Otro administrador modificó este ${entity}. Recarga la página e intenta de nuevo.`,
     );
   }
 }
@@ -239,7 +239,7 @@ export async function updateProduct(
       if (!updated) {
         throw new DomainError(
           "conflict",
-          "Otro administrador modificó este producto. Recargá la página e intentá de nuevo.",
+          "Otro administrador modificó este producto. Recarga la página e intenta de nuevo.",
         );
       }
 
@@ -316,7 +316,7 @@ export async function publishProduct(
       if (!updated) {
         throw new DomainError(
           "conflict",
-          "Otro administrador modificó este producto. Recargá la página e intentá de nuevo.",
+          "Otro administrador modificó este producto. Recarga la página e intenta de nuevo.",
         );
       }
 
@@ -368,7 +368,7 @@ export async function unpublishProduct(
       if (!updated) {
         throw new DomainError(
           "conflict",
-          "Otro administrador modificó este producto. Recargá la página e intentá de nuevo.",
+          "Otro administrador modificó este producto. Recarga la página e intenta de nuevo.",
         );
       }
 
@@ -417,7 +417,7 @@ export async function archiveProduct(
       if (!updated) {
         throw new DomainError(
           "conflict",
-          "Otro administrador modificó este producto. Recargá la página e intentá de nuevo.",
+          "Otro administrador modificó este producto. Recarga la página e intenta de nuevo.",
         );
       }
 
@@ -451,7 +451,7 @@ export async function deleteProduct(
       if (confirmation.trim() !== existing.slug) {
         throw new DomainError(
           "validation",
-          "Escribí el slug exacto del producto para confirmar la eliminación.",
+          "Escribe el slug exacto del producto para confirmar la eliminación.",
           { confirmation: ["El slug no coincide."] },
         );
       }
@@ -567,7 +567,7 @@ export async function updateVariant(
       if (!updated) {
         throw new DomainError(
           "conflict",
-          "Otro administrador modificó esta variante. Recargá la página e intentá de nuevo.",
+          "Otro administrador modificó esta variante. Recarga la página e intenta de nuevo.",
         );
       }
 
@@ -747,7 +747,7 @@ export async function updateImage(
       if (existing.isPrimary && !input.isPrimary) {
         throw new DomainError(
           "invariant",
-          "Debe haber una imagen principal. Marcá otra imagen como principal antes de quitarla.",
+          "Debe haber una imagen principal. Marca otra imagen como principal antes de quitarla.",
         );
       }
 

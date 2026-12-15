@@ -7,7 +7,7 @@ export default function ProductError({ reset }: { error: Error; reset: () => voi
     <CatalogErrorState
       onRetry={reset}
       title="No pudimos cargar este perfume."
-      description="Puede ser un problema temporal de conexión. Probá de nuevo o volvé al catálogo para seguir explorando."
+      description="Puede ser un problema temporal de conexión. Prueba de nuevo o vuelve al catálogo para seguir explorando."
     />
   );
 }

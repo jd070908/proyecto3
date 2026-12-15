@@ -29,7 +29,7 @@ export default async function AdminFaqPage() {
               Preguntas frecuentes
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">
-              Editá las respuestas, su orden y si se publican. La FAQ pública toma estas
+              Edita las respuestas, su orden y si se publican. La FAQ pública toma estas
               preguntas publicadas en F6.
             </p>
           </div>
@@ -68,7 +68,7 @@ export default async function AdminFaqPage() {
                 {faqs.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-5 py-10 text-sm text-muted">
-                      Todavía no hay preguntas frecuentes. Creá la primera con el
+                      Todavía no hay preguntas frecuentes. Crea la primera con el
                       formulario.
                     </td>
                   </tr>
@@ -119,7 +119,7 @@ export default async function AdminFaqPage() {
               Nueva pregunta frecuente
             </h2>
             <p className="mt-2 text-sm text-muted">
-              Podés dejarla oculta hasta tener la respuesta definitiva.
+              Puedes dejarla oculta hasta tener la respuesta definitiva.
             </p>
             <div className="mt-6">
               <EntityForm

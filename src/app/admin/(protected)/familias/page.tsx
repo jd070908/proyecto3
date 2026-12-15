@@ -64,7 +64,7 @@ export default async function AdminFamiliesPage() {
                 {families.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="px-5 py-10 text-sm text-muted">
-                      Todavía no hay familias olfativas. Creá la primera con el
+                      Todavía no hay familias olfativas. Crea la primera con el
                       formulario.
                     </td>
                   </tr>

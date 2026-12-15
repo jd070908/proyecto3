@@ -25,7 +25,7 @@ export default function AdminLoginPage() {
             <span className="text-gold italic">reservado.</span>
           </h1>
           <p className="mt-8 max-w-md text-base leading-relaxed text-muted">
-            Este espacio es solo para el equipo de SESGO PERFUM. Desde acá se gestionan
+            Este espacio es solo para el equipo de SESGO PERFUM. Desde aquí se gestionan
             productos, precios, stock e imágenes del catálogo.
           </p>
           <div className="mt-12">
@@ -39,7 +39,7 @@ export default function AdminLoginPage() {
               Iniciar sesión
             </h2>
             <p className="mt-2 text-sm text-muted">
-              Usá el email y la contraseña asignados a tu cuenta.
+              Usa el email y la contraseña asignados a tu cuenta.
             </p>
             <div className="mt-8">
               <LoginForm />

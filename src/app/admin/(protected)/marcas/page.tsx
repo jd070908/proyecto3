@@ -65,7 +65,7 @@ export default async function AdminBrandsPage() {
                 {brands.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="px-5 py-10 text-sm text-muted">
-                      Todavía no hay marcas. Creá la primera con el formulario.
+                      Todavía no hay marcas. Crea la primera con el formulario.
                     </td>
                   </tr>
                 ) : (

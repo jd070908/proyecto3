@@ -11,7 +11,7 @@ type CatalogErrorStateProps = {
 export function CatalogErrorState({
   onRetry,
   title = "No pudimos cargar el catálogo.",
-  description = "Puede ser un problema temporal de conexión. Probá de nuevo; si persiste, escribinos por WhatsApp o volvé al inicio.",
+  description = "Puede ser un problema temporal de conexión. Prueba de nuevo; si persiste, escríbenos por WhatsApp o vuelve al inicio.",
 }: CatalogErrorStateProps) {
   return (
     <section className="border-b border-line">

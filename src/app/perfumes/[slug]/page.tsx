@@ -224,7 +224,7 @@ async function ProductDetail({ params }: ProductPageProps) {
               </div>
 
               <p className="mt-4 text-xs text-muted">
-                ¿Querés ver más opciones?{" "}
+                ¿Quieres ver más opciones?{" "}
                 <Link
                   href="/catalogo"
                   className="text-gold underline underline-offset-4 hover:text-gold-soft"

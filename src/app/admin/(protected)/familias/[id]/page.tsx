@@ -84,7 +84,7 @@ export default async function EditFamilyPage({
               <DeleteForm
                 action={deleteFamilyAction}
                 hidden={{ id: family.id }}
-                prompt="Escribí ELIMINAR para confirmar la eliminación de esta familia."
+                prompt="Escribe ELIMINAR para confirmar la eliminación de esta familia."
                 placeholder="ELIMINAR"
               />
             </div>

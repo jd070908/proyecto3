@@ -113,7 +113,7 @@ export default function HomePage() {
             <p className="mt-8 max-w-lg text-base leading-relaxed text-muted sm:text-lg">
               Una selección curada de fragancias árabes y de diseñador. Notas, tamaños y
               precios claros para elegir con intención y concretar tu pedido por WhatsApp
-              sin vueltas.
+              sin complicaciones.
             </p>
 
             <div className="mt-10 flex flex-col gap-3 sm:flex-row">
@@ -168,7 +168,7 @@ export default function HomePage() {
         </Container>
       </section>
 
-      <section aria-label="Qué encontrás en SESGO" className="border-b border-line">
+      <section aria-label="Qué encuentras en SESGO" className="border-b border-line">
         <Container className="grid grid-cols-2 divide-x divide-line md:grid-cols-4">
           {categories.map((category) => (
             <div key={category.index} className="px-4 py-7 sm:px-6">
@@ -200,7 +200,7 @@ export default function HomePage() {
             <p className="mt-8 max-w-2xl text-base leading-relaxed text-muted">
               Cada perfume de esta casa se elige por su carácter, no por su etiqueta. Nos
               interesa cómo te hace sentir, cuánto dura y qué historia cuenta cuando
-              entrás a una habitación.
+              entras a una habitación.
             </p>
           </div>
         </Container>
@@ -215,11 +215,11 @@ export default function HomePage() {
                 id="paths-title"
                 className="mt-4 font-display text-4xl font-light tracking-[-0.03em] text-ivory sm:text-5xl"
               >
-                Elegí tu punto de partida
+                Elige tu punto de partida
               </h2>
             </div>
             <p className="max-w-xs text-sm leading-relaxed text-muted">
-              No hay una forma correcta de empezar. Hay una que se parece más a vos.
+              No hay una forma correcta de empezar. Hay una que se parece más a ti.
             </p>
           </div>
 
@@ -266,7 +266,7 @@ export default function HomePage() {
               Un mapa para tu olfato
             </h2>
             <p className="mt-6 max-w-sm text-sm leading-relaxed text-muted">
-              Si no sabés qué buscar, empezá por la familia. Es la forma más rápida de
+              Si no sabes qué buscar, empieza por la familia. Es la forma más rápida de
               acercarte a un aroma que te represente.
             </p>
           </div>
@@ -310,14 +310,14 @@ export default function HomePage() {
               id="advice-title"
               className="mt-5 max-w-4xl font-display text-[clamp(2.4rem,5vw,5rem)] leading-[0.95] font-light tracking-[-0.04em]"
             >
-              ¿No sabés por dónde empezar?
+              ¿No sabes por dónde empezar?
             </h2>
           </div>
 
           <div className="flex flex-col justify-end lg:col-span-4">
             <p className="max-w-sm text-sm leading-relaxed text-ink/70">
-              Contanos qué te gusta, para qué ocasión lo buscás y cuánto querés invertir.
-              Te respondemos personalmente.
+              Cuéntanos qué te gusta, para qué ocasión lo buscas y cuánto quieres
+              invertir. Te respondemos personalmente.
             </p>
             <ButtonLink
               href={whatsappUrl ?? "/contacto"}

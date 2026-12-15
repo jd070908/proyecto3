@@ -131,7 +131,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
             status: "error",
             data: null,
             error:
-              extractApiError(body) ?? "No pudimos validar tu carrito. Intentá de nuevo.",
+              extractApiError(body) ?? "No pudimos validar tu carrito. Intenta de nuevo.",
           });
           return;
         }
@@ -141,7 +141,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           setValidation({
             status: "error",
             data: null,
-            error: "No pudimos validar tu carrito. Intentá de nuevo.",
+            error: "No pudimos validar tu carrito. Intenta de nuevo.",
           });
           return;
         }
@@ -152,7 +152,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         setValidation({
           status: "error",
           data: null,
-          error: "No pudimos validar tu carrito. Revisá tu conexión e intentá de nuevo.",
+          error: "No pudimos validar tu carrito. Revisa tu conexión e intenta de nuevo.",
         });
       }
     }

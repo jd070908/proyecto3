@@ -5,7 +5,7 @@ import { Container } from "@/components/ui/container";
 
 export const metadata: Metadata = {
   title: "Página no encontrada",
-  description: "La página que buscás no existe o fue movida.",
+  description: "La página que buscas no existe o fue movida.",
   robots: {
     index: false,
     follow: false,
@@ -21,8 +21,8 @@ export default function NotFound() {
           Esta página no está en el catálogo.
         </h1>
         <p className="mt-6 max-w-lg text-base leading-relaxed text-muted">
-          Puede que el enlace haya cambiado o que el producto ya no esté disponible. Volvé
-          al inicio para seguir explorando.
+          Puede que el enlace haya cambiado o que el producto ya no esté disponible.
+          Vuelve al inicio para seguir explorando.
         </p>
         <div className="mt-10">
           <ButtonLink href="/">Volver al inicio</ButtonLink>

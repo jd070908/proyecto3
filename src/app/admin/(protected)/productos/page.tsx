@@ -27,8 +27,8 @@ export default async function AdminProductsPage() {
               Productos
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
-              Creá perfumes con su primera variante, completá imágenes y precios, y
-              publicalos cuando cumplan las reglas del catálogo.
+              Crea perfumes con su primera variante, completa imágenes y precios y
+              publícalos cuando cumplan las reglas del catálogo.
             </p>
           </div>
           <ButtonLink href="/admin/productos/nuevo">Nuevo producto</ButtonLink>
@@ -71,7 +71,7 @@ export default async function AdminProductsPage() {
                       href="/admin/productos/nuevo"
                       className="text-gold underline-offset-4 hover:underline"
                     >
-                      Creá el primero
+                      Crea el primero
                     </Link>
                     .
                   </td>

@@ -48,7 +48,7 @@ export function LegalPage({ document }: LegalPageProps) {
 
         <div className="mt-6 max-w-2xl border-t border-line pt-8">
           <p className="text-sm leading-relaxed text-muted">
-            ¿Tenés dudas sobre este documento? Escribinos y te respondemos.
+            ¿Tienes dudas sobre este documento? Escríbenos y te respondemos.
           </p>
           <div className="mt-5">
             <ButtonLink

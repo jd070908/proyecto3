@@ -86,7 +86,7 @@ export default async function EditBrandPage({
               <DeleteForm
                 action={deleteBrandAction}
                 hidden={{ id: brand.id }}
-                prompt="Escribí ELIMINAR para confirmar la eliminación de esta marca."
+                prompt="Escribe ELIMINAR para confirmar la eliminación de esta marca."
                 placeholder="ELIMINAR"
               />
             </div>

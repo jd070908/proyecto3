@@ -4,7 +4,7 @@ export const siteConfig = {
   name: "SESGO PERFUM",
   shortName: "SESGO",
   description:
-    "Perfumería árabe y de diseñador en Venezuela. Descubrí fragancias, notas y tamaños, y concretá tu pedido por WhatsApp.",
+    "Perfumería árabe y de diseñador en Venezuela. Descubre fragancias, notas y tamaños y concreta tu pedido por WhatsApp.",
   url: publicEnv.NEXT_PUBLIC_SITE_URL.replace(/\/$/, ""),
   locale: "es-VE",
   currency: "USD",

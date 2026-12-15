@@ -25,7 +25,7 @@ const parsed = serverEnvSchema.safeParse(process.env);
 
 if (!parsed.success) {
   throw new Error(
-    `Entorno del servidor inválido:\n${z.prettifyError(parsed.error)}\nRevisá .env.example.`,
+    `Entorno del servidor inválido:\n${z.prettifyError(parsed.error)}\nRevisa .env.example.`,
   );
 }
 

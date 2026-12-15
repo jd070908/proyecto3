@@ -24,7 +24,7 @@ export function ProductPurchasePanel({ variants }: ProductPurchasePanelProps) {
     return (
       <div className="border border-line bg-surface p-6">
         <p className="text-sm text-muted">
-          Este producto no tiene tamaños disponibles por el momento. Escribinos para
+          Este producto no tiene tamaños disponibles por el momento. Escríbenos para
           consultar reposición.
         </p>
       </div>
@@ -35,7 +35,7 @@ export function ProductPurchasePanel({ variants }: ProductPurchasePanelProps) {
     <div className="border border-line bg-surface p-6 sm:p-8">
       <fieldset>
         <legend className="text-[0.58rem] font-semibold tracking-[0.26em] text-gold uppercase">
-          Elegí tu tamaño
+          Elige tu tamaño
         </legend>
         <div className="mt-4 space-y-3">
           {variants.map((variant) => {

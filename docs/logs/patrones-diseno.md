@@ -144,7 +144,17 @@ inglés.
 - Errores de dominio y resultados de mutación probados sin depender de Next;
   las Server Actions solo traducen entrada/salida y revalidan caché.
 
-## 7. Cuándo se actualiza este documento
+## 8. Tono de voz
+
+- Español neutro con tratamiento de tú, sin voseo ni modismos regionales
+  (evitar formas como “tenés”, “podés”, “elegí”, “escribinos”, “acá” o “sin
+  vueltas”).
+- Cercano y claro, sin grandilocuencia ni promesas imposibles; la asesoría es
+  personal pero el texto de la interfaz debe entenderse en toda Latinoamérica.
+- Los mensajes de error orientan a la siguiente acción (“Revisa…”, “Prueba de
+  nuevo”, “Escribe ELIMINAR…”).
+
+## 9. Cuándo se actualiza este documento
 
 - Se adopta un patrón nuevo (ej. `product_variants` o búsqueda full-text).
 - Se descubre un anti-patrón en revisión.
