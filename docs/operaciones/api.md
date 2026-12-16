@@ -153,6 +153,16 @@ Todas las respuestas llevan `Cache-Control: no-store` y
   413 `payload_too_large`, 415 `unsupported_media_type`, 429 `rate_limited`
   con `Retry-After`, 500 `server_error` genérico.
 
+### `GET /api/catalog/filters`
+
+- Público, sin sesión; alimenta la barra lateral de categorías/filtros con las
+  marcas y familias que tienen al menos un producto publicado.
+- Rate limit por IP hasheada: **60 req / 60 s** (`bucket: catalog-filters`).
+- Respuesta 200: `{ "ok": true, "data": { "brands": [{ "name", "slug" }], "families": [{ "name", "slug" }] } }`
+  con `Cache-Control: no-store`.
+- Errores: 429 `rate_limited` con `Retry-After` o 500 `server_error` genérico;
+  no expone tablas ni stock.
+
 ## 3. Rate limit
 
 - Local/test/desarrollo: fallback en memoria (`createMemoryRateLimiter`), con
@@ -167,6 +177,7 @@ Todas las respuestas llevan `Cache-Control: no-store` y
   - `cart-validate`: 30 req / 60 s.
   - `health`: 30 req / 60 s.
   - `whatsapp-intent`: 30 req / 60 s.
+  - `catalog-filters`: 60 req / 60 s.
   - `auth`: 20 req / 60 s; Better Auth suma login 5/60 s y cambios sensibles
     3/60 s.
 - IP: se priorizan `x-vercel-forwarded-for`, `x-real-ip` y `x-forwarded-for`

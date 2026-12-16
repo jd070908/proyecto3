@@ -13,6 +13,7 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | F6 — Legal, FAQ pública, contacto y analítica | [f6-legal-faq-analytics.md](f6-legal-faq-analytics.md) | Funcional completada (legales informativos sin datos fiscales, FAQ, contacto, pagos, headers y Umami condicional; restan configuraciones no bloqueantes) |
 | F7 — QA, rendimiento, operación y release | [f7-qa-release.md](f7-qa-release.md) | Parcial (Lighthouse CI, audit y runbooks listos; faltan staging, ZAP, UAT y release) |
 | Plan funcional de pendientes | [plan-funcional.md](../00-discovery/plan-funcional.md) | Planificación (F4.1, Q-17, RF-39/2FA, Q-12, admin, UI/UX) |
+| UI — Home, búsqueda, categorías, precios y wishlist | [ui-home-rediseno.md](ui-home-rediseno.md) | Implementado (2026-12-15); requisitos en [requisitos-home-rediseno.md](../00-discovery/requisitos-home-rediseno.md) |
 
 ## Trazabilidad de requisitos
 
@@ -57,6 +58,7 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | RF-37 | `next/image` + alt + sizes | `ProductImage`, `ProductGallery`, `e2e/product.spec.ts` | ✅ |
 | RF-38 | Selección de variante en ficha y carrito | `e2e/product.spec.ts`, `e2e/cart.spec.ts` | ✅ |
 | RF-39 | Gestión de administradores | — | ⚪ Futuro (Could) |
+| RH-01 a RH-11 | Rediseño de home y experiencia de catálogo (`src/app/page.tsx`, header, sidebar, wishlist, búsqueda, rango de precios, recién llegados, marcas) | `filters.test.ts`, `catalog.integration.test.ts`, `wishlist/storage.test.ts`, `e2e/home-redesign.spec.ts`, `e2e/design-quality.spec.ts`, `e2e/wishlist.spec.ts`, `e2e/filters.spec.ts`, `e2e/search.spec.ts` | ✅ Implementado 2026-12-15 |
 
 ## Seguridad transversal (2026-12-15)
 
@@ -66,7 +68,7 @@ Auditoría y controles verificados en `docs/operaciones/seguridad.md` y
 | Control | Implementación / prueba | Estado |
 | --- | --- | --- |
 | Inyección SQL | Drizzle parametrizado + `catalog.integration.test.ts` con payloads maliciosos | ✅ |
-| Rate limit de endpoints | `cart/validate` 30/60 s, `health` 30/60 s, `whatsapp-click` 30/60 s, `/api/auth/*` 20/60 s + reglas Better Auth; `rate-limit.test.ts`, `e2e/security.spec.ts` | ✅ |
+| Rate limit de endpoints | `cart/validate` 30/60 s, `health` 30/60 s, `whatsapp-click` 30/60 s, `catalog/filters` 60/60 s, `/api/auth/*` 20/60 s + reglas Better Auth; `rate-limit.test.ts`, `e2e/security.spec.ts` | ✅ |
 | Secretos fuera del frontend | `server-only` en DB/env/auth/sesión; `e2e/security.spec.ts` inspecciona HTML/JS y valores privados | ✅ |
 | Tablas y errores no expuestos | Solo endpoints de dominio, errores genéricos, DB modular en `src/db/*` y `src/lib/*/queries.ts` | ✅ |
 | Cookies de sesión | `HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS, prefijo propio; test e2e de `document.cookie` | ✅ |

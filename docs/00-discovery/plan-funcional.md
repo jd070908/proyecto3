@@ -189,6 +189,18 @@
   decisiones.
 - **Dependencias:** facturación de Gemini API para generar assets con Nano
   Banana 3 (Q-30); el resto de la UI puede avanzar sin imágenes generadas.
+- **Segunda iteración (2026-12-15):** rediseño de home y catálogo inspirado en
+  <https://elisiroficial.com/home> sin copiarlo, con proyecto Stitch
+  `SESGO-PERFUM-Home-Redesign` (`projects/12959137756807729709`): header con
+  logo centrado y acciones de búsqueda/wishlist/carrito, hero topográfico con
+  fotos reales y sellos, búsqueda inline + diálogo, sidebar global de
+  categorías/filtros oculta por defecto con rango de precios
+  (`precioMin`/`precioMax`) y opciones dinámicas vía
+  `GET /api/catalog/filters`, wishlist local sin cuentas, “Recién llegados” y
+  “Explora por marca” con conteos disponibles. Requisitos en
+  [requisitos-home-rediseno.md](requisitos-home-rediseno.md), feature en
+  [ui-home-rediseno.md](../features/ui-home-rediseno.md) y pipeline de calidad
+  de diseño (`pnpm test:design`) en [testing.md](../metodologia/testing.md).
 
 ## 3. Orden sugerido de trabajo
 

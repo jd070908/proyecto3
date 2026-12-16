@@ -1,22 +1,22 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { CatalogFilters } from "@/components/catalog/catalog-filters";
 import { CatalogPagination } from "@/components/catalog/catalog-pagination";
 import {
   CatalogEmptyState,
   CatalogLoadingState,
 } from "@/components/catalog/catalog-states";
+import { OpenCategoriesButton } from "@/components/catalog/open-categories-button";
 import { ProductCard } from "@/components/catalog/product-card";
 import { Container } from "@/components/ui/container";
 import { db } from "@/db/client";
 import {
-  buildCatalogHref,
   hasActiveFilters,
   parseCatalogFilters,
+  type CatalogFilters,
   type CatalogSearchParams,
 } from "@/lib/catalog/filters";
-import { listCatalogFilterOptions, listCatalogProducts } from "@/lib/catalog/queries";
+import { listCatalogProducts } from "@/lib/catalog/queries";
 
 type CatalogPageProps = {
   searchParams: Promise<CatalogSearchParams>;
@@ -54,30 +54,39 @@ export async function generateMetadata({
   };
 }
 
+function countActiveFilters(filters: CatalogFilters): number {
+  return [
+    filters.brand,
+    filters.type,
+    filters.family,
+    filters.gender,
+    filters.available,
+    filters.minPriceCents,
+    filters.maxPriceCents,
+    filters.q,
+  ].filter(Boolean).length;
+}
+
 async function CatalogContent({
   searchParams,
 }: {
   searchParams: Promise<CatalogSearchParams>;
 }) {
   const filters = parseCatalogFilters(await searchParams);
-  const [page, options] = await Promise.all([
-    listCatalogProducts(db, filters),
-    listCatalogFilterOptions(db),
-  ]);
+  const page = await listCatalogProducts(db, filters);
   const filtered = hasActiveFilters(filters);
+  const activeFilterCount = countActiveFilters(filters);
 
   return (
-    <div className="mt-12 grid gap-8 border-t border-line pt-8 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start">
-      <aside className="lg:sticky lg:top-28">
-        <CatalogFilters
-          key={buildCatalogHref(filters)}
-          filters={filters}
-          options={options}
-        />
-      </aside>
-
-      <div>
-        <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-4">
+    <div className="mt-12 border-t border-line pt-8">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
+        <OpenCategoriesButton activeCount={activeFilterCount} />
+        <div className="flex flex-wrap items-baseline justify-end gap-x-5 gap-y-2">
+          {filtered ? (
+            <p className="text-[0.58rem] tracking-[0.22em] text-gold uppercase">
+              Resultados filtrados
+            </p>
+          ) : null}
           <p data-testid="catalog-count" className="text-sm text-muted">
             {page.total === 0
               ? "0 perfumes"
@@ -85,27 +94,22 @@ async function CatalogContent({
                   page.pageCount > 1 ? ` · página ${page.page} de ${page.pageCount}` : ""
                 }`}
           </p>
-          {filtered ? (
-            <p className="text-[0.58rem] tracking-[0.22em] text-gold uppercase">
-              Resultados filtrados
-            </p>
-          ) : null}
         </div>
-
-        {page.items.length === 0 ? (
-          <div className="mt-8">
-            <CatalogEmptyState filtered={filtered} />
-          </div>
-        ) : (
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-            {page.items.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        )}
-
-        <CatalogPagination filters={filters} pageCount={page.pageCount} />
       </div>
+
+      {page.items.length === 0 ? (
+        <div className="mt-8">
+          <CatalogEmptyState filtered={filtered} />
+        </div>
+      ) : (
+        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {page.items.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      )}
+
+      <CatalogPagination filters={filters} pageCount={page.pageCount} />
     </div>
   );
 }

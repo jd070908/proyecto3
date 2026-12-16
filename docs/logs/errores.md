@@ -592,6 +592,50 @@
   proceso; no usar `opencode mcp list` como prueba de autenticación ni valores
   dummy para validar tools.
 
+### ERR-039 — Cliente importando `siteConfig` arrastró Zod y excedió el presupuesto JS
+- **Fecha:** 2026-12-15
+- **Fase:** UI/UX — rediseño de home
+- **Estado:** corregido
+- **Patrón:** un componente cliente (`CategorySidebar`) importa `siteConfig`
+  (`src/lib/site.ts`), que a su vez importa `publicEnv` (`src/lib/env.ts`) con
+  Zod, para mostrar los enlaces de navegación.
+- **Síntoma:** `pnpm test:lighthouse` falló con JS inicial de 205.2 / 210.8 /
+  209.1 / 205.3 KB (antes 167–170 KB), superando el presupuesto de 180 KB.
+- **Causa raíz:** `siteConfig` vive en el límite servidor/cliente y arrastra la
+  validación Zod de variables públicas al bundle del navegador; además de
+  `CategorySidebar` otras islas cliente nuevas comparten ese import.
+- **Fix:** extraer `siteNav` y `legalNav` a `src/lib/navigation.ts` sin Zod/env;
+  `siteConfig` los reutiliza y `CategorySidebar` importa solo `siteNav`. El JS
+  bajó a 173.6 / 179.2 / 177.5 / 173.6 KB y pasa el presupuesto.
+- **Prevención:** nunca importar `siteConfig`, `env.ts` ni módulos que validen
+  entorno desde componentes `"use client"`; los datos estáticos compartidos
+  deben vivir en módulos puros y el presupuesto de JS se corre en cada cambio
+  de UI.
+
+### ERR-040 — Opciones cacheadas del layout no reflejaban marcas/familias nuevas
+- **Fecha:** 2026-12-15
+- **Fase:** UI/UX — rediseño de home
+- **Estado:** corregido
+- **Patrón:** la barra lateral global de filtros recibía las opciones de
+  marca/familia desde `getCachedCatalogFilterOptions` en el layout; los tests
+  e2e crean marcas/familias directamente en Postgres con sufijos únicos y luego
+  intentan seleccionarlas.
+- **Síntoma:** `e2e/filters.spec.ts` agotó el tiempo esperando que
+  `selectOption({ label: brand.name })` encontrara la marca recién creada; el
+  snapshot mostraba solo Afnan/Armaf/Lattafa y dejaba fixtures sin limpiar.
+- **Causa raíz:** el caché `"use cache"` con etiqueta `catalog` solo se invalida
+  en mutaciones del admin; los fixtures directos de DB no lo invalidan. Las
+  opciones de filtros son pequeñas y cambian con el catálogo, no deben quedar
+  congeladas en el layout.
+- **Fix:** `GET /api/catalog/filters` (rate limit 60/60 s) devuelve las opciones
+  vigentes con `listCatalogFilterOptions(db)`; `CategorySidebar` las carga con
+  `cache: "no-store"` al abrirse y las combina con los filtros de URL.
+- **Prevención:** datos de opciones que dependen de altas/ediciones recientes
+  deben consultarse al usarse o invalidarse explícitamente; si se cachean en un
+  layout global, los tests que insertan directo en DB deben cubrir la
+  invalidación o evitar el caché. Al fallar un e2e con fixtures, limpiar los
+  registros `perfume-e2e-%`/`marca-e2e-%`/`familia-e2e-%` antes de reconstruir.
+
 ## Checklist antes de cada commit
 
 - [ ] No hay secretos ni `.env` en el diff.

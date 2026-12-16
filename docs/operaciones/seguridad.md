@@ -42,6 +42,7 @@ adicionales contra clickjacking, sniffing y fugas entre orígenes.
 | `GET /api/health` | 30 req / 60 s por IP | Igual que carrito; antes no tenía límite |
 | `/api/auth/*` (wrapper) | 20 req / 60 s por IP | Wrapper `route.ts` con Upstash/memoria |
 | Intención WhatsApp | `POST /api/intents/whatsapp-click` 30/60 s por IP | `consumeRateLimit`; registra `whatsapp_click` sin datos personales |
+| Opciones de filtros | `GET /api/catalog/filters` 60/60 s por IP | `consumeRateLimit`; devuelve solo marcas/familias públicas con productos publicados |
 | Login Better Auth | 5 intentos / 60 s por IP | `rateLimit.customRules["/sign-in/email"]`; defensa en profundidad |
 | Registro/cambio de contraseña/email | 3 req / 60 s por IP | `rateLimit.customRules` (registro público deshabilitado igualmente) |
 
@@ -73,7 +74,8 @@ adicionales contra clickjacking, sniffing y fugas entre orígenes.
 ### 2.4 Exposición de tablas y datos
 
 - No existe endpoint de consulta genérica ni consola SQL expuesta: solo
-  `/api/health`, `/api/cart/validate` y `/api/auth/*`.
+  `/api/health`, `/api/cart/validate`, `/api/intents/whatsapp-click`,
+  `/api/catalog/filters` (opciones públicas de filtros) y `/api/auth/*`.
 - `/api/health` responde únicamente `service`, `environment`, `database: "ok"` y
   `timestamp`; no incluye hosts, versiones, stack traces ni consultas.
 - `/api/cart/validate` devuelve solo campos públicos canónicos del producto y

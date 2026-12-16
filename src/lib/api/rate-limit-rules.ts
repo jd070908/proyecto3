@@ -19,3 +19,8 @@ export const WHATSAPP_INTENT_RATE_LIMIT: RateLimitRule = {
   windowMs: 60_000,
   max: 30,
 };
+
+export const CATALOG_FILTERS_RATE_LIMIT: RateLimitRule = {
+  windowMs: 60_000,
+  max: 60,
+};

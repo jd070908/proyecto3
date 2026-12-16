@@ -7,6 +7,7 @@ import {
   createTestProduct,
   uniqueSuffix,
 } from "./helpers/catalog-fixtures";
+import { openCategorySidebar, visibleCatalogFilterForm } from "./helpers/catalog-ui";
 
 test.describe("filtros del catálogo", () => {
   test("combina marca, tipo y familia con AND y limpia los filtros", async ({ page }) => {
@@ -39,7 +40,8 @@ test.describe("filtros del catálogo", () => {
 
     try {
       await page.goto("/catalogo");
-      const form = page.locator('form[aria-label="Filtrar catálogo"]:visible');
+      await openCategorySidebar(page);
+      const form = visibleCatalogFilterForm(page);
 
       await form.getByLabel("Marca").selectOption({ label: brand.name });
       await form.getByLabel("Tipo").selectOption("arabe");
@@ -59,7 +61,10 @@ test.describe("filtros del catálogo", () => {
         page.getByText("Diseñador oriental filtros").filter({ visible: true }),
       ).toHaveCount(0);
 
-      const secondForm = page.locator('form[aria-label="Filtrar catálogo"]:visible');
+      await openCategorySidebar(page);
+      const secondForm = visibleCatalogFilterForm(page);
+      await expect(secondForm.getByLabel("Marca")).toHaveValue(brand.slug);
+      await expect(secondForm.getByLabel("Tipo")).toHaveValue("arabe");
       await secondForm
         .getByLabel("Familia olfativa")
         .selectOption({ label: oriental.name });
@@ -75,13 +80,17 @@ test.describe("filtros del catálogo", () => {
         page.getByText("Árabe fresco filtros").filter({ visible: true }),
       ).toHaveCount(0);
 
-      const thirdForm = page.locator('form[aria-label="Filtrar catálogo"]:visible');
+      await openCategorySidebar(page);
+      const thirdForm = visibleCatalogFilterForm(page);
       await thirdForm.getByRole("link", { name: "Limpiar" }).click();
 
       await expect(page).toHaveURL(/\/catalogo$/);
-      await expect(page.getByLabel("Marca")).toHaveValue("");
-      await expect(page.getByLabel("Tipo")).toHaveValue("");
-      await expect(page.getByLabel("Familia olfativa")).toHaveValue("");
+      await openCategorySidebar(page);
+      await expect(visibleCatalogFilterForm(page).getByLabel("Marca")).toHaveValue("");
+      await expect(visibleCatalogFilterForm(page).getByLabel("Tipo")).toHaveValue("");
+      await expect(
+        visibleCatalogFilterForm(page).getByLabel("Familia olfativa"),
+      ).toHaveValue("");
       await expect(
         page.getByText(arabeOriental.name).filter({ visible: true }),
       ).toBeVisible();
@@ -122,7 +131,8 @@ test.describe("filtros del catálogo", () => {
 
     try {
       await page.goto(`/catalogo?marca=${brand.slug}`);
-      const form = page.locator('form[aria-label="Filtrar catálogo"]:visible');
+      await openCategorySidebar(page);
+      const form = visibleCatalogFilterForm(page);
 
       await form.getByLabel("Género").selectOption("femenino");
       await form.getByLabel("Disponibilidad").selectOption("1");
@@ -147,12 +157,70 @@ test.describe("filtros del catálogo", () => {
       ).toBeVisible();
 
       await page.goto(`/catalogo?marca=${brand.slug}`);
-      const resetForm = page.locator('form[aria-label="Filtrar catálogo"]:visible');
+      await openCategorySidebar(page);
+      const resetForm = visibleCatalogFilterForm(page);
       await expect(resetForm.getByLabel("Género")).toHaveValue("");
       await expect(resetForm.getByLabel("Disponibilidad")).toHaveValue("");
     } finally {
       await cleanupCatalogFixtures({
         productIds: [femeninoDisponible.id, masculinoSinStock.id],
+        brandIds: [brand.id],
+        familyIds: [family.id],
+      });
+    }
+  });
+
+  test("filtra por rango de precios desde la barra lateral oculta", async ({ page }) => {
+    const suffix = uniqueSuffix();
+    const brand = await createTestBrand();
+    const family = await createTestFamily();
+    const barato = await createTestProduct({
+      brand,
+      family,
+      name: `Precio bajo ${suffix}`,
+      variants: [{ sizeMl: 50, priceCents: 3000, stock: 5 }],
+    });
+    const medio = await createTestProduct({
+      brand,
+      family,
+      name: `Precio medio ${suffix}`,
+      variants: [{ sizeMl: 50, priceCents: 5500, stock: 5 }],
+    });
+    const caro = await createTestProduct({
+      brand,
+      family,
+      name: `Precio alto ${suffix}`,
+      variants: [{ sizeMl: 50, priceCents: 9500, stock: 5 }],
+    });
+
+    try {
+      await page.goto(`/catalogo?marca=${brand.slug}`);
+      await expect(page.getByTestId("category-sidebar")).toHaveCount(0);
+
+      await openCategorySidebar(page);
+      const form = visibleCatalogFilterForm(page);
+      await form.getByLabel("Precio mínimo (USD)").fill("40");
+      await form.getByLabel("Precio máximo (USD)").fill("70");
+      await form.getByRole("button", { name: "Aplicar filtros" }).click();
+
+      await expect(page).toHaveURL(/precioMin=40/);
+      await expect(page).toHaveURL(/precioMax=70/);
+      await expect(
+        page.getByTestId("catalog-count").filter({ visible: true }),
+      ).toContainText("1 perfume");
+      await expect(page.getByText(medio.name).filter({ visible: true })).toBeVisible();
+      await expect(page.getByText(barato.name).filter({ visible: true })).toHaveCount(0);
+      await expect(page.getByText(caro.name).filter({ visible: true })).toHaveCount(0);
+
+      await openCategorySidebar(page);
+      const reopened = visibleCatalogFilterForm(page);
+      await expect(reopened.getByLabel("Precio mínimo (USD)")).toHaveValue("40");
+      await expect(reopened.getByLabel("Precio máximo (USD)")).toHaveValue("70");
+      await reopened.getByRole("link", { name: "Limpiar" }).click();
+      await expect(page).toHaveURL(/\/catalogo$/);
+    } finally {
+      await cleanupCatalogFixtures({
+        productIds: [barato.id, medio.id, caro.id],
         brandIds: [brand.id],
         familyIds: [family.id],
       });

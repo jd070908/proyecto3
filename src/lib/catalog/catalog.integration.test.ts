@@ -11,6 +11,7 @@ import * as schema from "@/db/schema";
 import { normalizeCatalogFilters, parseCatalogFilters } from "./filters";
 import {
   getCatalogProductBySlug,
+  listBrandCatalogSummaries,
   listCatalogFilterOptions,
   listCatalogProducts,
   listPublishedProductSlugs,
@@ -297,6 +298,73 @@ describe("consultas públicas del catálogo", () => {
     expect(combined.items.map((item) => item.slug)).toEqual(["femenino-disponible"]);
   });
 
+  it("filtra por rango de precios inclusivo sobre variantes activas", async () => {
+    await insertFixture({
+      name: "Precio debajo",
+      slug: "precio-debajo",
+      variants: [{ sizeMl: 50, priceCents: 3000, stock: 5 }],
+    });
+    await insertFixture({
+      name: "Precio mínimo exacto",
+      slug: "precio-min-exacto",
+      variants: [{ sizeMl: 50, priceCents: 4000, stock: 5 }],
+    });
+    await insertFixture({
+      name: "Precio máximo exacto",
+      slug: "precio-max-exacto",
+      variants: [{ sizeMl: 50, priceCents: 7000, stock: 0 }],
+    });
+    await insertFixture({
+      name: "Precio arriba",
+      slug: "precio-arriba",
+      variants: [{ sizeMl: 50, priceCents: 7100, stock: 5 }],
+    });
+    await insertFixture({
+      name: "Variante inactiva en rango",
+      slug: "precio-inactivo",
+      variants: [{ sizeMl: 50, priceCents: 5000, stock: 5, isActive: false }],
+    });
+    await insertFixture({
+      name: "Dos variantes una en rango",
+      slug: "precio-mixto",
+      variants: [
+        { sizeMl: 30, priceCents: 3500, stock: 5 },
+        { sizeMl: 100, priceCents: 6500, stock: 5 },
+      ],
+    });
+
+    const inRange = await listCatalogProducts(
+      db,
+      parseCatalogFilters({ precioMin: "40", precioMax: "70" }),
+    );
+    expect(inRange.items.map((item) => item.slug).sort()).toEqual([
+      "precio-max-exacto",
+      "precio-min-exacto",
+      "precio-mixto",
+    ]);
+
+    const availableInRange = await listCatalogProducts(
+      db,
+      parseCatalogFilters({ precioMin: "40", precioMax: "70", disponible: "1" }),
+    );
+    expect(availableInRange.items.map((item) => item.slug).sort()).toEqual([
+      "precio-min-exacto",
+      "precio-mixto",
+    ]);
+
+    const onlyMin = await listCatalogProducts(
+      db,
+      parseCatalogFilters({ precioMin: "70" }),
+    );
+    expect(onlyMin.items.map((item) => item.slug).sort()).toEqual([
+      "precio-arriba",
+      "precio-max-exacto",
+    ]);
+
+    const invalidRange = parseCatalogFilters({ precioMin: "abc", precioMax: "-5" });
+    expect(invalidRange).toEqual({ page: 1 });
+  });
+
   it("neutraliza intentos de inyección SQL en búsqueda y filtros", async () => {
     await insertFixture({ name: "Oud Mood", slug: "lattafa-oud-mood" });
 
@@ -341,7 +409,14 @@ describe("consultas públicas del catálogo", () => {
     const first = await listCatalogProducts(db, { page: 1 });
     const second = await listCatalogProducts(db, { page: 2 });
     const third = await listCatalogProducts(db, { page: 3 });
+    const recent = await listCatalogProducts(db, { page: 1 }, 4);
 
+    expect(recent.items.map((item) => item.slug)).toEqual([
+      "perfume-12",
+      "perfume-11",
+      "perfume-10",
+      "perfume-09",
+    ]);
     expect(first.total).toBe(13);
     expect(first.pageCount).toBe(2);
     expect(first.items).toHaveLength(12);
@@ -406,6 +481,45 @@ describe("consultas públicas del catálogo", () => {
 
     expect(options.brands).toEqual([{ name: "Lattafa", slug: "lattafa" }]);
     expect(options.families).toEqual([{ name: "Oriental", slug: "oriental" }]);
+  });
+
+  it("cuenta fragancias disponibles por marca solo con publicados y stock real", async () => {
+    await insertFixture({ name: "Lattafa disponible 1", slug: "lattafa-disp-1" });
+    await insertFixture({
+      name: "Lattafa disponible 2",
+      slug: "lattafa-disp-2",
+      variants: [{ sizeMl: 50, priceCents: 5500, stock: 1 }],
+    });
+    await insertFixture({
+      name: "Lattafa sin stock",
+      slug: "lattafa-sin-stock",
+      variants: [{ sizeMl: 50, priceCents: 4500, stock: 0 }],
+    });
+    await insertFixture({
+      name: "Dior disponible",
+      slug: "dior-disponible",
+      brandId: otherBrandId,
+      variants: [{ sizeMl: 50, priceCents: 8000, stock: 3 }],
+    });
+    await insertFixture({
+      name: "Dior borrador",
+      slug: "dior-borrador",
+      brandId: otherBrandId,
+      status: "draft",
+    });
+    await insertFixture({
+      name: "Dior variante inactiva",
+      slug: "dior-inactivo",
+      brandId: otherBrandId,
+      variants: [{ sizeMl: 50, priceCents: 5000, stock: 3, isActive: false }],
+    });
+
+    const summaries = await listBrandCatalogSummaries(db);
+
+    expect(summaries).toEqual([
+      { name: "Lattafa", slug: "lattafa", availableCount: 2 },
+      { name: "Dior", slug: "dior", availableCount: 1 },
+    ]);
   });
 
   it("expone slugs y entradas de sitemap solo de publicados", async () => {

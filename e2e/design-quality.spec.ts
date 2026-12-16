@@ -1,0 +1,264 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("calidad de diseño y requisitos visuales", () => {
+  test("logo centrado, acciones superiores y sin desbordamiento móvil", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+
+    const header = page.locator("header").first();
+    const logo = page.locator('header a[href="/"]').filter({ visible: true }).first();
+    await expect(logo).toBeVisible();
+
+    const headerBox = await header.boundingBox();
+    const logoBox = await logo.boundingBox();
+    expect(headerBox).not.toBeNull();
+    expect(logoBox).not.toBeNull();
+    if (!headerBox || !logoBox) return;
+
+    const headerCenter = headerBox.x + headerBox.width / 2;
+    const logoCenter = logoBox.x + logoBox.width / 2;
+    expect(Math.abs(logoCenter - headerCenter)).toBeLessThanOrEqual(6);
+
+    const logoFontSize = await logo.evaluate((element) =>
+      Number.parseFloat(window.getComputedStyle(element).fontSize),
+    );
+    expect(logoFontSize).toBeGreaterThanOrEqual(26);
+
+    const trigger = page.getByTestId("category-trigger").filter({ visible: true });
+    await expect(trigger).toBeVisible();
+    const menuLines = await trigger.locator("[aria-hidden] > span").count();
+    expect(menuLines).toBe(3);
+
+    const search = page.getByTestId("header-search-trigger").filter({ visible: true });
+    const wishlist = page.getByTestId("wishlist-trigger").filter({ visible: true });
+    const cart = page
+      .getByRole("button", { name: /Abrir carrito/i })
+      .filter({ visible: true });
+    await expect(search).toBeVisible();
+    await expect(wishlist).toBeVisible();
+    await expect(cart).toBeVisible();
+
+    const [searchBox, wishlistBox, cartBox] = await Promise.all([
+      search.boundingBox(),
+      wishlist.boundingBox(),
+      cart.boundingBox(),
+    ]);
+    expect(searchBox && wishlistBox && cartBox).toBeTruthy();
+    if (!searchBox || !wishlistBox || !cartBox) return;
+    expect(searchBox.x).toBeGreaterThan(logoBox.x + logoBox.width);
+    expect(wishlistBox.x).toBeGreaterThan(searchBox.x);
+    expect(cartBox.x).toBeGreaterThan(wishlistBox.x);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.reload();
+    await expect(logo).toBeVisible();
+    const mobileHeaderBox = await header.boundingBox();
+    const mobileLogoBox = await logo.boundingBox();
+    expect(mobileHeaderBox && mobileLogoBox).toBeTruthy();
+    if (!mobileHeaderBox || !mobileLogoBox) return;
+    expect(
+      Math.abs(
+        mobileLogoBox.x +
+          mobileLogoBox.width / 2 -
+          (mobileHeaderBox.x + mobileHeaderBox.width / 2),
+      ),
+    ).toBeLessThanOrEqual(6);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1,
+    );
+    expect(overflow).toBe(false);
+  });
+
+  test("hero creativo con degradado, topografía dorada, productos y sellos", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const hero = page.locator('section[aria-labelledby="hero-title"]');
+    await expect(hero.getByText("100% originales", { exact: true })).toBeVisible();
+    await expect(hero.getByText("Envíos a todo el país", { exact: true })).toBeVisible();
+
+    const topography = page.getByTestId("hero-topography");
+    await expect(topography).toBeVisible();
+    await expect(topography).toHaveAttribute("aria-hidden", "true");
+    expect(await topography.locator("path").count()).toBeGreaterThanOrEqual(20);
+
+    const stops = await topography
+      .locator("linearGradient stop")
+      .evaluateAll((elements) =>
+        elements.map((element) => element.getAttribute("stop-color")),
+      );
+    expect(stops.join(" ").toLowerCase()).toContain("#c6a15b");
+
+    const showcase = page.getByTestId("hero-showcase");
+    await expect(showcase).toBeVisible();
+    expect(await showcase.locator("img").count()).toBeGreaterThan(0);
+
+    const backdrop = page.getByTestId("hero-backdrop");
+    const backgroundImage = await backdrop.evaluate(
+      (element) => window.getComputedStyle(element).backgroundImage,
+    );
+    expect(backgroundImage).toContain("linear-gradient");
+    expect(backgroundImage).toContain("rgb(8, 8, 8)");
+    expect(backgroundImage).toContain("rgb(215, 207, 192)");
+    expect(backgroundImage).not.toMatch(/139, 92, 246|124, 58, 237|168, 85, 247/i);
+
+    const searchComesAfterHero = await page.evaluate(() => {
+      const heroSection = document.querySelector('section[aria-labelledby="hero-title"]');
+      const searchForm = document.querySelector(
+        'section[aria-label="Buscar fragancias"] form[aria-label="Buscar fragancias"]',
+      );
+      return Boolean(
+        heroSection &&
+        searchForm &&
+        heroSection.compareDocumentPosition(searchForm) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+    });
+    expect(searchComesAfterHero).toBe(true);
+  });
+
+  test("tokens editoriales, tipografía, sombras y anti-plantilla", async ({ page }) => {
+    await page.goto("/");
+
+    const typography = await page.evaluate(() => {
+      const heading = document.querySelector("h1");
+      const body = document.body;
+      return {
+        headingFont: heading ? window.getComputedStyle(heading).fontFamily : "",
+        bodyFont: window.getComputedStyle(body).fontFamily,
+        bodyBackground: window.getComputedStyle(body).backgroundColor,
+      };
+    });
+    expect(typography.headingFont).toContain("Fraunces");
+    expect(typography.bodyFont).toContain("Manrope");
+    expect(typography.bodyBackground).toBe("rgb(8, 8, 8)");
+
+    const cards = page.getByTestId("product-card").filter({ visible: true });
+    const cardCount = await cards.count();
+    expect(cardCount).toBeGreaterThan(0);
+
+    for (let index = 0; index < cardCount; index += 1) {
+      const styles = await cards.nth(index).evaluate((element) => {
+        const link = element.querySelector("a");
+        if (!link) return null;
+        const style = window.getComputedStyle(link);
+        return {
+          borderRadius: Number.parseFloat(style.borderTopLeftRadius),
+          boxShadow: style.boxShadow,
+        };
+      });
+      expect(styles).not.toBeNull();
+      if (!styles) continue;
+      expect(styles.borderRadius).toBeLessThanOrEqual(2);
+      expect(styles.boxShadow).toBe("none");
+    }
+
+    const headerShadow = await page
+      .locator("header")
+      .first()
+      .evaluate((element) => window.getComputedStyle(element).boxShadow);
+    expect(headerShadow).toBe("none");
+
+    const hasPurpleGradient = await page.evaluate(() => {
+      const purpleTokens =
+        /rgb\((139, 92, 246|124, 58, 237|168, 85, 247|147, 51, 234)\)/i;
+      return Array.from(document.querySelectorAll("*")).some((element) =>
+        purpleTokens.test(window.getComputedStyle(element).backgroundImage),
+      );
+    });
+    expect(hasPurpleGradient).toBe(false);
+  });
+
+  test("barra lateral oculta por defecto, con animación natural y cierre por Escape", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const trigger = page.getByTestId("category-trigger").filter({ visible: true });
+    await expect(page.getByTestId("category-sidebar")).toHaveCount(0);
+
+    await trigger.click();
+    const sidebar = page.getByRole("dialog", { name: "Categorías y filtros" });
+    await expect(sidebar).toBeVisible();
+    await expect(sidebar.getByLabel("Precio mínimo (USD)")).toBeVisible();
+    await expect(sidebar.getByLabel("Precio máximo (USD)")).toBeVisible();
+
+    const animation = await sidebar.evaluate((element) => {
+      const style = window.getComputedStyle(element);
+      return { name: style.animationName, duration: style.animationDuration };
+    });
+    expect(animation.name).toContain("category-sidebar-in");
+    expect(animation.duration).toBe("0.22s");
+
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("category-sidebar")).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  });
+
+  test("respeta prefers-reduced-motion en animaciones decorativas y drawers", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+
+    const topographyStyle = await page
+      .getByTestId("hero-topography")
+      .evaluate((element) => {
+        const style = window.getComputedStyle(element);
+        return { animationName: style.animationName, transform: style.transform };
+      });
+    expect(topographyStyle.animationName).toBe("none");
+    expect(topographyStyle.transform).toBe("none");
+
+    await page.getByTestId("category-trigger").filter({ visible: true }).click();
+    const sidebar = page.getByRole("dialog", { name: "Categorías y filtros" });
+    await expect(sidebar).toBeVisible();
+    const sidebarAnimation = await sidebar.evaluate(
+      (element) => window.getComputedStyle(element).animationName,
+    );
+    expect(sidebarAnimation).toBe("none");
+  });
+
+  test("metadatos, canonical, JSON-LD y footer permanecen íntegros", async ({ page }) => {
+    await page.goto("/");
+
+    await expect(page).toHaveTitle("SESGO PERFUM — Perfumería árabe y de diseñador");
+    const description = page.locator('meta[name="description"]');
+    await expect(description).toHaveAttribute("content", /100% originales/);
+    await expect(description).toHaveAttribute("content", /envíos a todo el país/i);
+    const canonicalHref = await page
+      .locator('link[rel="canonical"]')
+      .getAttribute("href");
+    expect(canonicalHref).toBeTruthy();
+    expect(new URL(canonicalHref ?? "").pathname).toBe("/");
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+      "content",
+      /SESGO PERFUM/,
+    );
+    const jsonLd = page.locator('script[type="application/ld+json"]');
+    expect(await jsonLd.count()).toBeGreaterThan(0);
+    expect((await jsonLd.allTextContents()).join(" ")).toContain("Organization");
+
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    const footer = page.locator("footer");
+    await expect(footer).toBeVisible();
+    await expect(footer.getByRole("link", { name: "Privacidad" })).toHaveAttribute(
+      "href",
+      "/legal/privacidad",
+    );
+    await expect(footer.getByRole("link", { name: "Cookies" })).toHaveAttribute(
+      "href",
+      "/legal/cookies",
+    );
+    await expect(footer.getByRole("link", { name: "Términos" })).toHaveAttribute(
+      "href",
+      "/legal/terminos",
+    );
+    await expect(
+      footer.getByRole("link", { name: "Envíos y devoluciones" }),
+    ).toHaveAttribute("href", "/legal/envios");
+    await expect(footer).toContainText("© 2026 SESGO PERFUM");
+  });
+});

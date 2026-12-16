@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+import { openCategorySidebar } from "./helpers/catalog-ui";
+
 test.describe("home", () => {
   test("muestra la identidad y la navegación principal", async ({ page }) => {
     await page.goto("/");
@@ -27,10 +29,14 @@ test.describe("home", () => {
     ).toHaveAttribute("href", "/legal/envios");
   });
 
-  test("el catálogo público muestra la selección", async ({ page }) => {
+  test("el catálogo público muestra la selección y filtros ocultos por defecto", async ({
+    page,
+  }) => {
     await page.goto("/catalogo");
 
     await expect(page.getByRole("heading", { level: 1 })).toContainText("La selección.");
+    await expect(page.getByTestId("category-sidebar")).toHaveCount(0);
+    await openCategorySidebar(page);
     await expect(page.getByRole("search", { name: "Filtrar catálogo" })).toBeVisible();
   });
 

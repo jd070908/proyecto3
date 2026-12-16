@@ -16,6 +16,8 @@ describe("filtros del catálogo", () => {
       familia: "Oriental",
       genero: "FEMENINO",
       disponible: "1",
+      precioMin: "40",
+      precioMax: "70",
       q: "  Oud   Mood  ",
       pagina: "2",
     });
@@ -26,6 +28,8 @@ describe("filtros del catálogo", () => {
       family: "oriental",
       gender: "femenino",
       available: true,
+      minPriceCents: 4000,
+      maxPriceCents: 7000,
       q: "Oud Mood",
       page: 2,
     });
@@ -48,10 +52,30 @@ describe("filtros del catálogo", () => {
       familia: "x",
       genero: "otro",
       disponible: "quizas",
+      precioMin: "-10",
+      precioMax: "abc",
       pagina: "-3",
     });
 
     expect(filters).toEqual({ page: 1 });
+  });
+
+  it("normaliza decimales, ceros, extremos y rangos invertidos de precio", () => {
+    expect(parseCatalogFilters({ precioMin: "40,50", precioMax: "70.25" })).toEqual({
+      minPriceCents: 4050,
+      maxPriceCents: 7025,
+      page: 1,
+    });
+    expect(parseCatalogFilters({ precioMin: "0", precioMax: "0" })).toEqual({ page: 1 });
+    expect(parseCatalogFilters({ precioMin: "999999", precioMax: "70" })).toEqual({
+      maxPriceCents: 7000,
+      page: 1,
+    });
+    expect(parseCatalogFilters({ precioMin: "90", precioMax: "40" })).toEqual({
+      minPriceCents: 4000,
+      maxPriceCents: 9000,
+      page: 1,
+    });
   });
 
   it("limita la página máxima y trunca búsquedas largas", () => {
@@ -69,6 +93,8 @@ describe("filtros del catálogo", () => {
     expect(hasActiveFilters({ brand: "lattafa", page: 1 })).toBe(true);
     expect(hasActiveFilters({ gender: "unisex", page: 1 })).toBe(true);
     expect(hasActiveFilters({ available: true, page: 1 })).toBe(true);
+    expect(hasActiveFilters({ minPriceCents: 4000, page: 1 })).toBe(true);
+    expect(hasActiveFilters({ maxPriceCents: 7000, page: 1 })).toBe(true);
     expect(hasActiveFilters({ q: "oud", page: 1 })).toBe(true);
   });
 
@@ -87,8 +113,16 @@ describe("filtros del catálogo", () => {
       buildCatalogHref({
         gender: "femenino",
         available: "1",
+        minPrice: "40.50",
+        maxPrice: "70",
       }),
-    ).toBe("/catalogo?genero=femenino&disponible=1");
+    ).toBe("/catalogo?genero=femenino&disponible=1&precioMin=40.5&precioMax=70");
+    expect(
+      buildCatalogHref({
+        minPriceCents: 4000,
+        maxPriceCents: 7000,
+      }),
+    ).toBe("/catalogo?precioMin=40&precioMax=70");
     expect(buildCatalogHref({ brand: "", q: "   ", page: 1 })).toBe("/catalogo");
   });
 
