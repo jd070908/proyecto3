@@ -2,7 +2,7 @@
 
 - **Etapa:** 2 de 3 — mientras se construye
 - **Actualizado:** 2026-12-15
-- **Fase actual:** primera iteración visual editorial con referencias de Google Stitch implementada (home, catálogo y ficha); Nano Banana 3 bloqueado por facturación paid tier (Q-30); F7 parcial
+- **Fase actual:** rediseño de home y experiencia de catálogo implementado (logo centrado, hero topográfico, búsqueda, sidebar de categorías/filtros oculta por defecto, rango de precios, wishlist local, recién llegados y marcas) con pipeline de tests de diseño; Nano Banana 3 sigue bloqueado por facturación paid tier (Q-30); F7 parcial
 
 > Este archivo se actualiza en cada PR. Registra qué se hizo, qué se decidió,
 > qué se bloqueó y qué sigue. No reemplaza a los requisitos ni a los ADRs.
@@ -819,6 +819,99 @@
 
 ---
 
+### 2026-12-15 — Rediseño de home, búsqueda, categorías, precios y wishlist
+
+**Hecho**
+
+- **Requisitos nuevos:** `docs/00-discovery/requisitos-home-rediseno.md`
+  (`RH-01` a `RH-11`) con resultado observable, criterios de diseño/calidad y
+  matriz de pruebas; `docs/features/ui-home-rediseno.md` como evidencia ODD.
+- **Referencia e inspiración:** se analizó
+  <https://elisiroficial.com/home> en desktop y móvil sin copiar código, HTML,
+  assets, textos ni paleta; se tomaron ideas de jerarquía y se diferenciaron en
+  `docs/metodologia/ui-design-tools.md`.
+- **Google Stitch:** proyecto privado `SESGO-PERFUM-Home-Redesign`
+  (`projects/12959137756807729709`) con 3 pantallas: home desktop, home móvil y
+  catálogo con filtros abiertos; design system
+  `assets/c765c077506f41c19ee1608a5c6eca82`. Rúbrica de calidad y decisión
+  documentadas; no fue necesario remodelar pantallas completas.
+- **Header (`SiteHeader`, `HeaderSearch`):** logo centrado con tamaño aumentado,
+  trigger de categorías con 3 rayas horizontales, nav desktop, botones de
+  búsqueda/wishlist/carrito en la esquina derecha y WhatsApp en pantallas
+  grandes; `CartButton` ahora es icono compacto con contador accesible.
+- **Hero creativo:** `HeroTopography` con contornos dorados generados por SVG
+  propio (animación lenta de 16 s), degradado negro→marfil, `HeroShowcase` con
+  fotos reales de productos en marcos asimétricos, sellos “100% originales” y
+  “Envíos a todo el país”, más metadata de home actualizada.
+- **Buscador:** formulario inline en banda marfil debajo del hero (`q` →
+  `/catalogo`), y diálogo accesible en header con botón independiente junto a
+  wishlist/carrito.
+- **Sidebar de categorías/filtros (`CategorySidebar`):** `<dialog>` nativo oculto
+  por defecto con apertura desde las 3 rayas, cierre con X/Escape/backdrop,
+  devolución de foco, todos los filtros existentes y rango de precios USD
+  (`precioMin`/`precioMax`, decimales, inclusivo, rangos invertidos normalizados).
+  Opciones de marca/familia dinámicas vía `GET /api/catalog/filters` (rate limit
+  60/60 s); catálogo sin sidebar permanente y grilla de 4 columnas en pantallas
+  anchas.
+- **Wishlist local:** `src/lib/wishlist/storage.ts` + tests, provider, botón en
+  header con contador, drawer accesible, toggle en `ProductCard` y ficha;
+  `localStorage` `sesgo-perfum:wishlist:v1` con snapshot mínimo sin datos
+  personales; privacidad/cookies actualizadas.
+- **Home:** secciones “Recién llegados” (4 publicados más recientes por
+  `publishedAt` DESC, cache `catalog`) y “Explora por marca” con conteo de
+  fragancias disponibles por marca y botón “Explorar todas las marcas” con
+  resumen de marcas/fragancias. Consultas cacheadas con `cacheTag("catalog")`.
+- **Tests/pipeline:** nuevos `e2e/design-quality.spec.ts` (`pnpm test:design`),
+  `e2e/home-redesign.spec.ts`, `e2e/wishlist.spec.ts`,
+  `e2e/helpers/catalog-ui.ts`; actualizados filtros/búsqueda/home; nuevos unit
+  de precio/wishlist e integración de rango de precios, recientes y conteo por
+  marca; matriz y pipeline documentados en `testing.md`.
+
+**Decisiones**
+
+- Wishlist 100 % local sin cuentas ni backend, coherente con el alcance negativo
+  del proyecto; no se guardan datos personales.
+- Las opciones de marca/familia de la sidebar se cargan dinámicamente al abrir
+  (API con rate limit) en lugar de quedar cacheadas en el layout, para reflejar
+  altas/cambios del admin y fixtures de tests.
+- Recién llegados y marcas usan consultas cacheadas con etiqueta `catalog`; las
+  mutaciones admin ya invalidan esa etiqueta.
+- Se separó `src/lib/navigation.ts` de `siteConfig` para evitar que un
+  componente cliente importara Zod/env y disparara el presupuesto de JS.
+
+**Errores corregidos**
+
+- ERR-039: importar `siteConfig` desde un componente cliente arrastró Zod al
+  bundle y subió el JS de 167–170 KB a 205–211 KB; se separó la navegación a
+  `src/lib/navigation.ts` y el JS quedó en 173.6–179.2 KB.
+- ERR-040: opciones de filtros cacheadas en `layout` no incluían marcas/familias
+  creadas directo en DB por tests; se reemplazó por `GET /api/catalog/filters`
+  dinámico al abrir la sidebar.
+
+**Verificación**
+
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (66),
+  `pnpm test:integration` (51), `pnpm build`, `CI=1 pnpm test:e2e` (56),
+  `CI=1 pnpm test:a11y` (9), `pnpm test:design` (6),
+  `pnpm test:lighthouse` (4 URLs; JS 173.6 / 179.2 / 177.5 / 173.6 KB;
+  performance 100/99/100/100; LCP 0.93–2.24 s; CLS 0; accesibilidad 100) y
+  `pnpm audit --prod --audit-level=high` pasan.
+- Capturas locales revisadas en desktop 1440 px y móvil 390 px; se reforzó la
+  topografía dorada y se pasó la grilla móvil de recién llegados a 2 columnas.
+
+**Pendientes**
+
+- Q-30: habilitar facturación de Gemini API para generar assets con Nano Banana 3
+  (texturas/fondos/OG de apoyo) y optimizarlos a WebP/AVIF.
+- Revisar FAQ, contacto, legales y panel admin en una próxima pasada visual;
+  UAT visual en dispositivo móvil real.
+- JS de `/catalogo` en 179.2 KB: vigilar el presupuesto de 180 KB o dividir
+  componentes cliente nuevos con carga diferida.
+- Panel admin de métricas de intents (opcional), RF-39/Q-04, F4.1, Q-20/Q-22,
+  F7 staging/ZAP/UAT/release.
+
+---
+
 ## Registro de cambios de alcance
 
 | Fecha | Cambio | Motivo | Impacto |
@@ -828,6 +921,7 @@
 | 2026-12-14 | Paginación pública por `?pagina=` (12/página) en lugar de cursor | RF-01 y URL pública lo piden así | Cursor queda como evolución documentada |
 | 2026-12-14 | F5 implementa checkout con mensaje genérico; no incluye métodos de pago ni intents | Q-17/Q-21 siguen abiertas; no se inventan datos | La mecánica de carrito/WhatsApp queda lista; el contenido de pagos se agrega al confirmar Q-21 |
 | 2026-12-14 | Rate limit del carrito con Upstash REST opcional + fallback en memoria | Evitar dependencia nueva y no romper local/preview sin credenciales | En producción/staging se debe configurar Upstash |
+| 2026-12-15 | Rediseño de home/catálogo con logo centrado, hero topográfico, búsqueda, sidebar de filtros oculta por defecto, rango de precios, wishlist local, recién llegados y marcas | Instrucción explícita del desarrollador y referencia visual de inspiración | Wishlist sin cuentas ni backend; assets generados con Nano Banana 3 quedan pendientes por facturación (Q-30) |
 
 ## Enlaces
 

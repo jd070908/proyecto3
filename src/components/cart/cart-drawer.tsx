@@ -71,7 +71,7 @@ export function CartDrawer() {
     <dialog
       ref={dialogRef}
       aria-labelledby="cart-title"
-      className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-dvh w-full max-w-md border-0 border-l border-line bg-surface p-0 text-ivory backdrop:bg-ink/80"
+      className="drawer-panel fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-dvh w-full max-w-md border-0 border-l border-line bg-surface p-0 text-ivory backdrop:bg-ink/80"
       onCancel={(event) => {
         event.preventDefault();
         closeCart();

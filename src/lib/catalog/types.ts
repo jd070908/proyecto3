@@ -56,6 +56,12 @@ export type CatalogFilterOption = {
   slug: string;
 };
 
+export type BrandCatalogSummary = {
+  name: string;
+  slug: string;
+  availableCount: number;
+};
+
 export type CatalogPage = {
   items: CatalogProductCard[];
   total: number;

@@ -1,9 +1,11 @@
 # UI/UX y herramientas de diseño — Nano Banana 3 + Google Stitch
 
-- **Estado:** pasada de UI iniciada (primera iteración 2026-12-15); referencias
-  de Google Stitch generadas y aplicadas; assets con Nano Banana 3 pendientes de
-  habilitar facturación (Q-30). Instrucción explícita del desarrollador
-  (2026-12-15).
+- **Estado:** pasada de UI en curso; primera iteración (home/catálogo/ficha) y
+  segunda iteración (rediseño de home, header centrado, búsqueda, sidebar de
+  categorías, rango de precios, wishlist, recién llegados y marcas) aplicadas el
+  2026-12-15 con referencias de Google Stitch; assets con Nano Banana 3
+  pendientes de habilitar facturación (Q-30). Instrucción explícita del
+  desarrollador (2026-12-15).
 - **Dueño:** desarrollador + agente.
 - **Relacionados:** [plan funcional](../00-discovery/plan-funcional.md),
   [diseño y patrones](../logs/patrones-diseno.md), [testing](testing.md).
@@ -140,3 +142,70 @@ Cuando se aborde el apartado de UI/frontend, trabajar con:
    Banana 3, optimizarlos a WebP/AVIF y revisarlos antes de commitear.
 3. Revisión visual final con el desarrollador y decisión sobre navegación activa
    / hoja de filtros móvil si se prioriza.
+
+## 6. Segunda iteración — rediseño de home y catálogo (2026-12-15)
+
+### Referencia analizada (inspiración, no copia)
+
+- **URL:** <https://elisiroficial.com/home>, revisada en desktop y móvil con
+  capturas el 2026-12-15.
+- **Qué se tomó como inspiración:** idea de logo/acciones superiores, hero con
+  fragancias sobre fondo oscuro, buscador debajo del hero, corazón de wishlist
+  en tarjetas, botones de búsqueda/carrito en el header y secciones de
+  productos/marcas.
+- **Qué NO se copió:** paleta blanca/clara, tipografía sans geométrica, cards
+  redondeadas claras, carrusel con flechas, precios en Bs, cuotas/financiamiento,
+  “envío gratis”, “al mayor”, categorías copiadas, textos ni HTML/JS.
+- **Diferenciación aplicada:** identidad oscura editorial SESGO (negro/dorado/
+  marfil, Fraunces + Manrope), hero con topografía dorada SVG propia y montaje
+  asimétrico de fotos reales de productos, sidebar de filtros en `<dialog>`
+  nativo, tarjetas rectas con filetes, sin sombras difusas ni gradientes
+  violetas. Referencia y resultado no comparten layout ni assets.
+
+### Google Stitch — proyecto de rediseño
+
+- **Proyecto:** `SESGO-PERFUM-Home-Redesign`
+  (`projects/12959137756807729709`), privado, origen MCP.
+- **URL:** `https://stitch.withgoogle.com/projects/12959137756807729709`
+- **Design system:** `assets/c765c077506f41c19ee1608a5c6eca82`.
+- **Pantallas generadas y revisadas:**
+  - Home desktop: `projects/12959137756807729709/screens/b9f5c713999c440488bfee52c827d562`
+    — “SESGO PERFUMERÍA — Inicio (Desktop)”.
+  - Catálogo con filtros abiertos:
+    `projects/12959137756807729709/screens/f65da218f2134863af810dd9d0b553a3`
+    — “SESGO PERFUMERÍA — Catálogo (Filtros Abiertos)”.
+  - Home móvil:
+    `projects/12959137756807729709/screens/7dc4398a46f848a0bdc1610fd1f85400`
+    — “SESGO PERFUMERÍA — Inicio (Mobile)”.
+
+### Rúbrica de calidad aplicada
+
+| Criterio | Evaluación Stitch + implementación | Resultado |
+| --- | --- | --- |
+| Cumplimiento de RH-01..RH-11 | Logo centrado, hero/badges, búsqueda, sidebar, precio, wishlist, recientes, marcas, metadata, animaciones y tokens implementados y testeados | 10/10 |
+| Originalidad / no copia de referencia | Sin paleta clara, cards redondeadas, carrusel ni copy de ELISIR; topografía y montaje propios | 9/10 |
+| No genericidad | Sin violetas, glassmorphism, sombras difusas, tres cards iguales ni plantilla SaaS; grilla asimétrica y serif editorial | 9/10 |
+| Hero y creatividad | Degradado negro→marfil + contornos dorados generados por SVG propio + 3 fotos reales en marcos asimétricos; se reforzó la opacidad dorada tras revisar la primera captura local | 9/10 |
+| Jerarquía y aire | Eyebrows dorados, titulares Fraunces, secciones separadas por filetes, footer completo | 9/10 |
+| Animaciones necesarias/naturales | Deriva topográfica 16 s solo decorativa, drawer 220 ms `ease-out`, sin rebotes; `prefers-reduced-motion` las desactiva | 9/10 |
+| Sombras | Sin `box-shadow` en header/tarjetas; solo filetes/planos; sin blur | 10/10 |
+| Accesibilidad | axe 0 críticas/serie en home, catálogo, ficha, FAQ, legales, admin y drawers; foco visible y devuelto en sidebar; labels reales | 10/10 |
+| Responsive | 390 px y 1440 px revisados; logo centrado exacto, sin overflow horizontal, cards 2 columnas en móvil | 9/10 |
+| Rendimiento | Lighthouse performance 100/99/100/100, LCP 0.93–2.24 s, CLS 0, JS 173.6–179.2 KB (< 180 KB) | 9/10 |
+
+**Decisión de la revisión:** el diseño no resultó genérico ni demasiado
+parecido a la referencia; se aceptó para implementación. Durante la verificación
+visual local se detectó que la topografía dorada inicial era demasiado tenue y
+que las cards móviles ocupaban demasiado alto; se corrigieron contraste/opacidad
+de contornos y grilla móvil de 2 columnas antes de cerrar la iteración. No fue
+necesario volver a modelar una pantalla completa en Stitch.
+
+### Estado de Nano Banana 3
+
+- Sin cambios respecto a la primera iteración: modelo `gemini-nano-banana-3`
+  configurado, pero la API key responde 429 por cuota free tier 0 y requiere
+  paid tier (Q-30 / ERR-037). Los assets de esta iteración son SVG/CSS propios y
+  fotografías reales existentes del catálogo; no se usaron imágenes generadas.
+- Si se habilita facturación, el siguiente uso recomendado es una textura sutil
+  de papel/grano dorado para fondos y composiciones OG, revisada y optimizada a
+  WebP antes de publicar.

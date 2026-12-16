@@ -1,5 +1,7 @@
 "use client";
 
+import { BagIcon } from "@/components/ui/icons";
+
 import { useCart } from "./cart-provider";
 
 export function CartButton() {
@@ -15,15 +17,15 @@ export function CartButton() {
       type="button"
       onClick={openCart}
       aria-label={label}
-      className="relative inline-flex items-center gap-2 border border-line px-4 py-2.5 text-[0.6rem] font-semibold tracking-[0.22em] text-ivory uppercase transition-colors hover:border-gold hover:text-gold"
+      className="relative inline-flex size-9 items-center justify-center border border-line text-ivory transition-colors hover:border-gold hover:text-gold sm:size-10"
     >
-      Carrito
+      <BagIcon className="size-[1.1rem]" />
       <span
         data-testid="cart-count"
         aria-hidden
         className={
           visibleCount > 0
-            ? "inline-flex min-w-5 items-center justify-center border border-gold bg-gold px-1.5 py-0.5 text-[0.58rem] leading-none text-ink"
+            ? "absolute -top-1.5 -right-1.5 inline-flex min-w-4 items-center justify-center border border-gold bg-gold px-1 py-0.5 text-[0.5rem] leading-none text-ink"
             : "hidden"
         }
       >

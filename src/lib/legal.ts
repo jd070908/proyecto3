@@ -22,7 +22,7 @@ export const legalDocuments = {
       {
         title: "Datos que recopilamos",
         paragraphs: [
-          "No creamos cuentas de clientes ni pedimos datos personales para navegar el catálogo. El carrito guarda en tu navegador los productos y cantidades que eliges; esa información no se envía a nuestros servidores hasta que decides abrir WhatsApp.",
+          "No creamos cuentas de clientes ni pedimos datos personales para navegar el catálogo. El carrito guarda en tu navegador los productos y cantidades que eliges, y la lista de deseos guarda las fragancias que marcas para más adelante; esa información no se envía a nuestros servidores hasta que decides abrir WhatsApp o enviarnos una consulta.",
           "Si nos escribes por WhatsApp o usas los botones de contacto, recibimos tu número, tu nombre de perfil y el contenido del mensaje para responder tu consulta y coordinar el pedido.",
           "El sitio no procesa pagos en línea. Los datos para pagar se comparten directamente por WhatsApp cuando confirmas el pedido.",
         ],
@@ -61,9 +61,9 @@ export const legalDocuments = {
         ],
       },
       {
-        title: "Almacenamiento local del carrito",
+        title: "Almacenamiento local del carrito y la lista de deseos",
         paragraphs: [
-          "El carrito usa el almacenamiento local (localStorage) de tu navegador para recordar los productos y cantidades que eliges. Esa información no contiene datos personales y puedes borrarla vaciando el carrito o eliminando los datos del navegador.",
+          "El carrito y la lista de deseos usan el almacenamiento local (localStorage) de tu navegador para recordar los productos, cantidades y fragancias guardadas que eliges. Esa información no contiene datos personales y puedes borrarla vaciando el carrito o la lista de deseos, o eliminando los datos del navegador.",
         ],
       },
       {
@@ -75,7 +75,7 @@ export const legalDocuments = {
       {
         title: "Cómo configurar tu navegador",
         paragraphs: [
-          "Puedes bloquear o borrar cookies y almacenamiento local desde la configuración de tu navegador. Si bloqueas el almacenamiento local, el carrito no conservará los productos entre visitas.",
+          "Puedes bloquear o borrar cookies y almacenamiento local desde la configuración de tu navegador. Si bloqueas el almacenamiento local, el carrito y la lista de deseos no conservarán tus selecciones entre visitas.",
         ],
       },
     ],

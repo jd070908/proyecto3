@@ -75,6 +75,13 @@ Postgres real.
 | API uniforme | `apiOk`/`apiError` + Zod en el borde | Mismo contrato en todos los entornos y errores sin fugas |
 | Rate limit por bucket | Hash SHA-256 de IP + Upstash REST/fallback memoria | Sin IP en claro; no tumba el endpoint si falta Redis |
 | Entorno lógico de API | `resolveAppEnvironment` (`APP_ENV`/`VERCEL_ENV`/`NODE_ENV`) | Health y operación conscientes del entorno sin acoplar secretos |
+| Lista de deseos local | `src/lib/wishlist/storage.ts` + `WishlistProvider` (`localStorage` con snapshot mínimo, sin cuentas) | Guardar fragancias para después sin datos personales ni backend; carrito sigue validándose en servidor |
+| Sidebar de categorías global | `CategorySidebarProvider` + `<dialog>` nativo; opciones dinámicas por `GET /api/catalog/filters` (rate limit 60/60 s) | Oculta por defecto, accesible y refleja altas del admin sin congelar opciones en el layout |
+| Rango de precios en filtros | `minPriceCents`/`maxPriceCents` normalizados desde `precioMin`/`precioMax` (USD) + `EXISTS` sobre variantes activas | Dinero en centavos, inclusivo y combinable con disponibilidad |
+| Hero topográfico propio | SVG generado determinísticamente (`HeroTopography`) + degradado negro→marfil + fotos reales | Creatividad sin assets externos ni imágenes inventadas; animación lenta y `prefers-reduced-motion` |
+| Home con datos cacheados | `getCachedRecentCatalogProducts` y `getCachedBrandCatalogSummaries` con `cacheTag("catalog")` | Recién llegados y marcas vigentes tras mutaciones admin sin volver dinámica toda la home |
+| Pipeline de calidad de diseño | Requisitos `RH-*` + Stitch + rúbrica + `pnpm test:design` + gates completos | Evita diseños genéricos/copias y cuantifica hero, header, footer, metadatos, animaciones, sombras y JS |
+| Navegación estática fuera de env | `src/lib/navigation.ts` sin Zod; `siteConfig` lo compone en servidor | Evita arrastrar `env.ts`/Zod al bundle cliente y respeta el presupuesto de JS |
 
 ### Formularios
 
@@ -93,6 +100,14 @@ inglés.
 
 - **Editorial, no dashboard:** tipografía grande, mucho aire, líneas finas
   doradas, fotografía protagonista.
+- **Home editorial con hero topográfico:** logo centrado, hero asimétrico con
+  topografía dorada SVG y montaje de fotos reales, banda de búsqueda marfil,
+  Recién llegados en grilla 2/4 columnas, marcas con conteo y footer completo.
+- **Sidebar de categorías:** `<dialog>` nativo oculto por defecto, disparado por
+  3 rayas horizontales; filtros con labels reales, rango de precios y foco
+  devuelto al cerrar. No usar una sidebar fija que comprima el catálogo.
+- **Wishlist:** corazón discreto en tarjetas y botón con estado en ficha;
+  drawer con estado vacío y sin datos personales.
 - **Grilla asimétrica:** el catálogo no es una grilla perfecta de 3 columnas
   iguales; alterna tamaños y deja respirar.
 - **Product card:** imagen, marca en versalitas, nombre en serif, tipo y familia

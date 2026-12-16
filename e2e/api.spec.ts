@@ -47,6 +47,27 @@ test.describe("API pública", () => {
     expect(headers["x-powered-by"]).toBeUndefined();
   });
 
+  test("catalog/filters devuelve opciones públicas sin stock ni datos internos", async ({
+    request,
+  }) => {
+    const response = await request.get("/api/catalog/filters");
+    expect(response.status()).toBe(200);
+    expect(response.headers()["cache-control"]).toContain("no-store");
+    expect(response.headers()["x-content-type-options"]).toBe("nosniff");
+
+    const body = (await response.json()) as {
+      ok: boolean;
+      data: {
+        brands: { name: string; slug: string }[];
+        families: { name: string; slug: string }[];
+      };
+    };
+    expect(body.ok).toBe(true);
+    expect(Array.isArray(body.data.brands)).toBe(true);
+    expect(Array.isArray(body.data.families)).toBe(true);
+    expect(JSON.stringify(body)).not.toMatch(/priceCents|stock|description/i);
+  });
+
   test("cart/validate valida contrato, método y errores sin filtrar detalles", async ({
     request,
   }) => {

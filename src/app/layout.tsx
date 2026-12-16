@@ -6,6 +6,10 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { CartProvider } from "@/components/cart/cart-provider";
+import { CategorySidebar } from "@/components/catalog/category-sidebar";
+import { CategorySidebarProvider } from "@/components/catalog/category-sidebar-provider";
+import { WishlistDrawer } from "@/components/wishlist/wishlist-drawer";
+import { WishlistProvider } from "@/components/wishlist/wishlist-provider";
 import { publicEnv } from "@/lib/env";
 import { siteConfig } from "@/lib/site";
 
@@ -94,12 +98,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Saltar al contenido
         </a>
-        <CartProvider>
-          <SiteHeader />
-          <main id="contenido">{children}</main>
-          <SiteFooter />
-          <CartDrawer />
-        </CartProvider>
+        <WishlistProvider>
+          <CartProvider>
+            <CategorySidebarProvider>
+              <SiteHeader />
+              <main id="contenido">{children}</main>
+              <SiteFooter />
+              <CartDrawer />
+              <WishlistDrawer />
+              <CategorySidebar />
+            </CategorySidebarProvider>
+          </CartProvider>
+        </WishlistProvider>
         {publicEnv.NEXT_PUBLIC_UMAMI_WEBSITE_ID && publicEnv.NEXT_PUBLIC_UMAMI_SRC ? (
           <Script
             defer

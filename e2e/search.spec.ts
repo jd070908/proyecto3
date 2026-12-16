@@ -7,6 +7,7 @@ import {
   createTestProduct,
   uniqueSuffix,
 } from "./helpers/catalog-fixtures";
+import { openCategorySidebar, visibleCatalogFilterForm } from "./helpers/catalog-ui";
 
 test.describe("búsqueda del catálogo", () => {
   test("busca por nombre sin acentos y por marca", async ({ page }) => {
@@ -21,7 +22,8 @@ test.describe("búsqueda del catálogo", () => {
 
     try {
       await page.goto("/catalogo?marca=" + brand.slug);
-      const form = page.locator('form[aria-label="Filtrar catálogo"]:visible');
+      await openCategorySidebar(page);
+      const form = visibleCatalogFilterForm(page);
       await form.getByLabel("Buscar").fill(`ambar jadore ${suffix}`);
       await form.getByRole("button", { name: "Aplicar filtros" }).click();
 
@@ -32,7 +34,8 @@ test.describe("búsqueda del catálogo", () => {
       ).toHaveCount(1);
       await expect(page.getByText(product.name).filter({ visible: true })).toBeVisible();
 
-      const formByBrand = page.locator('form[aria-label="Filtrar catálogo"]:visible');
+      await openCategorySidebar(page);
+      const formByBrand = visibleCatalogFilterForm(page);
       await formByBrand.getByLabel("Buscar").fill(brand.name.toLowerCase());
       await formByBrand.getByRole("button", { name: "Aplicar filtros" }).click();
 

@@ -1,23 +1,39 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 
+import { HeroShowcase } from "@/components/home/hero-showcase";
+import { HeroTopography } from "@/components/home/hero-topography";
+import { ProductCard } from "@/components/catalog/product-card";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import {
+  ArrowRightIcon,
+  RouteIcon,
+  SearchIcon,
+  ShieldCheckIcon,
+} from "@/components/ui/icons";
+import {
+  getCachedBrandCatalogSummaries,
+  getCachedRecentCatalogProducts,
+} from "@/lib/catalog/cached";
 import { buildOrganizationJsonLd, toAbsoluteUrl } from "@/lib/catalog/jsonld";
 import { siteConfig } from "@/lib/site";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
+
+const homeDescription =
+  "Perfumería árabe y de diseñador en Venezuela: fragancias 100% originales, envíos a todo el país y asesoría personal por WhatsApp.";
 
 export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
+  description: homeDescription,
   openGraph: {
     url: "/",
     siteName: siteConfig.name,
     title: "SESGO PERFUM — Perfumería árabe y de diseñador",
-    description: siteConfig.description,
+    description: homeDescription,
   },
 };
 
@@ -33,71 +49,52 @@ const organizationJsonLd = buildOrganizationJsonLd({
   description: siteConfig.description,
 });
 
-const categories = [
-  { index: "01", label: "Árabes" },
-  { index: "02", label: "Diseñador" },
-  { index: "03", label: "Familias olfativas" },
-  { index: "04", label: "Asesoría personal" },
-];
+function pluralize(count: number, singular: string, plural: string): string {
+  return `${count} ${count === 1 ? singular : plural}`;
+}
 
-const paths = [
-  {
-    index: "01",
-    title: "Árabe",
-    description:
-      "Oud, ámbar, resinas y especias. Fragancias intensas, envolventes y de larga duración para quienes buscan una firma distinta.",
-    href: "/catalogo?tipo=arabe",
-  },
-  {
-    index: "02",
-    title: "Diseñador",
-    description:
-      "Casas reconocidas, clásicos contemporáneos y lanzamientos. Una selección con historia, proyección y carácter.",
-    href: "/catalogo?tipo=disenador",
-  },
-];
+export default async function HomePage() {
+  const [recentProducts, brandSummaries] = await Promise.all([
+    getCachedRecentCatalogProducts(4),
+    getCachedBrandCatalogSummaries(),
+  ]);
 
-const families = [
-  {
-    index: "01",
-    name: "Amaderada",
-    detail: "Sándalo, cedro, vetiver y oud.",
-    href: "/catalogo?familia=amaderada",
-  },
-  {
-    index: "02",
-    name: "Oriental",
-    detail: "Ámbar, incienso, vainilla y resinas.",
-    href: "/catalogo?familia=oriental",
-  },
-  {
-    index: "03",
-    name: "Floral",
-    detail: "Rosa, jazmín, azahar y tuberosa.",
-    href: "/catalogo?familia=floral",
-  },
-  {
-    index: "04",
-    name: "Fresca",
-    detail: "Cítricos, aromáticas y acuáticas.",
-    href: "/catalogo?familia=fresca",
-  },
-];
+  const heroProducts = recentProducts.slice(0, 3);
+  const totalAvailable = brandSummaries.reduce(
+    (total, brand) => total + brand.availableCount,
+    0,
+  );
+  const brandSummaryLabel = `${pluralize(brandSummaries.length, "marca", "marcas")} · ${pluralize(
+    totalAvailable,
+    "fragancia disponible",
+    "fragancias disponibles",
+  )}`;
 
-export default function HomePage() {
   return (
     <>
       <JsonLd data={organizationJsonLd} />
+
       <section
         aria-labelledby="hero-title"
-        className="relative overflow-hidden border-b border-line"
+        className="relative overflow-hidden border-b border-line bg-ink"
       >
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_78%_18%,rgba(198,161,91,0.14),transparent_42%)]"
+          data-testid="hero-backdrop"
+          className="absolute inset-0 bg-[linear-gradient(108deg,#080808_0%,#080808_40%,#151310_60%,#443c31_82%,#d7cfc0_118%)]"
+        />
+        <div
+          aria-hidden
+          className="hero-topography-mask pointer-events-none absolute inset-y-0 right-0 w-full opacity-90 lg:w-[68%]"
+        >
+          <HeroTopography className="hero-topography-animate h-full w-full" />
+        </div>
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_78%_38%,rgba(244,239,230,0.16),transparent_48%)]"
         />
 
-        <Container className="relative grid min-h-[calc(100svh-7rem)] items-center gap-14 py-16 lg:grid-cols-12 lg:gap-8 lg:py-24">
+        <Container className="relative grid min-h-[calc(100svh-9rem)] items-center gap-14 py-16 lg:grid-cols-12 lg:gap-8 lg:py-20">
           <div className="lg:col-span-7">
             <p className="eyebrow">Perfumería árabe y de diseñador · Venezuela</p>
 
@@ -127,65 +124,172 @@ export default function HomePage() {
               </ButtonLink>
             </div>
 
-            <dl className="mt-16 grid max-w-xl grid-cols-3 gap-6 border-t border-line pt-6">
-              {["Árabes", "Diseñador", "Nicho"].map((label, index) => (
-                <div key={label}>
-                  <dt className="text-[0.55rem] font-semibold tracking-[0.3em] text-gold uppercase">
-                    0{index + 1}
-                  </dt>
-                  <dd className="mt-2 font-display text-lg text-ivory">{label}</dd>
-                </div>
-              ))}
-            </dl>
+            <ul
+              aria-label="Sellos de confianza"
+              className="mt-10 flex flex-wrap gap-x-8 gap-y-4 border-t border-line pt-6 text-[0.6rem] font-semibold tracking-[0.18em] text-ivory uppercase"
+            >
+              <li className="flex items-center gap-2.5">
+                <ShieldCheckIcon className="size-5 text-gold" />
+                <span>100% originales</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <RouteIcon className="size-5 text-gold" />
+                <span>Envíos a todo el país</span>
+              </li>
+            </ul>
           </div>
 
-          <div className="lg:col-span-5">
-            <div className="relative mx-auto aspect-square w-full max-w-[30rem] border border-line p-3 sm:p-5">
-              <div className="relative h-full w-full border border-gold/25 p-3 sm:p-5">
-                <div className="relative h-full w-full overflow-hidden bg-ink-soft">
-                  <Image
-                    src="/img/brand/sesgo-logo.jpg"
-                    alt="Logo de SESGO PERFUM, perfumería árabe y de diseñador"
-                    fill
-                    preload
-                    sizes="(min-width: 1024px) 40vw, 90vw"
-                    className="object-cover"
-                  />
-                </div>
-              </div>
-
-              <span
-                aria-hidden
-                className="absolute top-1/2 -left-3 hidden -translate-y-1/2 rotate-180 text-[0.5rem] tracking-[0.34em] text-gold uppercase [writing-mode:vertical-rl] lg:block"
-              >
-                SESGO — Perfumería / Est. 2026
-              </span>
-
-              <span
-                aria-hidden
-                className="absolute -top-2 -right-2 hidden size-12 border-t border-r border-gold/60 sm:block"
-              />
-              <span
-                aria-hidden
-                className="absolute -bottom-2 -left-2 hidden size-12 border-b border-l border-gold/60 sm:block"
-              />
-            </div>
+          <div className="relative lg:col-span-5">
+            <HeroShowcase products={heroProducts} />
           </div>
         </Container>
       </section>
 
-      <section aria-label="Qué encuentras en SESGO" className="border-b border-line">
-        <Container className="grid grid-cols-2 divide-x divide-line md:grid-cols-4">
-          {categories.map((category) => (
-            <div key={category.index} className="px-4 py-7 sm:px-6">
-              <span className="text-[0.52rem] tracking-[0.3em] text-gold uppercase">
-                {category.index}
-              </span>
-              <p className="mt-2 text-[0.62rem] tracking-[0.2em] text-muted uppercase">
-                {category.label}
+      <section
+        aria-label="Buscar fragancias"
+        className="border-b border-line bg-ivory text-ink"
+      >
+        <Container className="py-5 sm:py-6">
+          <form
+            action="/catalogo"
+            method="get"
+            role="search"
+            aria-label="Buscar fragancias"
+            className="mx-auto flex max-w-3xl border border-ink/25 bg-ivory transition-colors focus-within:border-ink"
+          >
+            <label htmlFor="home-search" className="sr-only">
+              Buscar fragancias por nombre o marca
+            </label>
+            <input
+              id="home-search"
+              name="q"
+              type="search"
+              maxLength={80}
+              placeholder="Busca tu fragancia por nombre o marca..."
+              className="min-w-0 flex-1 bg-transparent px-4 py-4 text-sm text-ink outline-none placeholder:text-ink/55 sm:text-base"
+            />
+            <button
+              type="submit"
+              aria-label="Buscar"
+              className="inline-flex w-14 shrink-0 items-center justify-center bg-ink text-ivory transition-colors hover:bg-gold hover:text-ink focus-visible:outline-ink"
+            >
+              <SearchIcon className="size-5" />
+            </button>
+          </form>
+        </Container>
+      </section>
+
+      <section aria-labelledby="recent-title" className="border-b border-line">
+        <Container className="py-16 lg:py-24">
+          <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
+            <div>
+              <p className="eyebrow">Nuevas llegadas</p>
+              <h2
+                id="recent-title"
+                className="mt-4 font-display text-4xl font-light tracking-[-0.03em] text-ivory sm:text-5xl"
+              >
+                Recién llegados
+              </h2>
+            </div>
+            <Link
+              href="/catalogo"
+              className="inline-flex items-center gap-3 text-[0.58rem] font-semibold tracking-[0.24em] text-gold uppercase transition-colors hover:text-gold-soft"
+            >
+              Ver todo el catálogo
+              <span aria-hidden className="h-px w-8 bg-gold" />
+            </Link>
+          </div>
+
+          {recentProducts.length === 0 ? (
+            <div className="mt-10 border border-line bg-surface/50 p-6 sm:p-8">
+              <p className="max-w-2xl text-sm leading-relaxed text-muted">
+                Estamos preparando las próximas llegadas. Mientras tanto, explora el
+                catálogo completo o escríbenos para consultar disponibilidad.
+              </p>
+              <div className="mt-6">
+                <ButtonLink href="/catalogo" variant="outline">
+                  Explorar el catálogo
+                </ButtonLink>
+              </div>
+            </div>
+          ) : (
+            <div
+              data-testid="recent-products"
+              className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 xl:grid-cols-4"
+            >
+              {recentProducts.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          )}
+        </Container>
+      </section>
+
+      <section aria-labelledby="brands-title" className="border-b border-line">
+        <Container className="py-16 lg:py-24">
+          <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-7">
+              <p className="eyebrow">Casas seleccionadas</p>
+              <h2
+                id="brands-title"
+                className="mt-4 font-display text-4xl font-light tracking-[-0.03em] text-ivory sm:text-5xl"
+              >
+                Explora por marca
+              </h2>
+            </div>
+            <p className="max-w-md text-sm leading-relaxed text-muted lg:col-span-5 lg:justify-self-end">
+              Casas árabes y de diseñador reconocidas por su fijación, carácter y
+              composición. Elige una firma para conocer sus fragancias disponibles.
+            </p>
+          </div>
+
+          {brandSummaries.length === 0 ? (
+            <div className="mt-10 border border-line bg-surface/50 p-6 sm:p-8">
+              <p className="max-w-2xl text-sm leading-relaxed text-muted">
+                Todavía no hay marcas con fragancias publicadas. Vuelve pronto o
+                escríbenos por WhatsApp para consultar disponibilidad.
               </p>
             </div>
-          ))}
+          ) : (
+            <>
+              <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {brandSummaries.map((brand) => (
+                  <Link
+                    key={brand.slug}
+                    href={`/catalogo?marca=${brand.slug}`}
+                    data-testid="brand-card"
+                    className="group relative flex min-h-[13rem] flex-col justify-between overflow-hidden border border-line bg-surface/60 p-6 transition-colors duration-300 hover:border-gold/50 hover:bg-surface focus-visible:border-gold/50 focus-visible:bg-surface sm:p-8"
+                  >
+                    <span
+                      aria-hidden
+                      className="absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-gold transition-transform duration-300 group-hover:scale-x-100 group-focus-visible:scale-x-100"
+                    />
+                    <div>
+                      <p className="text-[0.54rem] font-semibold tracking-[0.24em] text-gold uppercase">
+                        {pluralize(brand.availableCount, "disponible", "disponibles")}
+                      </p>
+                      <h3 className="mt-4 font-display text-3xl font-light tracking-[-0.02em] text-ivory transition-colors group-hover:text-gold group-focus-visible:text-gold sm:text-4xl">
+                        {brand.name}
+                      </h3>
+                    </div>
+                    <span className="mt-8 inline-flex items-center gap-3 text-[0.58rem] font-semibold tracking-[0.24em] text-gold uppercase">
+                      Explorar marca
+                      <ArrowRightIcon className="size-3.5 transition-transform duration-300 group-hover:translate-x-1 group-focus-visible:translate-x-1" />
+                    </span>
+                  </Link>
+                ))}
+              </div>
+
+              <div className="mt-8 flex flex-col items-center gap-3 text-center">
+                <ButtonLink href="/catalogo" variant="outline">
+                  Explorar todas las marcas
+                </ButtonLink>
+                <p data-testid="brands-summary" className="text-xs text-muted">
+                  {brandSummaryLabel}
+                </p>
+              </div>
+            </>
+          )}
         </Container>
       </section>
 
@@ -209,104 +313,6 @@ export default function HomePage() {
               entras a una habitación.
             </p>
           </div>
-        </Container>
-      </section>
-
-      <section aria-labelledby="paths-title" className="border-b border-line">
-        <Container className="py-20 lg:py-28">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div>
-              <p className="eyebrow">Dos caminos</p>
-              <h2
-                id="paths-title"
-                className="mt-4 font-display text-4xl font-light tracking-[-0.03em] text-ivory sm:text-5xl"
-              >
-                Elige tu punto de partida
-              </h2>
-            </div>
-            <p className="max-w-xs text-sm leading-relaxed text-muted">
-              No hay una forma correcta de empezar. Hay una que se parece más a ti.
-            </p>
-          </div>
-
-          <div className="mt-12 grid gap-4 md:grid-cols-2">
-            {paths.map((path) => (
-              <Link
-                key={path.index}
-                href={path.href}
-                className="group relative flex min-h-[22rem] flex-col justify-between overflow-hidden border border-line bg-surface/60 p-8 transition-colors duration-300 hover:border-gold/50 hover:bg-surface focus-visible:border-gold/50 focus-visible:bg-surface sm:p-10"
-              >
-                <span
-                  aria-hidden
-                  className="absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-gold transition-transform duration-300 group-hover:scale-x-100 group-focus-visible:scale-x-100"
-                />
-                <span className="font-display text-5xl font-light text-gold/70">
-                  {path.index}
-                </span>
-
-                <div>
-                  <h3 className="font-display text-3xl font-light text-ivory transition-colors group-hover:text-gold group-focus-visible:text-gold">
-                    {path.title}
-                  </h3>
-                  <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
-                    {path.description}
-                  </p>
-                  <span className="mt-8 inline-flex items-center gap-3 text-[0.58rem] font-semibold tracking-[0.26em] text-gold uppercase">
-                    Explorar
-                    <span
-                      aria-hidden
-                      className="h-px w-8 bg-gold transition-all duration-300 group-hover:w-12 group-focus-visible:w-12"
-                    />
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      <section aria-labelledby="families-title" className="border-b border-line">
-        <Container className="grid gap-12 py-20 lg:grid-cols-12 lg:py-28">
-          <div className="lg:col-span-4">
-            <p className="eyebrow">Familias olfativas</p>
-            <h2
-              id="families-title"
-              className="mt-4 font-display text-4xl font-light tracking-[-0.03em] text-ivory"
-            >
-              Un mapa para tu olfato
-            </h2>
-            <p className="mt-6 max-w-sm text-sm leading-relaxed text-muted">
-              Si no sabes qué buscar, empieza por la familia. Es la forma más rápida de
-              acercarte a un aroma que te represente.
-            </p>
-          </div>
-
-          <ol className="border-b border-line lg:col-span-8">
-            {families.map((family) => (
-              <li key={family.index}>
-                <Link
-                  href={family.href}
-                  className="group flex items-baseline gap-5 border-t border-line py-6 sm:gap-8"
-                >
-                  <span className="text-[0.55rem] font-semibold tracking-[0.3em] text-gold uppercase">
-                    {family.index}
-                  </span>
-                  <span className="font-display text-2xl font-light text-ivory transition-colors group-hover:text-gold group-focus-visible:text-gold sm:text-3xl">
-                    {family.name}
-                  </span>
-                  <span className="ml-auto hidden text-right text-xs text-muted sm:block">
-                    {family.detail}
-                  </span>
-                  <span
-                    aria-hidden
-                    className="text-gold transition-transform duration-300 group-hover:translate-x-1 group-focus-visible:translate-x-1"
-                  >
-                    →
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ol>
         </Container>
       </section>
 

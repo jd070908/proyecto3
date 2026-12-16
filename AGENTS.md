@@ -426,10 +426,10 @@ Ramas remotas: `main`, `develop`, features y docs.
   producción/staging, CSP completa con nonce, facturación Gemini API para Nano
   Banana 3 (Q-30) y confirmar Q-12/Q-13/Q-14/Q-18/Q-19/Q-28.
 - **Seguridad (2026-12-15):** auditoría en `docs/operaciones/seguridad.md` y
-  ADR-0007; rate limit en health/cart/auth/intents, cookies HttpOnly, módulos
-  server-only, validación de URLs de imagen, headers extra y tests de inyección
-  SQL/secretos/cookies. Tests actuales: 62 unitarios, 49 de integración y 42 e2e
-  en producción (más Lighthouse).
+  ADR-0007; rate limit en health/cart/auth/intents/catalog-filters, cookies
+  HttpOnly, módulos server-only, validación de URLs de imagen, headers extra y
+  tests de inyección SQL/secretos/cookies. Tests actuales: 66 unitarios, 51 de
+  integración, 56 e2e, 9 axe y 6 de diseño en producción (más Lighthouse).
 - **F7 parcial (2026-12-15):** `.lighthouserc.json`,
   `scripts/check-lighthouse-budgets.mjs`, script `test:lighthouse`, job
   `lighthouse`, `pnpm audit` en CI y Dependabot semanal; runbooks `deploy.md`,
@@ -442,15 +442,21 @@ Ramas remotas: `main`, `develop`, features y docs.
   remoto (`STITCH_API_KEY`) y el modelo de Nano Banana 3 se confirmó como
   `gemini-nano-banana-3` (Q-29); la generación de assets está bloqueada por
   facturación paid tier (Q-30, error ERR-037).
-- **UI (2026-12-15):** primera iteración visual con 3 referencias de Google
-  Stitch (proyecto `SESGO-PERFUM-Editorial-UI-Pass`,
-  `projects/13321430817810094161`): placa de logo con doble marco y escuadras,
-  paneles y familias con foco editorial en home; regla de sección y foco en
-  tarjetas de catálogo; metadatos en grilla, notas compactas y variantes en
-  tarjetas en ficha. Sin cambios de negocio ni JavaScript nuevo; gates verdes
-  (62 unitarios, 49 integración, 42 e2e, 8 axe, Lighthouse 4 URLs, audit).
-  Pendiente: Q-30 para assets Nano Banana 3 y próxima iteración en FAQ,
-  contacto, legales y admin.
+- **UI (2026-12-15):** pasada visual iniciada con Google Stitch (proyecto
+  `SESGO-PERFUM-Editorial-UI-Pass`, `projects/13321430817810094161`; placa de
+  logo, paneles y familias en home; foco en tarjetas; metadatos/notas/variantes
+  en ficha) y **rediseño de home/catálogo** con 3 referencias nuevas
+  (`SESGO-PERFUM-Home-Redesign`, `projects/12959137756807729709`): logo
+  centrado, hero con topografía dorada SVG y fotos reales, sellos “100%
+  originales”/“Envíos a todo el país”, búsqueda bajo hero y en header, sidebar
+  de categorías/filtros oculta por defecto con rango de precios, wishlist local
+  sin cuentas, secciones “Recién llegados” y “Explora por marca” con conteos.
+  Requisitos `RH-01..RH-11` en `docs/00-discovery/requisitos-home-rediseno.md`,
+  feature en `docs/features/ui-home-rediseno.md` y pipeline de calidad de
+  diseño (`pnpm test:design`) en `docs/metodologia/testing.md`. Gates verdes:
+  66 unitarios, 51 integración, 56 e2e, 9 axe, 6 diseño, Lighthouse 4 URLs
+  (JS 173.6–179.2 KB), audit. Pendiente: Q-30 para assets Nano Banana 3,
+  próxima iteración en FAQ/contacto/legales/admin y UAT visual.
 - **Q-12/Q-17 (2026-12-15):** filtros de género/disponibilidad y `order_intents`
   sin datos personales implementados con migración 0002; la pasada visual de UI
   ya fue iniciada con Stitch y queda pendiente de assets Nano Banana 3 (Q-30).

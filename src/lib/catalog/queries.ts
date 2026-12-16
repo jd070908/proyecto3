@@ -11,6 +11,7 @@ import {
 
 import { CATALOG_PAGE_SIZE, type CatalogFilters } from "./filters";
 import type {
+  BrandCatalogSummary,
   CatalogFilterOption,
   CatalogPage,
   CatalogProductCard,
@@ -63,6 +64,21 @@ export async function listCatalogProducts(
           and ${productVariants.isActive} = true
           and ${productVariants.priceCents} > 0
           and ${productVariants.stock} > 0
+      )`,
+    );
+  }
+  if (filters.minPriceCents || filters.maxPriceCents) {
+    const minPriceCents = filters.minPriceCents;
+    const maxPriceCents = filters.maxPriceCents;
+    conditions.push(
+      sql`exists (
+        select 1
+        from ${productVariants}
+        where ${productVariants.productId} = ${products.id}
+          and ${productVariants.isActive} = true
+          and ${productVariants.priceCents} > 0
+          ${minPriceCents ? sql`and ${productVariants.priceCents} >= ${minPriceCents}` : sql``}
+          ${maxPriceCents ? sql`and ${productVariants.priceCents} <= ${maxPriceCents}` : sql``}
       )`,
     );
   }
@@ -311,6 +327,33 @@ export async function listCatalogFilterOptions(database: Database): Promise<{
   ]);
 
   return { brands: brandOptions, families: familyOptions };
+}
+
+export async function listBrandCatalogSummaries(
+  database: Database,
+): Promise<BrandCatalogSummary[]> {
+  const availableCountSql = sql<number>`(count(distinct ${products.id}) filter (where exists (
+    select 1
+    from ${productVariants}
+    where ${productVariants.productId} = ${products.id}
+      and ${productVariants.isActive} = true
+      and ${productVariants.priceCents} > 0
+      and ${productVariants.stock} > 0
+  )))::int`;
+
+  return database
+    .select({
+      name: brands.name,
+      slug: brands.slug,
+      availableCount: availableCountSql,
+    })
+    .from(brands)
+    .innerJoin(
+      products,
+      and(eq(products.brandId, brands.id), eq(products.status, "published")),
+    )
+    .groupBy(brands.id)
+    .orderBy(desc(availableCountSql), asc(brands.name));
 }
 
 export async function listPublishedProductSlugs(database: Database): Promise<string[]> {

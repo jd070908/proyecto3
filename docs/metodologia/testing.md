@@ -42,6 +42,10 @@
 | Seguridad | `rate-limit.test.ts`, `schemas.test.ts` | `catalog.integration.test.ts` (payloads SQL) | `e2e/security.spec.ts` (secretos, cookies, rate limit, 404) + `e2e/api.spec.ts` | headers y sesión | Auditoría en `docs/operaciones/seguridad.md` |
 | Filtros Q-12 | `filters.test.ts` | `catalog.integration.test.ts` (género/disponibilidad) | `e2e/filters.spec.ts` | labels + teclado | — |
 | Intents Q-17 | `src/lib/intents/schema.test.ts` | `src/lib/intents/intents.integration.test.ts` | `e2e/api.spec.ts` | — | retención 90 días |
+| Home rediseñada (RH-01/02/04/06/07) | — | orden de recientes y conteo por marca (`catalog.integration.test.ts`) | `e2e/home-redesign.spec.ts`, `e2e/home.spec.ts` | axe home + `e2e/wishlist.spec.ts` | Lighthouse home + `e2e/design-quality.spec.ts` |
+| Sidebar categorías y rango de precios (RH-03) | `filters.test.ts` (rango, decimales, invertidos, URL) | `catalog.integration.test.ts` (rango inclusivo, variantes activas/stock) | `e2e/filters.spec.ts`, `e2e/home-redesign.spec.ts`, `e2e/design-quality.spec.ts` | foco, Escape, labels | JS budget vigilado |
+| Lista de deseos local (RH-05) | `wishlist/storage.test.ts` | — | `e2e/wishlist.spec.ts` (tarjetas, ficha, persistencia, drawer) | axe drawer | sin JS extra fuera del provider |
+| Pipeline de calidad de diseño (RH-10/11) | — | — | `e2e/design-quality.spec.ts` (`pnpm test:design`) | estilos, foco, movimiento | tokens, sombras, animaciones, metadatos |
 
 ## 3. Unit tests
 
@@ -50,7 +54,10 @@
 - `cart`: agregar, sumar, restar, quitar, límite de stock, total, persistencia
   serializada, carrito vacío.
 - `filters`: parseo y serialización de query params, combinación, valores
-  inválidos, limpiar.
+  inválidos, limpiar; rango de precios en centavos (decimales, ceros, extremos,
+  rangos invertidos y `precioMin`/`precioMax` en URL).
+- `wishlist/storage`: agregar/quitar/alternar por slug, límite, saneamiento de
+  `localStorage` corrupto/duplicados/campos extra y rechazo de URLs peligrosas.
 - `whatsapp`: mensaje con 0, 1 y N ítems; encoding; total; URL; número.
 - `pricing`: centavos, formato de moneda, “desde”.
 - `slug`: acentos, espacios, mayúsculas, colisiones.
@@ -96,8 +103,10 @@ Se usa **Testing Library** con consultas por rol/texto, no por clases CSS.
 - Imágenes: única principal, orden transaccional, borrado de última imagen en
   publicado vs borrador.
 - Catálogo público: solo publicados, filtros AND, búsqueda sin acentos/por
-  marca, paginación 12 en 12 sin duplicados, detalle sin stock exacto, opciones
-  de filtros y entradas de sitemap.
+  marca, paginación 12 en 12 sin duplicados, recientes por `publishedAt` DESC,
+  rango de precios inclusivo sobre variantes activas, conteo de disponibles por
+  marca (excluye borradores, sin stock e inactivas), detalle sin stock exacto,
+  opciones de filtros y entradas de sitemap.
 - Carrito: precios recalculados desde DB, publicación/activo/precio > 0, stock
   cero y cantidad mayor al stock sin revelar cantidad exacta, variante
   inexistente, número inválido bloquea checkout y mensaje/URL canónicos.
@@ -121,6 +130,10 @@ Configuración:
   reales.
 - `e2e/global-setup.ts` crea el owner `e2e-owner@sesgo.test`; no usa el email
   real del negocio.
+- `e2e/helpers/catalog-ui.ts` abre la barra lateral de categorías/filtros
+  (`<dialog>` oculto por defecto) antes de interactuar con el formulario; las
+  opciones de marca/familia se cargan dinámicamente desde
+  `GET /api/catalog/filters` al abrir.
 - Los tests de catálogo/filtros/búsqueda/ficha crean su propia marca, familia y
   productos publicados/borradores con sufijos únicos mediante
   `e2e/helpers/catalog-fixtures.ts` y limpian al finalizar; no dependen del
@@ -161,9 +174,54 @@ Flujos cubiertos hoy:
     cantidades, quitar, vaciar, rechazo por stock, nota de pagos, checkout
     `wa.me` y axe del drawer.
 11. API: `/api/health`, contrato de `/api/cart/validate` (405/415/400/200),
-    headers de seguridad y `no-store`.
-12. Pendientes F6/F7: filtros móviles en hoja, analytics configurada, CSP
-    completa, Lighthouse y ZAP.
+    headers de seguridad y `no-store`; `/api/catalog/filters` alimenta la barra
+    lateral con rate limit.
+12. Rediseño de home: logo centrado, hero con topografía/productos/sellos,
+    buscador inline y botón superior, sidebar oculta por defecto, rango de
+    precios, Recién llegados, marcas con conteo y “Explorar todas las marcas”.
+13. Lista de deseos: agregar desde tarjeta/ficha, persistencia, drawer, quitar,
+    vaciar y axe del drawer.
+14. Calidad de diseño (`pnpm test:design`): logo centrado desktop/móvil, sin
+    overflow, hero/degradado/topografía, tokens/Fraunces/Manrope, sombras,
+    radios rectos, ausencia de morados, animación de sidebar, cierre por Escape
+    con retorno de foco, `prefers-reduced-motion` y metadata/footer/JSON-LD.
+15. Pendientes F6/F7: analytics configurada, CSP completa, ZAP y UAT/staging.
+
+### 6.1 Pipeline de calidad de diseño (2026-12-15)
+
+Cada iteración visual sigue este ciclo antes de considerarse terminada:
+
+1. **Requisitos observables:** se escriben/actualizan en
+   `docs/00-discovery/requisitos-home-rediseno.md` con IDs `RH-*` y criterios
+   medibles (incluye hero, header, footer, metadatos, animaciones, sombras,
+   creatividad y no genericidad).
+2. **Referencia e inspiración:** se estudia la página de referencia sin copiar
+   código, assets, textos ni paleta; se registra qué ideas se toman.
+3. **Exploración en Stitch:** se generan pantallas desktop/móvil y estados
+   (p. ej. sidebar abierta), se guardan proyecto/design system/screen IDs en
+   `docs/metodologia/ui-design-tools.md` y se evalúan contra la rúbrica.
+4. **Revisión de calidad:** cumplimiento de requisitos, originalidad frente a
+   la referencia/plantillas, jerarquía editorial, sombras, animaciones
+   necesarias y naturales, accesibilidad, responsive y rendimiento. Si el
+   diseño es genérico o demasiado parecido, se vuelve a modelar antes de
+   implementar. La rúbrica y la decisión quedan documentadas.
+5. **Implementación con tokens propios:** React/Tailwind, sin pegar HTML de
+   Stitch; assets generados solo si están aprobados y optimizados.
+6. **Validación automática:** `pnpm test:design` valida en producción los
+   criterios visuales y de interacción; se actualizan unit/integración/e2e/axe
+   y `pnpm test:lighthouse`. Cualquier regresión de JS o LCP se corrige antes
+   del merge.
+7. **Evidencia:** se agregan resultados, capturas y decisiones a la feature,
+   bitácora y `ui-design-tools.md`.
+
+`pnpm test:design` ejecuta `e2e/design-quality.spec.ts` y cubre: logo centrado
+y acciones del header en desktop/móvil sin overflow; 3 rayas del trigger;
+hero con degradado negro→marfil, topografía dorada, productos reales y sellos;
+tokens/Fraunces/Manrope; tarjetas sin radios grandes ni `box-shadow`; ausencia
+de gradientes violetas; sidebar `dialog` oculta por defecto con animación
+0.22 s, cierre por Escape y foco devuelto; `prefers-reduced-motion` (topografía
+y drawers sin animación); metadatos, canonical, JSON-LD, footer y enlace
+`@a11y` complementario en `e2e/wishlist.spec.ts`.
 
 ## 7. Accesibilidad
 
@@ -188,10 +246,14 @@ Presupuestos en Lighthouse CI (móvil, 4G simulada, `pnpm test:lighthouse`):
 | Accesibilidad / Best practices / SEO | — | score ≥ 0.95 / 0.9 / 0.9 |
 
 Se prueba home, catálogo, ficha y FAQ. La ficha es la más exigente (imagen LCP).
-Mediciones locales recientes: LCP 0.9–1.4 s, TBT 30–370 ms, JS 167–171 KB. En
-Windows local puede usarse el Chromium headless de Playwright vía
-`CHROME_PATH`; en CI el job `lighthouse` lo resuelve automáticamente. El script
-`scripts/check-lighthouse-budgets.mjs` falla si el JS transferido supera 180 KB.
+Mediciones locales recientes (rediseño de home, 2026-12-15): performance
+100/99/100/100; LCP 0.93 / 2.24 / 1.43 / 0.91 s; CLS 0; TBT 25.5 / 34.5 / 12.5 /
+17 ms; JS 173.6 / 179.2 / 177.5 / 173.6 KB. El presupuesto de JS queda cerca
+del límite en `/catalogo`: cualquier componente cliente nuevo debe dividirse o
+justificarse. En Windows local puede usarse el Chromium headless de Playwright
+vía `CHROME_PATH`; en CI el job `lighthouse` lo resuelve automáticamente. El
+script `scripts/check-lighthouse-budgets.mjs` falla si el JS transferido supera
+180 KB.
 Los reportes quedan en `.lighthouseci/` (ignorado por Git) y se adjuntan como
 artefacto en CI.
 
@@ -292,6 +354,7 @@ pnpm test:integration# DB real con TEST_DATABASE_URL
 pnpm build            # requiere migraciones aplicadas en la DB
 pnpm test:e2e         # Playwright (dev local o start en CI)
 pnpm test:a11y        # Playwright --grep @a11y
+pnpm test:design      # Playwright: calidad de diseño y requisitos visuales
 pnpm test:lighthouse  # LHCI (requiere build + servidor start + DB con seed)
 pnpm db:migrate       # antes de build/e2e en una base nueva
 pnpm test:ci          # format:check + lint + typecheck + test + build

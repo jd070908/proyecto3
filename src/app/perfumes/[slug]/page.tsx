@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { ProductGallery } from "@/components/catalog/product-gallery";
 import { ProductPurchasePanel } from "@/components/catalog/product-purchase-panel";
 import { JsonLd } from "@/components/seo/json-ld";
+import { WishlistToggle } from "@/components/wishlist/wishlist-toggle";
 import { Container } from "@/components/ui/container";
 import { db } from "@/db/client";
 import { getCachedCatalogProduct } from "@/lib/catalog/cached";
@@ -144,6 +145,9 @@ async function ProductDetail({ params }: ProductPageProps) {
     { name: product.name, item: productUrl },
   ]);
 
+  const wishlistImage =
+    product.images.find((image) => image.isPrimary) ?? product.images[0];
+
   return (
     <>
       <JsonLd data={productJsonLd} />
@@ -170,12 +174,25 @@ async function ProductDetail({ params }: ProductPageProps) {
             <ProductGallery productName={product.name} images={product.images} />
 
             <div>
-              <Link
-                href={`/catalogo?marca=${product.brandSlug}`}
-                className="text-[0.58rem] font-semibold tracking-[0.28em] text-gold uppercase transition-colors hover:text-gold-soft"
-              >
-                {product.brandName}
-              </Link>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <Link
+                  href={`/catalogo?marca=${product.brandSlug}`}
+                  className="text-[0.58rem] font-semibold tracking-[0.28em] text-gold uppercase transition-colors hover:text-gold-soft"
+                >
+                  {product.brandName}
+                </Link>
+                <WishlistToggle
+                  showLabel
+                  item={{
+                    slug: product.slug,
+                    name: product.name,
+                    brandName: product.brandName,
+                    imageUrl: wishlistImage?.url ?? "/img/products/placeholder.jpg",
+                    imageAlt:
+                      wishlistImage?.alt ?? `Imagen de referencia de ${product.name}`,
+                  }}
+                />
+              </div>
               <h1 className="mt-4 font-display text-[clamp(2.6rem,5.5vw,4.8rem)] leading-[0.92] font-light tracking-[-0.04em] text-ivory">
                 {product.name}
               </h1>
