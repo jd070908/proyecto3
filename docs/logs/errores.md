@@ -548,6 +548,50 @@
   documento o encabezados estables; si el copy cambia, actualizar el test en el
   mismo cambio.
 
+### ERR-037 — Nano Banana 3 devuelve 429 en free tier (modelo solo paid tier)
+- **Fecha:** 2026-12-15
+- **Fase:** UI/UX
+- **Estado:** bloqueado (requiere habilitar facturación en Gemini API)
+- **Patrón:** configurar `@nanobanana/mcp` con `NANOBANANA_MODEL=gemini-nano-banana-3`
+  y usar una API key de Gemini sin facturación para generar un asset.
+- **Síntoma:** `POST /v1beta/models/gemini-nano-banana-3:generateContent`
+  devuelve HTTP 429 `RESOURCE_EXHAUSTED`; la cuota
+  `generate_content_free_tier_requests` tiene límite 0 y el mensaje indica paid
+  tier. El GET de metadatos del modelo sí responde 200.
+- **Causa raíz:** Nano Banana 3 (`gemini-nano-banana-3`) es GA solo en paid tier
+  desde 2026-12-08 y no tiene free tier. La API key es válida (el GET funciona),
+  pero el proyecto no tiene facturación habilitada.
+- **Fix:** pendiente de decisión del desarrollador: habilitar facturación en
+  Google AI Studio o diferir los assets generados (Q-30). No se cambió a Nano
+  Banana 2 ni se agregaron imágenes inventadas.
+- **Prevención:** antes de generar assets con un modelo de imágenes, confirmar
+  si tiene free tier/paid tier y que la facturación esté activa; un GET de
+  modelo 200 no garantiza cuota de generación.
+
+### ERR-038 — `opencode mcp list` mostraba “connected” sin autenticación real
+- **Fecha:** 2026-12-15
+- **Fase:** configuración MCP
+- **Estado:** mitigado/documentado
+- **Patrón:** validar MCP con `opencode mcp list` usando variables dummy en un
+  proceso hijo mientras el proceso principal de OpenCode conservaba el entorno
+  anterior, y luego invocar tools reales.
+- **Síntoma:** `stitch` y `nanobanana` aparecían `connected`, pero las tools
+  fallaban con HTTP 401 (“missing authentication credential”) y
+  `GEMINI_API_KEY is not set`; las variables de usuario sí estaban cargadas y las
+  llamadas HTTP directas con la misma key respondían 200.
+- **Causa raíz:** los procesos ya iniciados de OpenCode y sus MCP conservan el
+  entorno con el que se lanzaron; los cambios de variables de usuario en Windows
+  no se propagan a procesos existentes. Además `mcp list` verifica la conexión
+  del servidor, no la autenticación de su API.
+- **Fix:** cargar las claves con `set-mcp-env.ps1` antes de abrir OpenCode (o
+  reiniciar la aplicación) y verificar con una tool real (`list_models` /
+  `list_projects`), no solo con `mcp list`. En la sesión de UI se usaron
+  llamadas HTTP autenticadas directas para Stitch y Gemini mientras el proceso
+  principal queda pendiente de reinicio.
+- **Prevención:** documentar que las variables de entorno se leen al iniciar el
+  proceso; no usar `opencode mcp list` como prueba de autenticación ni valores
+  dummy para validar tools.
+
 ## Checklist antes de cada commit
 
 - [ ] No hay secretos ni `.env` en el diff.

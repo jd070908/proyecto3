@@ -267,7 +267,10 @@ Reglas de escritura:
 - **Herramientas de UI (instrucción del desarrollador, 2026-12-15):** al llegar
   al apartado de UI/frontend, trabajar con **Nano Banana 3** (assets visuales)
   y **Google Stitch** (exploración/prototipado). Avisar antes de iniciar la
-  pasada de UI; coordinar acceso/export de Stitch y modelo exacto (Q-29). Ver
+  pasada de UI; el acceso a Stitch quedó resuelto vía MCP remoto con
+  `STITCH_API_KEY` y el modelo exacto de Nano Banana 3 es
+  `gemini-nano-banana-3` (Q-29). La generación de assets requiere habilitar
+  facturación paid tier en Gemini API (Q-30). Ver
   `docs/metodologia/ui-design-tools.md`.
 
 ---
@@ -420,8 +423,8 @@ Ramas remotas: `main`, `develop`, features y docs.
 - **Pendiente del desarrollador:** horario (Q-20), courier/costos/retiro
   (Q-22), tienda física y analítica (Q-15/Q-16), intents (Q-17), dominio
   (Q-10), `UPLOADTHING_TOKEN` (F4.1), Umami/Sentry reales, Upstash en
-  producción/staging, CSP completa con nonce y confirmar
-  Q-12/Q-13/Q-14/Q-18/Q-19/Q-28.
+  producción/staging, CSP completa con nonce, facturación Gemini API para Nano
+  Banana 3 (Q-30) y confirmar Q-12/Q-13/Q-14/Q-18/Q-19/Q-28.
 - **Seguridad (2026-12-15):** auditoría en `docs/operaciones/seguridad.md` y
   ADR-0007; rate limit en health/cart/auth/intents, cookies HttpOnly, módulos
   server-only, validación de URLs de imagen, headers extra y tests de inyección
@@ -434,11 +437,22 @@ Ramas remotas: `main`, `develop`, features y docs.
   `seguridad.md`. Pendiente: dominio Q-10, credenciales staging/producción, UAT,
   ZAP real y release.
 - **Planificación (2026-12-15):** `docs/00-discovery/plan-funcional.md` y
-  `docs/metodologia/ui-design-tools.md`; controles funcionales de filtros ya
-  integrados con el diseño existente y la pasada visual de UI (Nano Banana 3 +
-  Google Stitch) sigue pendiente de coordinar acceso/export (Q-29).
+  `docs/metodologia/ui-design-tools.md`; controles funcionales de filtros
+  integrados con el diseño existente. Google Stitch quedó accesible vía MCP
+  remoto (`STITCH_API_KEY`) y el modelo de Nano Banana 3 se confirmó como
+  `gemini-nano-banana-3` (Q-29); la generación de assets está bloqueada por
+  facturación paid tier (Q-30, error ERR-037).
+- **UI (2026-12-15):** primera iteración visual con 3 referencias de Google
+  Stitch (proyecto `SESGO-PERFUM-Editorial-UI-Pass`,
+  `projects/13321430817810094161`): placa de logo con doble marco y escuadras,
+  paneles y familias con foco editorial en home; regla de sección y foco en
+  tarjetas de catálogo; metadatos en grilla, notas compactas y variantes en
+  tarjetas en ficha. Sin cambios de negocio ni JavaScript nuevo; gates verdes
+  (62 unitarios, 49 integración, 42 e2e, 8 axe, Lighthouse 4 URLs, audit).
+  Pendiente: Q-30 para assets Nano Banana 3 y próxima iteración en FAQ,
+  contacto, legales y admin.
 - **Q-12/Q-17 (2026-12-15):** filtros de género/disponibilidad y `order_intents`
   sin datos personales implementados con migración 0002; la pasada visual de UI
-  con Nano Banana 3 + Google Stitch sigue pendiente de acceso/export (Q-29).
+  ya fue iniciada con Stitch y queda pendiente de assets Nano Banana 3 (Q-30).
 - **Preguntas abiertas:** ver `docs/00-discovery/preguntas-abiertas.md`.
 - **Regla de oro:** si no está documentado ni confirmado, no se asume.

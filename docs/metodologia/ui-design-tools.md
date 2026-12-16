@@ -1,7 +1,9 @@
 # UI/UX y herramientas de diseño — Nano Banana 3 + Google Stitch
 
-- **Estado:** pendiente de iniciar la pasada de UI; instrucción explícita del
-  desarrollador (2026-12-15).
+- **Estado:** pasada de UI iniciada (primera iteración 2026-12-15); referencias
+  de Google Stitch generadas y aplicadas; assets con Nano Banana 3 pendientes de
+  habilitar facturación (Q-30). Instrucción explícita del desarrollador
+  (2026-12-15).
 - **Dueño:** desarrollador + agente.
 - **Relacionados:** [plan funcional](../00-discovery/plan-funcional.md),
   [diseño y patrones](../logs/patrones-diseno.md), [testing](testing.md).
@@ -15,12 +17,14 @@ Cuando se aborde el apartado de UI/frontend, trabajar con:
 - **Google Stitch:** exploración y prototipado de pantallas/referencias de UI
   para adaptar la identidad editorial de SESGO PERFUM.
 
-> **Aviso de alcance:** todavía no se inició la pasada de UI. Antes de tocar
-> pantallas o componentes visuales se avisa al desarrollador. El entorno del
-> agente no tiene una integración automática con Google Stitch; se coordinará
-> acceso/export de Stitch y el modelo exacto de Nano Banana 3 (`Q-29`,
-> `[POR CONFIRMAR]`). Si no hay acceso directo, el desarrollador puede aportar
-> exports/archivos y el agente implementa el resultado en el código.
+> **Aviso de alcance:** la pasada de UI se inició el 2026-12-15 con el aviso
+> correspondiente. Google Stitch quedó accesible vía MCP remoto
+> (`https://stitch.googleapis.com/mcp`, header `X-Goog-Api-Key` con
+> `STITCH_API_KEY`) y el modelo exacto de Nano Banana 3 se confirmó como
+> `gemini-nano-banana-3` (`Q-29`, resuelta). La generación con Nano Banana 3
+> devolvió HTTP 429 por cuota free tier 0: el modelo es solo paid tier, por lo
+> que los assets generados quedan pendientes de habilitar facturación (`Q-30`).
+> No se sustituyó el modelo ni se agregaron imágenes inventadas.
 
 ## 2. Identidad y restricciones de diseño
 
@@ -70,3 +74,69 @@ Cuando se aborde el apartado de UI/frontend, trabajar con:
 - Mantener el logo y la marca sin alteraciones no aprobadas.
 - Todo asset debe tener `alt` significativo o ser decorativo (`alt=""`,
   `aria-hidden`).
+
+## 5. Registro de la pasada inicial (2026-12-15)
+
+### Google Stitch — referencias generadas
+
+- **Proyecto:** `SESGO-PERFUM-Editorial-UI-Pass`
+  (`projects/13321430817810094161`), privado, origen MCP.
+- **URL del proyecto:** `https://stitch.withgoogle.com/projects/13321430817810094161`
+- **Design system:** `assets/f78227f66b994466b9ca7b5de4006018` (paleta
+  negro/dorado/marfil, Fraunces + Manrope, grilla editorial).
+- **Pantallas desktop (1440 px de diseño, export 2560 px):**
+  - Home: `projects/13321430817810094161/screens/cb203a7783a64b57ad2726ccb3dd86df`
+    — “SESGO PERFUM — Landing Page Editorial”.
+  - Catálogo: `projects/13321430817810094161/screens/05d69e8dfd114dfdacd1a7f3e8c45da3`
+    — “SESGO PERFUM — Catálogo Editorial”.
+  - Ficha de producto: `projects/13321430817810094161/screens/fd6914c085b1440a9f063e5ad7882af5`
+    — “SESGO PERFUM — Detalle de Producto (Khamrah)”.
+- Stitch se usó solo como referencia de jerarquía, espaciado y composición; no
+  se pegó su HTML. La implementación se hizo con componentes propios y tokens
+  existentes.
+
+### Nano Banana 3 — estado del MCP
+
+- MCP local `@nanobanana/mcp` configurado con `NANOBANANA_MODEL=gemini-nano-banana-3`,
+  `GEMINI_API_KEY` y salida por defecto en
+  `~/.config/opencode/nanobanana-output`.
+- El GET de metadatos del modelo `gemini-nano-banana-3` responde 200 con la API
+  key cargada, pero la generación de un asset de prueba devolvió HTTP 429
+  `RESOURCE_EXHAUSTED` (`generate_content_free_tier_requests` límite 0; el
+  modelo es solo paid tier según la documentación de Google del 2026-12-08).
+- No se agregaron assets generados ni se cambió de modelo; el registro del
+  error está en `ERR-037` y la decisión pendiente en `Q-30`.
+
+### Cambios visuales aplicados
+
+- **Home (`src/app/page.tsx`):** placa del logo con doble marco y escuadras
+  doradas, paneles “Dos caminos” con borde, línea superior animada en
+  hover/focus y foco visible, y lista de familias con regla inferior y foco.
+- **Catálogo (`src/app/catalogo/page.tsx`, `src/components/catalog/product-card.tsx`):**
+  regla superior de sección antes de filtros/resultados; estados de foco en
+  tarjetas de producto (borde, título e imagen).
+- **Ficha (`src/app/perfumes/[slug]/page.tsx`, `src/components/catalog/product-purchase-panel.tsx`):**
+  metadatos en grilla editorial con etiquetas superiores y bordes; notas en
+  filas compactas con separadores; variantes como tarjetas con tamaño en serif
+  y disponibilidad, manteniendo `selected-price`, `selected-availability` y
+  `product-cta` para e2e/axe.
+- **Sin cambios:** copy de negocio, precios, stock, lógica de carrito,
+  intents, endpoints, esquema y JavaScript cliente nuevo.
+
+### Verificación de la iteración
+
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (62),
+  `pnpm test:integration` (49), `pnpm build`, `CI=1 pnpm test:e2e` (42),
+  `CI=1 pnpm test:a11y` (8), `pnpm test:lighthouse` (4 URLs; JS 167.2 / 169.8 /
+  170.7 / 167.2 KB) y `pnpm audit --prod --audit-level=high` pasan.
+- Capturas locales revisadas en desktop 1440 px y móvil 390 px para home,
+  catálogo y ficha antes de cerrar la iteración.
+
+### Próxima iteración
+
+1. Revisar FAQ, contacto, legales y panel admin con referencias Stitch si se
+   aprueba continuar la pasada visual.
+2. Con Q-30 resuelta (facturación Gemini API), generar assets de apoyo con Nano
+   Banana 3, optimizarlos a WebP/AVIF y revisarlos antes de commitear.
+3. Revisión visual final con el desarrollador y decisión sobre navegación activa
+   / hoja de filtros móvil si se prioriza.
