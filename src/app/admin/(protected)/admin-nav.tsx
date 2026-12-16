@@ -30,7 +30,7 @@ export function AdminNav() {
                 aria-current={active ? "page" : undefined}
                 className={
                   active
-                    ? "text-[0.62rem] font-medium tracking-[0.24em] text-gold uppercase"
+                    ? "relative text-[0.62rem] font-medium tracking-[0.24em] text-gold uppercase after:absolute after:-bottom-2 after:left-0 after:h-px after:w-full after:bg-gold"
                     : "text-[0.62rem] font-medium tracking-[0.24em] text-muted uppercase transition-colors hover:text-gold"
                 }
               >

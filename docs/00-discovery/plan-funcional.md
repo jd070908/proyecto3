@@ -177,10 +177,10 @@
 - **Herramientas indicadas:** Nano Banana 3 para generación/edición de imágenes
   y Google Stitch para exploración/prototipado de UI. Ver
   [ui-design-tools.md](../metodologia/ui-design-tools.md).
-- **Alcance restante:** revisar FAQ, contacto, legales y panel admin en una
-  próxima iteración; generar assets de apoyo (texturas/fondos/OG/placeholders)
-  con Nano Banana 3 cuando se habilite facturación, manteniendo Lighthouse, axe
-  y tests e2e en verde.
+- **Alcance restante:** UAT visual final en dispositivo móvil real y revisión
+  con el desarrollador; assets de apoyo con Nano Banana 3 quedan diferidos por
+  instrucción (usar Stitch, no Nano Banana), manteniendo Lighthouse, axe y
+  tests e2e en verde.
 - **Entregables:** referencias de Stitch/export registradas en
   `ui-design-tools.md`, componentes actualizados en `src/app/page.tsx`,
   `src/app/catalogo/page.tsx`, `src/app/perfumes/[slug]/page.tsx`,
@@ -201,6 +201,12 @@
   [requisitos-home-rediseno.md](requisitos-home-rediseno.md), feature en
   [ui-home-rediseno.md](../features/ui-home-rediseno.md) y pipeline de calidad
   de diseño (`pnpm test:design`) en [testing.md](../metodologia/testing.md).
+- **Tercera iteración (2026-12-15):** pulido editorial de FAQ, contacto,
+  legales y panel admin con Stitch (`SESGO-PERFUM-Pages-Polish`,
+  `projects/17678089877499417452`), sin usar Nano Banana por instrucción del
+  desarrollador; requisitos en
+  [requisitos-paginas-interiores.md](requisitos-paginas-interiores.md) y
+  feature en [ui-pages-polish.md](../features/ui-pages-polish.md).
 
 ## 3. Orden sugerido de trabajo
 

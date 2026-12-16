@@ -46,6 +46,7 @@
 | Sidebar categorías y rango de precios (RH-03) | `filters.test.ts` (rango, decimales, invertidos, URL) | `catalog.integration.test.ts` (rango inclusivo, variantes activas/stock) | `e2e/filters.spec.ts`, `e2e/home-redesign.spec.ts`, `e2e/design-quality.spec.ts` | foco, Escape, labels | JS budget vigilado |
 | Lista de deseos local (RH-05) | `wishlist/storage.test.ts` | — | `e2e/wishlist.spec.ts` (tarjetas, ficha, persistencia, drawer) | axe drawer | sin JS extra fuera del provider |
 | Pipeline de calidad de diseño (RH-10/11) | — | — | `e2e/design-quality.spec.ts` (`pnpm test:design`) | estilos, foco, movimiento | tokens, sombras, animaciones, metadatos |
+| Páginas interiores y panel (RP-01..05) | — | — | `e2e/faq.spec.ts`, `e2e/legal.spec.ts`, `e2e/admin.spec.ts`, `e2e/design-quality.spec.ts` | axe FAQ/legales/login + diseño móvil | Lighthouse FAQ; sin JS nuevo |
 
 ## 3. Unit tests
 
@@ -184,7 +185,9 @@ Flujos cubiertos hoy:
 14. Calidad de diseño (`pnpm test:design`): logo centrado desktop/móvil, sin
     overflow, hero/degradado/topografía, tokens/Fraunces/Manrope, sombras,
     radios rectos, ausencia de morados, animación de sidebar, cierre por Escape
-    con retorno de foco, `prefers-reduced-motion` y metadata/footer/JSON-LD.
+    con retorno de foco, `prefers-reduced-motion`, metadata/footer/JSON-LD,
+    páginas interiores en 390 px (FAQ/contacto/legal/login) y dashboard admin
+    (módulos rectos, sin sombras).
 15. Pendientes F6/F7: analytics configurada, CSP completa, ZAP y UAT/staging.
 
 ### 6.1 Pipeline de calidad de diseño (2026-12-15)
@@ -220,8 +223,10 @@ hero con degradado negro→marfil, topografía dorada, productos reales y sellos
 tokens/Fraunces/Manrope; tarjetas sin radios grandes ni `box-shadow`; ausencia
 de gradientes violetas; sidebar `dialog` oculta por defecto con animación
 0.22 s, cierre por Escape y foco devuelto; `prefers-reduced-motion` (topografía
-y drawers sin animación); metadatos, canonical, JSON-LD, footer y enlace
-`@a11y` complementario en `e2e/wishlist.spec.ts`.
+y drawers sin animación); metadatos, canonical, JSON-LD, footer; páginas
+interiores (FAQ, contacto, legal, login admin) sin overflow/cambios de
+tipografía/sombras; dashboard admin; y enlace `@a11y` complementario en
+`e2e/wishlist.spec.ts`.
 
 ## 7. Accesibilidad
 

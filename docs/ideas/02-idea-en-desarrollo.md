@@ -2,7 +2,7 @@
 
 - **Etapa:** 2 de 3 — mientras se construye
 - **Actualizado:** 2026-12-15
-- **Fase actual:** rediseño de home y experiencia de catálogo implementado (logo centrado, hero topográfico, búsqueda, sidebar de categorías/filtros oculta por defecto, rango de precios, wishlist local, recién llegados y marcas) con pipeline de tests de diseño; Nano Banana 3 sigue bloqueado por facturación paid tier (Q-30); F7 parcial
+- **Fase actual:** UI/UX rediseñada con Google Stitch: home/catálogo (logo centrado, hero topográfico, búsqueda, sidebar de filtros oculta, rango de precios, wishlist local, recién llegados, marcas) y páginas interiores + panel admin (FAQ, contacto, legales, login y dashboard); Nano Banana diferido por instrucción del desarrollador (Q-30); F7 parcial
 
 > Este archivo se actualiza en cada PR. Registra qué se hizo, qué se decidió,
 > qué se bloqueó y qué sigue. No reemplaza a los requisitos ni a los ADRs.
@@ -909,6 +909,66 @@
   componentes cliente nuevos con carga diferida.
 - Panel admin de métricas de intents (opcional), RF-39/Q-04, F4.1, Q-20/Q-22,
   F7 staging/ZAP/UAT/release.
+
+---
+
+### 2026-12-15 — Pulido editorial de FAQ, contacto, legales y panel admin
+
+**Hecho**
+
+- **Requisitos nuevos:** `docs/00-discovery/requisitos-paginas-interiores.md`
+  (`RP-01` a `RP-05`) y feature `docs/features/ui-pages-polish.md`.
+- **Google Stitch:** proyecto `SESGO-PERFUM-Pages-Polish`
+  (`projects/17678089877499417452`, design system
+  `assets/8c4c81ae8ed24a5ca6261a4a2227c6b4`) con 4 pantallas de referencia:
+  FAQ, contacto, legal y panel admin. **Nano Banana no se utilizó** por
+  instrucción explícita del desarrollador; Q-30 queda diferida.
+- **FAQ (`src/app/faq/page.tsx`):** layout 4/7 columnas en desktop, intro con
+  topografía sutil y bloque “¿Otra duda?”, acordeón con borde/fondo dorado en
+  abierto, signo + con rotación y transición; se mantienen `<details>`,
+  JSON-LD `FAQPage`, estados vacío/carga y CTA de WhatsApp.
+- **Contacto (`src/app/contacto/page.tsx`):** composición asimétrica 7/4,
+  titular grande, CTA principal, filete/microcopy y bloques Cobertura/Horario/
+  Pagos con topografía de fondo; sin inventar datos.
+- **Legales (`src/components/legal/legal-page.tsx`):** columna lateral con
+  título, intro, fecha y caja de dudas; secciones numeradas con títulos serif y
+  párrafos legibles; topografía sutil de fondo; contenido legal intacto.
+- **Admin (`src/app/admin/login/page.tsx`,
+  `src/app/admin/(protected)/layout.tsx`, `admin-nav.tsx`, `page.tsx`):**
+  login con topografía/filete dorado; header compacto con badge “Panel” y nav
+  activo subrayado; dashboard con tira de métricas serif, módulos con acento
+  dorado y nota de auditoría actualizada (se eliminó la referencia obsoleta a
+  F3/F4).
+- **Tests de diseño:** `e2e/design-quality.spec.ts` ampliado con identidad,
+  responsive 390 px y ausencia de sombras pesadas en FAQ/contacto/legal/login,
+  y verificación de radios/sombras/módulos del dashboard admin.
+
+**Decisiones**
+
+- Mantener los textos y datos reales de la base/legal existentes; los ejemplos
+  de copy generados por Stitch no se copiaron (no se inventaron envíos gratis,
+  datos fiscales, horarios ni respuestas legales).
+- No usar Nano Banana por instrucción del desarrollador; topografía y
+  decoración siguen siendo SVG/CSS propios y las fotos son las reales del
+  catálogo.
+
+**Verificación**
+
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (66),
+  `pnpm test:integration` (51), `pnpm build`, `CI=1 pnpm test:e2e` (58),
+  `CI=1 pnpm test:a11y` (9), `pnpm test:design` (8),
+  `pnpm test:lighthouse` (4 URLs; JS 173.6 / 179.2 / 177.5 / 173.6 KB) y
+  `pnpm audit --prod --audit-level=high` pasan.
+- Capturas locales revisadas para FAQ, contacto y legal en desktop 1440 px;
+  responsive validado en 390 px por `test:design`.
+
+**Pendientes**
+
+- UAT visual final con el desarrollador en dispositivo móvil real.
+- Q-30/Nano Banana diferido por instrucción; si se retoma, requiere facturación
+  paid tier.
+- Resto del plan: RF-39/Q-04, F4.1, Q-20/Q-22, panel admin de métricas de
+  intents (opcional), staging/ZAP/UAT/release.
 
 ---
 

@@ -221,6 +221,78 @@ test.describe("calidad de diseño y requisitos visuales", () => {
     expect(sidebarAnimation).toBe("none");
   });
 
+  test("FAQ, contacto, legales y login mantienen identidad editorial y responsive", async ({
+    page,
+  }) => {
+    const pages = [
+      { path: "/faq", heading: /Preguntas frecuentes/i },
+      { path: "/contacto", heading: /Hablemos de aroma/i },
+      { path: "/legal/privacidad", heading: /Política de privacidad/i },
+      { path: "/admin/login", heading: /Acceso\s*reservado/i },
+    ];
+
+    for (const item of pages) {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(item.path);
+      const heading = page.getByRole("heading", { level: 1 });
+      await expect(heading).toContainText(item.heading);
+
+      const styles = await page.evaluate(() => {
+        const h1 = document.querySelector("h1");
+        return {
+          headingFont: h1 ? window.getComputedStyle(h1).fontFamily : "",
+          bodyBackground: window.getComputedStyle(document.body).backgroundColor,
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+        };
+      });
+      expect(styles.headingFont).toContain("Fraunces");
+      expect(styles.bodyBackground).toBe("rgb(8, 8, 8)");
+      expect(styles.overflow).toBe(false);
+
+      const heavyShadow = await page.evaluate(() =>
+        Array.from(document.querySelectorAll("article, aside, form, summary")).some(
+          (element) => {
+            const shadow = window.getComputedStyle(element).boxShadow;
+            return Boolean(shadow && shadow !== "none");
+          },
+        ),
+      );
+      expect(heavyShadow).toBe(false);
+    }
+  });
+
+  test("el panel admin conserva la estética editorial en login y dashboard", async ({
+    page,
+  }) => {
+    await page.goto("/admin/login");
+    await expect(page.getByRole("heading", { name: /Acceso reservado/i })).toBeVisible();
+    await page.getByLabel("Email").fill("e2e-owner@sesgo.test");
+    await page.getByLabel("Contraseña").fill("e2e-password-12345");
+    await page.getByRole("button", { name: "Ingresar" }).click();
+
+    await expect(page).toHaveURL(/\/admin$/);
+    await expect(page.getByRole("heading", { name: /Hola,/i })).toBeVisible();
+    await expect(page.getByText("Módulos de gestión")).toBeVisible();
+    await expect(
+      page.locator('a[href="/admin/productos"]').filter({ hasText: "Gestionar" }),
+    ).toBeVisible();
+
+    const panelStyles = await page.evaluate(() => {
+      const cards = Array.from(document.querySelectorAll('a[href^="/admin/"]'));
+      const moduleCards = cards.filter((card) => card.textContent?.includes("Gestionar"));
+      return {
+        radiusMax: Math.max(
+          ...moduleCards.map((card) =>
+            Number.parseFloat(window.getComputedStyle(card).borderTopLeftRadius),
+          ),
+        ),
+        shadows: moduleCards.map((card) => window.getComputedStyle(card).boxShadow),
+      };
+    });
+    expect(panelStyles.radiusMax).toBeLessThanOrEqual(2);
+    expect(panelStyles.shadows.every((shadow) => shadow === "none")).toBe(true);
+  });
+
   test("metadatos, canonical, JSON-LD y footer permanecen íntegros", async ({ page }) => {
     await page.goto("/");
 

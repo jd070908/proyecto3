@@ -47,7 +47,7 @@
 | Q-20 | ¿Número de WhatsApp y horario de atención? | **Número demo confirmado:** `04249732967` → `584249732967` en `NEXT_PUBLIC_WHATSAPP_PHONE`. Horario: se verá más adelante. | Horario y confirmación del número definitivo antes del lanzamiento |
 | Q-22 | **Envíos**: ¿qué courier (MRW, Zoom, Tealca, otro), cobertura nacional, costo y retiro en tienda? | Nacional con courier; costo a cargo del cliente; retiro si hay local. | F5/F6 |
 | Q-28 | ¿Aceptás que las imágenes de placeholder sean negras/doradas y se reemplacen antes del lanzamiento? | Sí. | F3/F4 (placeholder en uso) |
-| Q-30 | **Facturación Gemini API para Nano Banana 3:** la API key actual responde HTTP 429 con cuota free tier 0 (el modelo `gemini-nano-banana-3` es solo paid tier). ¿Se habilita facturación en el proyecto de Google AI Studio? | Habilitar facturación para generar assets de apoyo; la UI puede avanzar sin imágenes generadas. | Assets con Nano Banana 3 |
+| Q-30 | **Facturación Gemini API para Nano Banana 3:** la API key actual responde HTTP 429 con cuota free tier 0 (el modelo `gemini-nano-banana-3` es solo paid tier). ¿Se habilita facturación en el proyecto de Google AI Studio? | Habilitar facturación para generar assets de apoyo; la UI puede avanzar sin imágenes generadas. **Diferida:** el desarrollador indicó el 2026-12-15 continuar con Google Stitch y no utilizar Nano Banana. | Assets con Nano Banana 3 (no bloquea la UI) |
 
 ## Implementado con la recomendación (pendiente de confirmación explícita)
 

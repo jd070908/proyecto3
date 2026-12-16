@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { HeroTopography } from "@/components/home/hero-topography";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -37,10 +38,10 @@ const whatsappUrl = buildWhatsAppUrl(
 
 function FaqLoading() {
   return (
-    <div role="status" aria-live="polite" className="mt-12 space-y-4">
+    <div role="status" aria-live="polite" className="space-y-4">
       <span className="sr-only">Cargando preguntas frecuentes…</span>
       {Array.from({ length: 5 }, (_, index) => (
-        <div key={index} aria-hidden className="h-16 border border-line bg-surface" />
+        <div key={index} aria-hidden className="h-20 border border-line bg-surface/40" />
       ))}
     </div>
   );
@@ -53,7 +54,7 @@ async function FaqContent() {
 
   if (faqs.length === 0) {
     return (
-      <div className="mt-12 border border-line bg-surface p-6 sm:p-8">
+      <div className="border border-line bg-surface/50 p-6 sm:p-8">
         <p className="text-sm leading-relaxed text-muted">
           Todavía no hay preguntas publicadas. Escríbenos por WhatsApp o desde la página
           de contacto y te respondemos personalmente.
@@ -74,29 +75,32 @@ async function FaqContent() {
   return (
     <>
       <JsonLd data={buildFaqPageJsonLd(faqs)} />
-      <div className="mt-12 border-t border-line">
+      <div className="border-t border-line">
         {faqs.map((faq) => (
-          <details key={faq.id} className="group border-b border-line">
-            <summary className="flex cursor-pointer list-none items-start justify-between gap-6 px-1 py-6">
-              <span>
+          <details
+            key={faq.id}
+            className="group border-b border-line transition-colors open:border-l-2 open:border-l-gold open:bg-surface/40"
+          >
+            <summary className="flex cursor-pointer list-none items-start justify-between gap-6 px-4 py-6 sm:px-6">
+              <span className="min-w-0">
                 {faq.category ? (
-                  <span className="mb-2 block text-[0.52rem] font-semibold tracking-[0.24em] text-gold uppercase">
+                  <span className="mb-3 block text-[0.52rem] font-semibold tracking-[0.24em] text-gold uppercase">
                     {faq.category}
                   </span>
                 ) : null}
-                <span className="font-display text-2xl leading-tight font-light text-ivory transition-colors group-open:text-gold">
+                <span className="block font-display text-xl leading-tight font-light text-ivory transition-colors group-open:text-gold sm:text-2xl">
                   {faq.question}
                 </span>
               </span>
               <span
                 aria-hidden
-                className="mt-1 text-xl leading-none text-gold transition-transform group-open:rotate-45"
+                className="mt-1 shrink-0 text-2xl leading-none font-light text-gold transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none"
               >
                 +
               </span>
             </summary>
-            <div className="px-1 pb-6">
-              <p className="max-w-3xl text-sm leading-relaxed text-muted sm:text-base">
+            <div className="px-4 pb-6 sm:px-6">
+              <p className="max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
                 {faq.answer}
               </p>
             </div>
@@ -109,29 +113,48 @@ async function FaqContent() {
 
 export default function FaqPage() {
   return (
-    <section className="border-b border-line">
-      <Container className="py-20 lg:py-28">
-        <p className="eyebrow">FAQ</p>
-        <h1 className="mt-8 max-w-4xl font-display text-[clamp(3rem,8vw,7rem)] leading-[0.9] font-light tracking-[-0.04em] text-ivory">
-          Preguntas frecuentes.
-        </h1>
-        <p className="mt-8 max-w-xl text-base leading-relaxed text-muted">
-          Respuestas sobre productos, pedidos, envíos y devoluciones. Si no encuentras lo
-          que buscas, escríbenos por WhatsApp.
-        </p>
-
-        <Suspense fallback={<FaqLoading />}>
-          <FaqContent />
-        </Suspense>
-
-        <div className="mt-12">
-          <ButtonLink
-            href={whatsappUrl ?? "/contacto"}
-            external={Boolean(whatsappUrl)}
-            variant="outline"
+    <section className="relative overflow-hidden border-b border-line">
+      <Container className="grid gap-12 py-16 lg:grid-cols-12 lg:gap-10 lg:py-24">
+        <div className="relative isolate lg:col-span-4">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -top-28 -left-40 -z-10 h-[30rem] w-[30rem] opacity-30"
           >
-            {whatsappUrl ? "Escribir por WhatsApp" : "Ir a contacto"}
-          </ButtonLink>
+            <HeroTopography className="hero-topography-animate h-full w-full" />
+          </div>
+
+          <p className="eyebrow">FAQ</p>
+          <h1 className="mt-8 max-w-xl font-display text-[clamp(2.8rem,6vw,5.5rem)] leading-[0.9] font-light tracking-[-0.04em] text-ivory">
+            Preguntas frecuentes.
+          </h1>
+          <p className="mt-8 max-w-md text-base leading-relaxed text-muted">
+            Respuestas sobre productos, pedidos, envíos y devoluciones. Si no encuentras
+            lo que buscas, escríbenos por WhatsApp.
+          </p>
+
+          <div className="editorial-rule mt-10 max-w-md" aria-hidden />
+
+          <div className="mt-8 max-w-md">
+            <h2 className="font-display text-2xl font-light text-ivory">¿Otra duda?</h2>
+            <p className="mt-3 text-sm leading-relaxed text-muted">
+              Nuestro equipo de asesoría olfativa atiende de forma directa y
+              personalizada.
+            </p>
+            <ButtonLink
+              href={whatsappUrl ?? "/contacto"}
+              external={Boolean(whatsappUrl)}
+              variant="outline"
+              className="mt-6"
+            >
+              {whatsappUrl ? "Escribir por WhatsApp" : "Ir a contacto"}
+            </ButtonLink>
+          </div>
+        </div>
+
+        <div className="lg:col-span-7 lg:col-start-6">
+          <Suspense fallback={<FaqLoading />}>
+            <FaqContent />
+          </Suspense>
         </div>
       </Container>
     </section>
