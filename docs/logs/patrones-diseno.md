@@ -108,6 +108,10 @@ inglés.
   devuelto al cerrar. No usar una sidebar fija que comprima el catálogo.
 - **Wishlist:** corazón discreto en tarjetas y botón con estado en ficha;
   drawer con estado vacío y sin datos personales.
+- **Páginas interiores editoriales:** FAQ/contacto/legales con grid asimétrico
+  12 columnas, lateral sticky con filete/topografía sutil y contenido a ancho
+  legible; acordeón `<details>` con borde dorado al abrir; panel admin con tira
+  de métricas serif y módulos de borde fino, sin sombras difusas.
 - **Grilla asimétrica:** el catálogo no es una grilla perfecta de 3 columnas
   iguales; alterna tamaños y deja respirar.
 - **Product card:** imagen, marca en versalitas, nombre en serif, tipo y familia

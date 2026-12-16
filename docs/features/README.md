@@ -14,6 +14,7 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | F7 — QA, rendimiento, operación y release | [f7-qa-release.md](f7-qa-release.md) | Parcial (Lighthouse CI, audit y runbooks listos; faltan staging, ZAP, UAT y release) |
 | Plan funcional de pendientes | [plan-funcional.md](../00-discovery/plan-funcional.md) | Planificación (F4.1, Q-17, RF-39/2FA, Q-12, admin, UI/UX) |
 | UI — Home, búsqueda, categorías, precios y wishlist | [ui-home-rediseno.md](ui-home-rediseno.md) | Implementado (2026-12-15); requisitos en [requisitos-home-rediseno.md](../00-discovery/requisitos-home-rediseno.md) |
+| UI — Páginas interiores y panel admin | [ui-pages-polish.md](ui-pages-polish.md) | Implementado (2026-12-15); requisitos en [requisitos-paginas-interiores.md](../00-discovery/requisitos-paginas-interiores.md) |
 
 ## Trazabilidad de requisitos
 
@@ -59,6 +60,7 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | RF-38 | Selección de variante en ficha y carrito | `e2e/product.spec.ts`, `e2e/cart.spec.ts` | ✅ |
 | RF-39 | Gestión de administradores | — | ⚪ Futuro (Could) |
 | RH-01 a RH-11 | Rediseño de home y experiencia de catálogo (`src/app/page.tsx`, header, sidebar, wishlist, búsqueda, rango de precios, recién llegados, marcas) | `filters.test.ts`, `catalog.integration.test.ts`, `wishlist/storage.test.ts`, `e2e/home-redesign.spec.ts`, `e2e/design-quality.spec.ts`, `e2e/wishlist.spec.ts`, `e2e/filters.spec.ts`, `e2e/search.spec.ts` | ✅ Implementado 2026-12-15 |
+| RP-01 a RP-05 | Pulido editorial de FAQ, contacto, legales, login y panel admin | `e2e/design-quality.spec.ts`, `e2e/faq.spec.ts`, `e2e/legal.spec.ts`, `e2e/admin.spec.ts` | ✅ Implementado 2026-12-15 |
 
 ## Seguridad transversal (2026-12-15)
 

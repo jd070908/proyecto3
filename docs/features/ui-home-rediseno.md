@@ -58,6 +58,10 @@ persistente sin cuentas.
 
 ## Riesgos y pendientes
 
+- **Actualización 2026-12-15:** la revisión visual de FAQ, contacto, legales y
+  panel admin se completó en [ui-pages-polish.md](ui-pages-polish.md); Nano
+  Banana queda diferido por instrucción del desarrollador (seguir con Stitch,
+  no usar Nano Banana).
 - **Q-30:** Nano Banana 3 sigue bloqueado por facturación paid tier; no se
   generaron assets de apoyo con IA en esta iteración.
 - **MCP en OpenCode:** las tools de esta sesión requieren reiniciar la app para

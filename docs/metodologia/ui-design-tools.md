@@ -209,3 +209,36 @@ necesario volver a modelar una pantalla completa en Stitch.
 - Si se habilita facturación, el siguiente uso recomendado es una textura sutil
   de papel/grano dorado para fondos y composiciones OG, revisada y optimizada a
   WebP antes de publicar.
+
+## 7. Tercera iteración — páginas interiores y panel admin (2026-12-15)
+
+- **Instrucción del desarrollador:** continuar con **Google Stitch** y **no
+  utilizar Nano Banana**. No se invocó ni configuró generación con Nano Banana
+  en esta iteración; Q-30 queda diferida.
+- **Requisitos:** `docs/00-discovery/requisitos-paginas-interiores.md`
+  (`RP-01` a `RP-05`); feature en
+  `docs/features/ui-pages-polish.md`.
+- **Proyecto Stitch:** `SESGO-PERFUM-Pages-Polish`
+  (`projects/17678089877499417452`), design system
+  `assets/8c4c81ae8ed24a5ca6261a4a2227c6b4`,
+  `https://stitch.withgoogle.com/projects/17678089877499417452`.
+- **Pantallas generadas y revisadas:**
+  - FAQ: `projects/17678089877499417452/screens/0eb1a6f549e54d9fbddd732643a25e62`
+    — “SESGO PERFUMERÍA — Preguntas Frecuentes”.
+  - Contacto: `projects/17678089877499417452/screens/34127ae373e34cfa8dc85fcfb8c441ad`
+    — “SESGO PERFUMERÍA — Contacto”.
+  - Legal: `projects/17678089877499417452/screens/8525818806134cbc816de7e0d95331a5`
+    — “SESGO PERFUMERÍA — Política de privacidad”.
+  - Panel admin: `projects/17678089877499417452/screens/4b17c4dcf7e3474b8b2a7a2c1ee0fb88`
+    — “SESGO PERFUMERÍA — Panel de Administración”.
+- **Revisión de calidad:** se mantuvieron tokens, Fraunces + Manrope, filetes
+  dorados, topografía SVG sutil, radios rectos y ausencia de sombras difusas.
+  El contenido legal/FAQ/pagos/horario proviene de la base y textos reales; no
+  se copiaron los textos de ejemplo generados por Stitch (por ejemplo, no se
+  inventaron “envío gratis”, “100% originales” en respuestas legales ni datos
+  societarios). Los paneles admin conservan permisos, auth y acciones
+  existentes. No fue necesario remodelar pantallas completas.
+- **Verificación:** `pnpm test:design` ampliado a 8 tests (incluye interior
+  pages en 390 px y login/dashboard admin); `CI=1 pnpm test:e2e` (58),
+  `CI=1 pnpm test:a11y` (9), Lighthouse 4 URLs con JS 173.6–179.2 KB.
+  Capturas locales revisadas para FAQ, contacto y legal en desktop 1440 px.
