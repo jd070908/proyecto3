@@ -37,42 +37,42 @@ export function ProductPurchasePanel({ variants }: ProductPurchasePanelProps) {
         <legend className="text-[0.58rem] font-semibold tracking-[0.26em] text-gold uppercase">
           Elige tu tamaño
         </legend>
-        <div className="mt-4 space-y-3">
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {variants.map((variant) => {
             const id = `${radioGroupName}-${variant.id}`;
             return (
               <label
                 key={variant.id}
                 htmlFor={id}
-                className="flex cursor-pointer items-center justify-between gap-4 border border-line px-4 py-3 transition-colors hover:border-gold/60 has-[:checked]:border-gold has-[:checked]:bg-gold/10"
+                className="grid cursor-pointer gap-2 border border-line p-4 transition-colors hover:border-gold/60 has-[:checked]:border-gold has-[:checked]:bg-gold/10"
               >
-                <span className="flex items-center gap-3">
-                  <input
-                    id={id}
-                    type="radio"
-                    name={radioGroupName}
-                    value={variant.id}
-                    checked={selectedId === variant.id}
-                    onChange={() => setSelectedId(variant.id)}
-                    className="size-4 accent-[#c6a15b]"
-                  />
-                  <span className="text-sm text-ivory">
-                    {formatSizeMl(variant.sizeMl)}
-                  </span>
-                </span>
-                <span className="text-right">
-                  <span className="block text-sm font-medium text-ivory">
-                    {formatUsd(variant.priceCents)}
+                <span className="flex items-start justify-between gap-3">
+                  <span className="flex items-center gap-2.5">
+                    <input
+                      id={id}
+                      type="radio"
+                      name={radioGroupName}
+                      value={variant.id}
+                      checked={selectedId === variant.id}
+                      onChange={() => setSelectedId(variant.id)}
+                      className="size-4 accent-[#c6a15b]"
+                    />
+                    <span className="font-display text-2xl leading-none font-light text-ivory">
+                      {formatSizeMl(variant.sizeMl)}
+                    </span>
                   </span>
                   <span
                     className={
                       variant.available
-                        ? "block text-[0.55rem] tracking-[0.18em] text-gold uppercase"
-                        : "block text-[0.55rem] tracking-[0.18em] text-muted uppercase"
+                        ? "pt-0.5 text-[0.55rem] tracking-[0.18em] text-gold uppercase"
+                        : "pt-0.5 text-[0.55rem] tracking-[0.18em] text-muted uppercase"
                     }
                   >
                     {variant.available ? "Disponible" : "Sin stock"}
                   </span>
+                </span>
+                <span className="pl-[1.625rem] text-sm text-muted">
+                  {formatUsd(variant.priceCents)}
                 </span>
               </label>
             );

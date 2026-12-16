@@ -157,26 +157,38 @@
 - **ZAP baseline y UAT:** contra staging cuando exista dominio/credenciales
   (procedimiento en `docs/operaciones/seguridad.md`).
 
-### 2.8 Pasada de UI/UX (cuando llegue el momento)
+### 2.8 Pasada de UI/UX
 
-- **Estado:** controles funcionales de filtros (Q-12) implementados con el
-  sistema de diseño existente; **rediseño visual/UX con Nano Banana 3 + Google
-  Stitch pendiente** de coordinar acceso/export y modelo exacto (Q-29). Avisar
-  al desarrollador antes de iniciar la pasada visual.
+- **Estado (2026-12-15):** **primera iteración visual implementada** con
+  referencias de Google Stitch (proyecto `SESGO-PERFUM-Editorial-UI-Pass`,
+  `projects/13321430817810094161`; pantallas desktop de home, catálogo y ficha
+  de producto). Los controles funcionales de filtros (Q-12) se mantienen.
+  Google Stitch quedó accesible por MCP remoto (`STITCH_API_KEY`) y el modelo
+  exacto de Nano Banana 3 quedó confirmado como `gemini-nano-banana-3`; la
+  generación de assets con Nano Banana 3 está **bloqueada por facturación**
+  (HTTP 429, cuota free tier 0; Q-30). No se agregaron imágenes generadas ni se
+  sustituyeron fotos reales.
+- **Cambios de la primera iteración:** home con placa de logo de doble marco,
+  escuadras doradas y paneles “Dos caminos” con borde/foco editorial, y lista
+  de familias con regla inferior; catálogo con regla superior de sección y
+  estados de foco en tarjetas; ficha con grilla editorial de metadatos, notas
+  en filas compactas y selector de variantes en tarjetas. Sin cambios de copy
+  de negocio, datos, lógica de carrito ni JavaScript cliente nuevo.
 - **Herramientas indicadas:** Nano Banana 3 para generación/edición de imágenes
   y Google Stitch para exploración/prototipado de UI. Ver
   [ui-design-tools.md](../metodologia/ui-design-tools.md).
-- **Alcance preliminar:** auditoría visual/responsive/accesibilidad de home,
-  catálogo, ficha, FAQ, contacto, legales y panel admin; coherencia con el logo
-  (negro/dorado/marfil, Fraunces + Manrope, editorial asimétrico); estados
-  vacío/carga/error; generar assets de apoyo (texturas/fondos/OG/placeholders)
-  sin sustituir fotos reales de producto por imágenes inventadas; mantener
-  Lighthouse, axe y tests e2e en verde.
-- **Entregables:** referencias de Stitch/export, assets locales optimizados en
-  `public/img/`, componentes actualizados y documentación de decisiones.
-- **Dependencias:** acceso/export de Google Stitch y confirmación del modelo
-  exacto de Nano Banana 3 `[POR CONFIRMAR]`; no hay integración automática de
-  Stitch en el entorno del agente.
+- **Alcance restante:** revisar FAQ, contacto, legales y panel admin en una
+  próxima iteración; generar assets de apoyo (texturas/fondos/OG/placeholders)
+  con Nano Banana 3 cuando se habilite facturación, manteniendo Lighthouse, axe
+  y tests e2e en verde.
+- **Entregables:** referencias de Stitch/export registradas en
+  `ui-design-tools.md`, componentes actualizados en `src/app/page.tsx`,
+  `src/app/catalogo/page.tsx`, `src/app/perfumes/[slug]/page.tsx`,
+  `src/components/catalog/product-card.tsx` y
+  `src/components/catalog/product-purchase-panel.tsx`, y documentación de
+  decisiones.
+- **Dependencias:** facturación de Gemini API para generar assets con Nano
+  Banana 3 (Q-30); el resto de la UI puede avanzar sin imágenes generadas.
 
 ## 3. Orden sugerido de trabajo
 
@@ -190,19 +202,24 @@
 3. **Funciones backend sin UI pendientes:** paginación/búsqueda admin en
    queries; contratos listos para F4.1; panel admin de métricas de intents si
    se decide.
-4. **UI/UX:** coordinar acceso/export de Google Stitch y modelo exacto de Nano
-   Banana 3 (Q-29) para la pasada visual/assets; implementar uploader F4.1,
-   panel de usuarios u otras pantallas cuando se aprueben, manteniendo
-   presupuestos de rendimiento y accesibilidad.
+4. **UI/UX:** Stitch ya está accesible y la primera iteración visual está
+   implementada (home, catálogo y ficha); continuar con FAQ, contacto, legales
+   y panel admin, y generar assets de apoyo con Nano Banana 3 cuando se
+   habilite facturación (Q-30). Implementar uploader F4.1, panel de usuarios u
+   otras pantallas cuando se aprueben, manteniendo presupuestos de rendimiento y
+   accesibilidad.
 5. **F7 release:** staging, ZAP, UAT, backup/restore y merge a `main` con tag
    `v1.0.0` cuando dominio/credenciales estén disponibles.
 
 ## 4. Decisiones abiertas específicas de este plan
 
-- **Q-29 (nueva):** acceso/export de Google Stitch y modelo exacto de Nano
-  Banana 3 para el trabajo de UI. Al iniciar UI se implementaron los controles
-  funcionales de filtros sin rediseño visual; queda pendiente coordinar
-  acceso/export y modelo para la pasada visual/assets.
+- **Q-29 (resuelta 2026-12-15):** acceso a Google Stitch vía MCP remoto con
+  `STITCH_API_KEY` y modelo exacto de Nano Banana 3 = `gemini-nano-banana-3`
+  (MCP local `@nanobanana/mcp`). Proyecto Stitch
+  `SESGO-PERFUM-Editorial-UI-Pass` creado con 3 referencias desktop.
+- **Q-30 (nueva):** Nano Banana 3 es solo paid tier; la API key actual responde
+  429 con cuota free tier 0. Queda pendiente habilitar facturación o diferir
+  assets generados.
 - **F4.1:** confirmar si se permite agregar `sharp` para re-encode o si se
   resuelve con transformación del proveedor; confirmar `UPLOADTHING_TOKEN` y
   fotos reales.

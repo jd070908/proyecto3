@@ -2,7 +2,7 @@
 
 - **Etapa:** 2 de 3 — mientras se construye
 - **Actualizado:** 2026-12-15
-- **Fase actual:** Q-12/Q-17 implementados (controles funcionales de frontend sin rediseño visual); F7 parcial; UI visual con Nano Banana 3 + Google Stitch pendiente (Q-29)
+- **Fase actual:** primera iteración visual editorial con referencias de Google Stitch implementada (home, catálogo y ficha); Nano Banana 3 bloqueado por facturación paid tier (Q-30); F7 parcial
 
 > Este archivo se actualiza en cada PR. Registra qué se hizo, qué se decidió,
 > qué se bloqueó y qué sigue. No reemplaza a los requisitos ni a los ADRs.
@@ -743,6 +743,77 @@
 - Q-29: coordinar acceso/export de Google Stitch y modelo exacto de Nano
   Banana 3 para la pasada visual de UI; los controles de filtros funcionales
   usan el diseño existente.
+- Panel admin de métricas de intents (opcional), RF-39/Q-04, F4.1, Q-20/Q-22,
+  F7 staging/ZAP/UAT/release.
+
+---
+
+### 2026-12-15 — Pasada visual editorial inicial con Google Stitch
+
+**Hecho**
+
+- **Google Stitch (MCP remoto):** con `STITCH_API_KEY` se creó el proyecto
+  privado `SESGO-PERFUM-Editorial-UI-Pass`
+  (`projects/13321430817810094161`,
+  `https://stitch.withgoogle.com/projects/13321430817810094161`), design system
+  `assets/f78227f66b994466b9ca7b5de4006018` y 3 pantallas desktop de referencia
+  (home, catálogo y ficha de Khamrah). Los IDs de pantalla y el detalle quedaron
+  en `docs/metodologia/ui-design-tools.md`. Stitch se usó como referencia; no se
+  pegó su HTML.
+- **Home (`src/app/page.tsx`):** placa del logo con doble marco y escuadras
+  doradas; paneles “Dos caminos” con borde, línea superior animada en
+  hover/focus, borde dorado y foco visible; lista de familias con regla
+  inferior y estados de foco.
+- **Catálogo (`src/app/catalogo/page.tsx`,
+  `src/components/catalog/product-card.tsx`):** regla superior de sección antes
+  de filtros/resultados y estados de foco en tarjetas (borde, título e imagen).
+- **Ficha (`src/app/perfumes/[slug]/page.tsx`,
+  `src/components/catalog/product-purchase-panel.tsx`):** metadatos en grilla
+  editorial con etiquetas superiores y bordes; notas en filas compactas con
+  separadores; variantes en tarjetas con tamaño en serif, precio y
+  disponibilidad, conservando `selected-price`, `selected-availability` y
+  `product-cta` para e2e/axe.
+- **Sin cambios:** copy de negocio, precios, stock, carrito, intents,
+  endpoints, esquema, dependencias ni JavaScript cliente nuevo.
+- **Nano Banana 3:** MCP local `@nanobanana/mcp` configurado con
+  `NANOBANANA_MODEL=gemini-nano-banana-3`; el GET del modelo responde 200, pero
+  la generación de un asset de prueba devolvió HTTP 429 por cuota free tier 0
+  (modelo solo paid tier). No se agregaron imágenes generadas ni se sustituyó
+  el modelo; se registró ERR-037 y Q-30.
+
+**Decisiones**
+
+- Mantener la dirección editorial existente y aplicar solo refinamientos de
+  Stitch compatibles con los tokens, la accesibilidad y el presupuesto JS.
+- No agregar assets generados con IA hasta que el desarrollador habilite
+  facturación (Q-30); no usar imágenes generadas para simular productos reales.
+- Mantener el checkout por carrito existente en la ficha; no se agregó un botón
+  directo de WhatsApp ni lógica nueva de pedido.
+
+**Errores y bloqueos**
+
+- ERR-037: Nano Banana 3 devuelve 429 en free tier; requiere paid tier.
+- ERR-038: `opencode mcp list` mostraba “connected” con variables dummy; no
+  prueba autenticación real de las tools. Las claves de usuario requieren
+  reiniciar el proceso de OpenCode para heredarse en los MCP.
+- Q-30: habilitar facturación de Gemini API para generar assets de apoyo.
+
+**Verificación**
+
+- `pnpm format`, `pnpm format:check`, `pnpm lint`, `pnpm typecheck`,
+  `pnpm test` (62), `pnpm test:integration` (49), `pnpm build`,
+  `CI=1 pnpm test:e2e` (42), `CI=1 pnpm test:a11y` (8),
+  `pnpm test:lighthouse` (4 URLs; JS 167.2 / 169.8 / 170.7 / 167.2 KB) y
+  `pnpm audit --prod --audit-level=high` pasan.
+- Capturas locales revisadas en desktop 1440 px y móvil 390 px para home,
+  catálogo y ficha.
+
+**Pendientes**
+
+- Q-30: facturación Gemini API para assets con Nano Banana 3; decidir si se
+  generan texturas/fondos de apoyo o si se deja la UI sin imágenes generadas.
+- Próxima iteración visual: revisar FAQ, contacto, legales y panel admin;
+  evaluar navegación activa y hoja de filtros móvil con el desarrollador.
 - Panel admin de métricas de intents (opcional), RF-39/Q-04, F4.1, Q-20/Q-22,
   F7 staging/ZAP/UAT/release.
 

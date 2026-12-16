@@ -31,6 +31,7 @@
 | Q-21 | **Pagos**: ¿cómo cobra el negocio? | **Pago Móvil, Binance y Divisa** (de momento). Los datos para pagar y la tasa aplicable, si corresponde, se confirman por WhatsApp; no se publican credenciales ni una tasa fija. | FAQ, contacto, carrito, términos |
 | Q-23 | **Impuestos/facturación**: ¿se emite factura? ¿IVA? | **No se requieren datos fiscales/facturación** para esta etapa (decisión del desarrollador). | F6 desbloqueada |
 | Q-27 | **Datos del negocio para SEO local**. | **No se usará `LocalBusiness` ni datos fiscales.** El SEO local queda limitado a `Organization` con los datos públicos disponibles (nombre, URL, WhatsApp demo). Ciudad, redes y horario quedan opcionales. | F6 sin bloqueo |
+| Q-29 | **Herramientas UI:** ¿cómo se accede/exporta Google Stitch y qué modelo exacto corresponde a “Nano Banana 3”? | **Acceso y modelo confirmados (2026-12-15):** Google Stitch vía MCP remoto `https://stitch.googleapis.com/mcp` con `STITCH_API_KEY`; proyecto `SESGO-PERFUM-Editorial-UI-Pass` (`projects/13321430817810094161`) con 3 pantallas de referencia. Nano Banana 3 corresponde al modelo Gemini `gemini-nano-banana-3`, configurado en el MCP local `@nanobanana/mcp`. La generación de assets requiere habilitar facturación (ver Q-30). | UI/UX y assets |
 
 ## Pendientes
 
@@ -46,7 +47,7 @@
 | Q-20 | ¿Número de WhatsApp y horario de atención? | **Número demo confirmado:** `04249732967` → `584249732967` en `NEXT_PUBLIC_WHATSAPP_PHONE`. Horario: se verá más adelante. | Horario y confirmación del número definitivo antes del lanzamiento |
 | Q-22 | **Envíos**: ¿qué courier (MRW, Zoom, Tealca, otro), cobertura nacional, costo y retiro en tienda? | Nacional con courier; costo a cargo del cliente; retiro si hay local. | F5/F6 |
 | Q-28 | ¿Aceptás que las imágenes de placeholder sean negras/doradas y se reemplacen antes del lanzamiento? | Sí. | F3/F4 (placeholder en uso) |
-| Q-29 | **Herramientas UI:** ¿cómo se accede/exporta Google Stitch y qué modelo exacto corresponde a “Nano Banana 3”? | **Coordinación al iniciar UI:** sin acceso/export automático a Stitch en el entorno; los controles funcionales actuales mantienen el sistema de diseño existente. Confirmar acceso/export y modelo para la pasada visual. | UI/UX visual y assets |
+| Q-30 | **Facturación Gemini API para Nano Banana 3:** la API key actual responde HTTP 429 con cuota free tier 0 (el modelo `gemini-nano-banana-3` es solo paid tier). ¿Se habilita facturación en el proyecto de Google AI Studio? | Habilitar facturación para generar assets de apoyo; la UI puede avanzar sin imágenes generadas. | Assets con Nano Banana 3 |
 
 ## Implementado con la recomendación (pendiente de confirmación explícita)
 

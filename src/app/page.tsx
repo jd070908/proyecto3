@@ -140,16 +140,18 @@ export default function HomePage() {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="relative mx-auto aspect-square w-full max-w-[30rem] border border-line p-4 sm:p-6">
-              <div className="relative h-full w-full overflow-hidden bg-ink-soft">
-                <Image
-                  src="/img/brand/sesgo-logo.jpg"
-                  alt="Logo de SESGO PERFUM, perfumería árabe y de diseñador"
-                  fill
-                  preload
-                  sizes="(min-width: 1024px) 40vw, 90vw"
-                  className="object-cover"
-                />
+            <div className="relative mx-auto aspect-square w-full max-w-[30rem] border border-line p-3 sm:p-5">
+              <div className="relative h-full w-full border border-gold/25 p-3 sm:p-5">
+                <div className="relative h-full w-full overflow-hidden bg-ink-soft">
+                  <Image
+                    src="/img/brand/sesgo-logo.jpg"
+                    alt="Logo de SESGO PERFUM, perfumería árabe y de diseñador"
+                    fill
+                    preload
+                    sizes="(min-width: 1024px) 40vw, 90vw"
+                    className="object-cover"
+                  />
+                </div>
               </div>
 
               <span
@@ -161,7 +163,11 @@ export default function HomePage() {
 
               <span
                 aria-hidden
-                className="absolute -right-3 -bottom-3 hidden size-16 border-r border-b border-gold/60 sm:block"
+                className="absolute -top-2 -right-2 hidden size-12 border-t border-r border-gold/60 sm:block"
+              />
+              <span
+                aria-hidden
+                className="absolute -bottom-2 -left-2 hidden size-12 border-b border-l border-gold/60 sm:block"
               />
             </div>
           </div>
@@ -223,19 +229,23 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="mt-12 grid gap-px bg-line md:grid-cols-2">
+          <div className="mt-12 grid gap-4 md:grid-cols-2">
             {paths.map((path) => (
               <Link
                 key={path.index}
                 href={path.href}
-                className="group relative flex min-h-[22rem] flex-col justify-between bg-ink p-8 transition-colors duration-300 hover:bg-surface sm:p-10"
+                className="group relative flex min-h-[22rem] flex-col justify-between overflow-hidden border border-line bg-surface/60 p-8 transition-colors duration-300 hover:border-gold/50 hover:bg-surface focus-visible:border-gold/50 focus-visible:bg-surface sm:p-10"
               >
+                <span
+                  aria-hidden
+                  className="absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-gold transition-transform duration-300 group-hover:scale-x-100 group-focus-visible:scale-x-100"
+                />
                 <span className="font-display text-5xl font-light text-gold/70">
                   {path.index}
                 </span>
 
                 <div>
-                  <h3 className="font-display text-3xl font-light text-ivory">
+                  <h3 className="font-display text-3xl font-light text-ivory transition-colors group-hover:text-gold group-focus-visible:text-gold">
                     {path.title}
                   </h3>
                   <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
@@ -245,7 +255,7 @@ export default function HomePage() {
                     Explorar
                     <span
                       aria-hidden
-                      className="h-px w-8 bg-gold transition-all duration-300 group-hover:w-12"
+                      className="h-px w-8 bg-gold transition-all duration-300 group-hover:w-12 group-focus-visible:w-12"
                     />
                   </span>
                 </div>
@@ -271,7 +281,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <ol className="lg:col-span-8">
+          <ol className="border-b border-line lg:col-span-8">
             {families.map((family) => (
               <li key={family.index}>
                 <Link
@@ -281,7 +291,7 @@ export default function HomePage() {
                   <span className="text-[0.55rem] font-semibold tracking-[0.3em] text-gold uppercase">
                     {family.index}
                   </span>
-                  <span className="font-display text-2xl font-light text-ivory transition-colors group-hover:text-gold sm:text-3xl">
+                  <span className="font-display text-2xl font-light text-ivory transition-colors group-hover:text-gold group-focus-visible:text-gold sm:text-3xl">
                     {family.name}
                   </span>
                   <span className="ml-auto hidden text-right text-xs text-muted sm:block">
@@ -289,7 +299,7 @@ export default function HomePage() {
                   </span>
                   <span
                     aria-hidden
-                    className="text-gold transition-transform duration-300 group-hover:translate-x-1"
+                    className="text-gold transition-transform duration-300 group-hover:translate-x-1 group-focus-visible:translate-x-1"
                   >
                     →
                   </span>

@@ -93,13 +93,18 @@ function NotesList({ title, notes }: { title: string; notes: string[] }) {
   }
 
   return (
-    <div className="border-t border-line pt-5">
+    <div className="grid gap-2 border-t border-line py-4 sm:grid-cols-[10rem_1fr] sm:gap-6">
       <h2 className="text-[0.58rem] font-semibold tracking-[0.26em] text-gold uppercase">
         {title}
       </h2>
-      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-ivory/90">
-        {notes.map((note) => (
-          <li key={note}>{note}</li>
+      <ul className="flex flex-wrap gap-x-3 gap-y-1.5 text-sm text-ivory/90">
+        {notes.map((note, index) => (
+          <li key={note} className="flex items-center gap-3">
+            {note}
+            {index < notes.length - 1 ? (
+              <span aria-hidden className="size-1 rounded-full bg-gold/50" />
+            ) : null}
+          </li>
         ))}
       </ul>
     </div>
@@ -175,14 +180,20 @@ async function ProductDetail({ params }: ProductPageProps) {
                 {product.name}
               </h1>
 
-              <dl className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-xs text-muted">
-                <div className="flex items-center gap-2">
-                  <dt className="text-muted">Tipo</dt>
-                  <dd className="text-ivory/90">{productTypeLabels[product.type]}</dd>
+              <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-3 border-y border-line py-4 sm:grid-cols-4">
+                <div>
+                  <dt className="text-[0.52rem] font-semibold tracking-[0.24em] text-muted uppercase">
+                    Tipo
+                  </dt>
+                  <dd className="mt-1 text-sm text-ivory/90">
+                    {productTypeLabels[product.type]}
+                  </dd>
                 </div>
-                <div className="flex items-center gap-2">
-                  <dt className="text-muted">Familia</dt>
-                  <dd>
+                <div>
+                  <dt className="text-[0.52rem] font-semibold tracking-[0.24em] text-muted uppercase">
+                    Familia
+                  </dt>
+                  <dd className="mt-1 text-sm">
                     <Link
                       href={`/catalogo?familia=${product.familySlug}`}
                       className="text-ivory/90 underline-offset-4 transition-colors hover:text-gold hover:underline"
@@ -192,15 +203,21 @@ async function ProductDetail({ params }: ProductPageProps) {
                   </dd>
                 </div>
                 {product.gender ? (
-                  <div className="flex items-center gap-2">
-                    <dt className="text-muted">Género</dt>
-                    <dd className="text-ivory/90">{genderLabels[product.gender]}</dd>
+                  <div>
+                    <dt className="text-[0.52rem] font-semibold tracking-[0.24em] text-muted uppercase">
+                      Género
+                    </dt>
+                    <dd className="mt-1 text-sm text-ivory/90">
+                      {genderLabels[product.gender]}
+                    </dd>
                   </div>
                 ) : null}
                 {product.concentration ? (
-                  <div className="flex items-center gap-2">
-                    <dt className="text-muted">Concentración</dt>
-                    <dd className="text-ivory/90">
+                  <div>
+                    <dt className="text-[0.52rem] font-semibold tracking-[0.24em] text-muted uppercase">
+                      Concentración
+                    </dt>
+                    <dd className="mt-1 text-sm text-ivory/90">
                       {concentrationLabels[product.concentration]}
                     </dd>
                   </div>
@@ -213,7 +230,7 @@ async function ProductDetail({ params }: ProductPageProps) {
                 </p>
               ) : null}
 
-              <div className="mt-8 space-y-5">
+              <div className="mt-8 border-b border-line">
                 <NotesList title="Notas de salida" notes={product.notesTop} />
                 <NotesList title="Notas de corazón" notes={product.notesHeart} />
                 <NotesList title="Notas de fondo" notes={product.notesBase} />

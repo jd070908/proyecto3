@@ -67,7 +67,7 @@ async function CatalogContent({
   const filtered = hasActiveFilters(filters);
 
   return (
-    <div className="mt-10 grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start">
+    <div className="mt-12 grid gap-8 border-t border-line pt-8 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start">
       <aside className="lg:sticky lg:top-28">
         <CatalogFilters
           key={buildCatalogHref(filters)}
@@ -125,7 +125,7 @@ export default function CatalogPage({ searchParams }: CatalogPageProps) {
 
         <Suspense
           fallback={
-            <div className="mt-10">
+            <div className="mt-12 border-t border-line pt-8">
               <CatalogLoadingState />
             </div>
           }
