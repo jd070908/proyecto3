@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { ProductGallery } from "@/components/catalog/product-gallery";
 import { ProductPurchasePanel } from "@/components/catalog/product-purchase-panel";
+import { PerfumeUnfold } from "@/components/product/perfume-unfold";
 import { JsonLd } from "@/components/seo/json-ld";
 import { WishlistToggle } from "@/components/wishlist/wishlist-toggle";
 import { Container } from "@/components/ui/container";
@@ -271,6 +272,8 @@ async function ProductDetail({ params }: ProductPageProps) {
           </div>
         </Container>
       </section>
+
+      <PerfumeUnfold product={product} />
     </>
   );
 }

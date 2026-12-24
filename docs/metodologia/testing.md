@@ -47,6 +47,7 @@
 | Lista de deseos local (RH-05) | `wishlist/storage.test.ts` | — | `e2e/wishlist.spec.ts` (tarjetas, ficha, persistencia, drawer) | axe drawer | sin JS extra fuera del provider |
 | Pipeline de calidad de diseño (RH-10/11) | — | — | `e2e/design-quality.spec.ts` (`pnpm test:design`) | estilos, foco, movimiento | tokens, sombras, animaciones, metadatos |
 | Páginas interiores y panel (RP-01..05) | — | — | `e2e/faq.spec.ts`, `e2e/legal.spec.ts`, `e2e/admin.spec.ts`, `e2e/design-quality.spec.ts` | axe FAQ/legales/login + diseño móvil | Lighthouse FAQ; sin JS nuevo |
+| Hero de productos, tipografía, marcas, nav activa y 3D (HM-01..09) | — | `listFeaturedCatalogProducts` (`catalog.integration.test.ts`: publicados, orden, límite, borradores) | `e2e/home.spec.ts`, `e2e/home-redesign.spec.ts`, `e2e/design-quality.spec.ts` (hero, logos, icono WhatsApp, nav activa, despliegue 3D), `e2e/product.spec.ts` | axe home/ficha; iconos con nombre accesible; 3D con foco | Lighthouse 4 URLs (JS ≤ 180 KB), LCP/CLS/TBT |
 
 ## 3. Unit tests
 
@@ -107,7 +108,8 @@ Se usa **Testing Library** con consultas por rol/texto, no por clases CSS.
   marca, paginación 12 en 12 sin duplicados, recientes por `publishedAt` DESC,
   rango de precios inclusivo sobre variantes activas, conteo de disponibles por
   marca (excluye borradores, sin stock e inactivas), detalle sin stock exacto,
-  opciones de filtros y entradas de sitemap.
+  destacados publicados ordenados por `publishedAt` con límite, opciones de
+  filtros y entradas de sitemap.
 - Carrito: precios recalculados desde DB, publicación/activo/precio > 0, stock
   cero y cantidad mayor al stock sin revelar cantidad exacta, variante
   inexistente, número inválido bloquea checkout y mensaje/URL canónicos.
@@ -137,8 +139,10 @@ Configuración:
   `GET /api/catalog/filters` al abrir.
 - Los tests de catálogo/filtros/búsqueda/ficha crean su propia marca, familia y
   productos publicados/borradores con sufijos únicos mediante
-  `e2e/helpers/catalog-fixtures.ts` y limpian al finalizar; no dependen del
-  seed porque CI no lo ejecuta.
+  `e2e/helpers/catalog-fixtures.ts` y limpian al finalizar. En CI el job e2e
+  ejecuta `pnpm db:seed` antes del build para que la home cacheada tenga
+  destacados, recientes y marcas; los fixtures siguen siendo independientes del
+  seed.
 - `e2e/seo.spec.ts` y `e2e/admin-crud.spec.ts` usan el admin real para publicar
   o archivar y verifican el efecto en `/catalogo`, `/perfumes/[slug]` y
   `/sitemap.xml`, incluyendo invalidación de caché.
@@ -183,11 +187,14 @@ Flujos cubiertos hoy:
 13. Lista de deseos: agregar desde tarjeta/ficha, persistencia, drawer, quitar,
     vaciar y axe del drawer.
 14. Calidad de diseño (`pnpm test:design`): logo centrado desktop/móvil, sin
-    overflow, hero/degradado/topografía, tokens/Fraunces/Manrope, sombras,
-    radios rectos, ausencia de morados, animación de sidebar, cierre por Escape
-    con retorno de foco, `prefers-reduced-motion`, metadata/footer/JSON-LD,
-    páginas interiores en 390 px (FAQ/contacto/legal/login) y dashboard admin
-    (módulos rectos, sin sombras).
+    overflow, hero/degradado/topografía, hero de productos con rotación y
+    controles, logos de marca cargados, WhatsApp como icono accesible, nav
+    activa con barra animada, despliegue 3D con specs y giro al hover,
+    tokens/Bodoni Moda/DM Sans, sombras, radios rectos, ausencia de morados,
+    animación de sidebar, cierre por Escape con retorno de foco,
+    `prefers-reduced-motion`, metadata/footer/JSON-LD, páginas interiores en
+    390 px (FAQ/contacto/legal/login) y dashboard admin (módulos rectos, sin
+    sombras).
 15. Pendientes F6/F7: analytics configurada, CSP completa, ZAP y UAT/staging.
 
 ### 6.1 Pipeline de calidad de diseño (2026-12-15)
@@ -220,13 +227,16 @@ Cada iteración visual sigue este ciclo antes de considerarse terminada:
 `pnpm test:design` ejecuta `e2e/design-quality.spec.ts` y cubre: logo centrado
 y acciones del header en desktop/móvil sin overflow; 3 rayas del trigger;
 hero con degradado negro→marfil, topografía dorada, productos reales y sellos;
-tokens/Fraunces/Manrope; tarjetas sin radios grandes ni `box-shadow`; ausencia
-de gradientes violetas; sidebar `dialog` oculta por defecto con animación
-0.22 s, cierre por Escape y foco devuelto; `prefers-reduced-motion` (topografía
-y drawers sin animación); metadatos, canonical, JSON-LD, footer; páginas
-interiores (FAQ, contacto, legal, login admin) sin overflow/cambios de
-tipografía/sombras; dashboard admin; y enlace `@a11y` complementario en
-`e2e/wishlist.spec.ts`.
+hero de productos con rotación, marca de agua y controles; logos de marca
+cargados con `alt`; WhatsApp como icono accesible sin texto visible; barra
+activa animada en la navegación; despliegue 3D con especificaciones y giro;
+tokens/Bodoni Moda/DM Sans; tarjetas sin radios grandes ni `box-shadow`;
+ausencia de gradientes violetas; sidebar `dialog` oculta por defecto con
+animación 0.22 s, cierre por Escape y foco devuelto; `prefers-reduced-motion`
+(topografía y drawers sin animación); metadatos, canonical, JSON-LD, footer;
+páginas interiores (FAQ, contacto, legal, login admin) sin
+overflow/cambios de tipografía/sombras; dashboard admin; y enlace `@a11y`
+complementario en `e2e/wishlist.spec.ts`.
 
 ## 7. Accesibilidad
 
@@ -251,11 +261,13 @@ Presupuestos en Lighthouse CI (móvil, 4G simulada, `pnpm test:lighthouse`):
 | Accesibilidad / Best practices / SEO | — | score ≥ 0.95 / 0.9 / 0.9 |
 
 Se prueba home, catálogo, ficha y FAQ. La ficha es la más exigente (imagen LCP).
-Mediciones locales recientes (rediseño de home, 2026-12-15): performance
-100/99/100/100; LCP 0.93 / 2.24 / 1.43 / 0.91 s; CLS 0; TBT 25.5 / 34.5 / 12.5 /
-17 ms; JS 173.6 / 179.2 / 177.5 / 173.6 KB. El presupuesto de JS queda cerca
-del límite en `/catalogo`: cualquier componente cliente nuevo debe dividirse o
-justificarse. En Windows local puede usarse el Chromium headless de Playwright
+Mediciones locales recientes (hero de productos, 2026-12-24): performance
+97/98/100/100; LCP 2.63 / 2.43 / 1.58 / 0.91 s; CLS 0; TBT 19 / 22 / 4 / 45 ms;
+JS 175.9 / 179.1 / 177.4 / 173.6 KB. El presupuesto de JS queda cerca del
+límite en `/catalogo`: cualquier componente cliente nuevo debe dividirse o
+justificarse; los overlays ocultos se importan al abrirse
+(`CategorySidebarMount`) y Umami usa `<script defer>` nativo en lugar de
+`next/script`. En Windows local puede usarse el Chromium headless de Playwright
 vía `CHROME_PATH`; en CI el job `lighthouse` lo resuelve automáticamente. El
 script `scripts/check-lighthouse-budgets.mjs` falla si el JS transferido supera
 180 KB.
@@ -293,8 +305,9 @@ e2e:
 1. install
 2. playwright install chromium
 3. db:migrate
-4. build
-5. test:e2e (arranca pnpm start)
+4. db:seed (datos para la home cacheada)
+5. build
+6. test:e2e (arranca pnpm start)
 
 lighthouse:
 1. install + playwright install chromium

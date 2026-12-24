@@ -82,6 +82,14 @@ Postgres real.
 | Home con datos cacheados | `getCachedRecentCatalogProducts` y `getCachedBrandCatalogSummaries` con `cacheTag("catalog")` | Recién llegados y marcas vigentes tras mutaciones admin sin volver dinámica toda la home |
 | Pipeline de calidad de diseño | Requisitos `RH-*` + Stitch + rúbrica + `pnpm test:design` + gates completos | Evita diseños genéricos/copias y cuantifica hero, header, footer, metadatos, animaciones, sombras y JS |
 | Navegación estática fuera de env | `src/lib/navigation.ts` sin Zod; `siteConfig` lo compone en servidor | Evita arrastrar `env.ts`/Zod al bundle cliente y respeta el presupuesto de JS |
+| Hero de productos destacados | `HeroProductStage` cliente con datos de `getCachedFeaturedCatalogProducts` (fallback recientes), crossfade de fondos, controles accesibles y pausa hover/focus | Vitrina con fotos reales sin inventar contenido; rotación automática solo sin `prefers-reduced-motion` |
+| Tipografía Bodoni Moda + DM Sans | `next/font` en `layout.tsx`, variables `--font-bodoni`/`--font-dm-sans` | Reemplazo tipográfico global con contraste editorial y fallback de sistema |
+| WhatsApp como icono accesible | `WhatsAppLink` + `WhatsAppIcon` con `aria-label`, `title` y `size-*` | CTA compacto y consistente; conserva nombre accesible para tests y lectores de pantalla |
+| Logos de marca normalizados | `public/img/brands/<slug>.webp` + mapa `src/lib/catalog/brand-logos.ts`, fallback textual | Identidad de marca sin copiar assets de otros catálogos ni romper tarjetas sin logo |
+| Barra activa de navegación | `SiteNav` cliente con `aria-current="page"` y barra `scale-x` animada | Orienta la sección actual; hover/focus visible y `motion-reduce` |
+| Despliegue 3D CSS | `PerfumeUnfold` (Server Component) con frasco CSS, giro hover/focus y specs reales | Aporte visual sin Three.js ni JS cliente; etiquetado como modelo ilustrativo |
+| Overlay oculto con carga diferida | `CategorySidebarMount` importa `./category-sidebar` solo cuando `isOpen` | Mantiene el presupuesto de JS sin penalizar la apertura del panel |
+| Umami con script nativo diferido | `<script defer>` condicional en `layout.tsx` en vez de `next/script` | Evita runtime cliente de `next/script` cuando no hay analítica configurada |
 
 ### Formularios
 
@@ -100,9 +108,12 @@ inglés.
 
 - **Editorial, no dashboard:** tipografía grande, mucho aire, líneas finas
   doradas, fotografía protagonista.
-- **Home editorial con hero topográfico:** logo centrado, hero asimétrico con
-  topografía dorada SVG y montaje de fotos reales, banda de búsqueda marfil,
-  Recién llegados en grilla 2/4 columnas, marcas con conteo y footer completo.
+- **Home editorial con vitrina de productos:** logo centrado, hero con
+  carrusel de fragancias reales y fondos dinámicos, topografía dorada SVG,
+  banda de búsqueda marfil, Recién llegados en grilla 2/4 columnas, marcas con
+  logo oficial y conteo, footer completo sin disclaimer de placeholders.
+- **Tipografía:** Bodoni Moda (display, con itálica) + DM Sans (texto);
+  Fraunces/Manrope quedaron reemplazadas.
 - **Sidebar de categorías:** `<dialog>` nativo oculto por defecto, disparado por
   3 rayas horizontales; filtros con labels reales, rango de precios y foco
   devuelto al cerrar. No usar una sidebar fija que comprima el catálogo.
@@ -118,7 +129,11 @@ inglés.
   como metadatos, precio discreto, CTA al hover/focus.
 - **Filtros:** sidebar en desktop, hoja inferior en móvil; estado en URL.
 - **Carrito:** drawer lateral, no página intermedia; resumen siempre visible.
-- **CTA WhatsApp:** discreto en desktop, fijo y accesible en móvil.
+- **CTA WhatsApp:** solo icono con nombre accesible en header, footer,
+  interiores, hero y carrito; discreto en desktop y fijo y accesible en móvil.
+- **Ficha de producto:** resumen editorial + despliegue “Despliegue de la
+  fragancia” con frasco 3D CSS ilustrativo, especificaciones reales y CTA de
+  WhatsApp con icono.
 - **Estados:** vacío con acción, error con reintento, carga con skeleton estable.
 - **Motion:** 150–250 ms, `ease-out`, respeta `prefers-reduced-motion`.
 

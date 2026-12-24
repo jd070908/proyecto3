@@ -70,7 +70,7 @@ export default function OpengraphImage() {
           color: "#a49a8b",
         }}
       >
-        <span>El aroma es el mensaje.</span>
+        <span>100% originales · Envíos a todo el país</span>
         <span>sesgoperfum.com</span>
       </div>
     </div>,

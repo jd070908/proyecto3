@@ -16,9 +16,6 @@ import {
 const visibleTestId = (page: Page, testId: string) =>
   page.getByTestId(testId).filter({ visible: true });
 
-const visibleText = (page: Page, text: string | RegExp, options?: { exact?: boolean }) =>
-  page.getByText(text, options).filter({ visible: true });
-
 test.describe("ficha de producto", () => {
   test("muestra datos, variantes, precio y stock sin exponer cantidad", async ({
     page,
@@ -49,12 +46,21 @@ test.describe("ficha de producto", () => {
       await page.goto(`/perfumes/${product.slug}`);
 
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(product.name);
-      await expect(visibleText(page, brand.name)).toBeVisible();
-      await expect(visibleText(page, family.name)).toBeVisible();
-      await expect(visibleText(page, "Un oud cálido ideal para la noche.")).toBeVisible();
-      await expect(visibleText(page, "Oud", { exact: true })).toBeVisible();
-      await expect(visibleText(page, "Rosa", { exact: true })).toBeVisible();
-      await expect(visibleText(page, "Ámbar", { exact: true })).toBeVisible();
+      const summary = page.locator("main section").first();
+      await expect(
+        summary.getByRole("link", { name: brand.name }).filter({ visible: true }),
+      ).toBeVisible();
+      await expect(
+        summary.getByRole("link", { name: family.name }).filter({ visible: true }),
+      ).toBeVisible();
+      await expect(
+        summary.getByText("Un oud cálido ideal para la noche.").filter({ visible: true }),
+      ).toBeVisible();
+      for (const note of ["Oud", "Rosa", "Ámbar"]) {
+        await expect(
+          summary.getByText(note, { exact: true }).filter({ visible: true }),
+        ).toBeVisible();
+      }
       await expect(visibleTestId(page, "product-gallery").locator("img")).toHaveCount(2);
 
       const firstVariant = page

@@ -972,6 +972,79 @@
 
 ---
 
+### 2026-12-24 — Hero de productos, tipografía, marcas y despliegue 3D
+
+**Hecho**
+
+- **Requisitos nuevos:** `docs/00-discovery/requisitos-hero-3d-marca.md`
+  (`HM-01` a `HM-09`) y feature `docs/features/ui-hero-3d-brand.md`.
+- **Google Stitch:** proyecto `SESGO-PERFUM-Hero-V3`
+  (`projects/5373669839693998369`, design system
+  `assets/69ddec59e1d44be4a8d357077e90f736`) con pantallas de home y ficha de
+  producto. **Nano Banana no se utilizó** por instrucción explícita del
+  desarrollador; Q-30 queda diferida.
+- **Hero:** se eliminó el titular “El aroma es el mensaje” y
+  `hero-showcase.tsx`; `HeroProductStage` muestra productos destacados
+  publicados (con fallback a recientes) en carrusel con fondos que hacen
+  crossfade, topografía dorada, sellos, controles accesibles, pausa
+  hover/focus y rotación automática solo sin `prefers-reduced-motion`. Se añadió
+  `listFeaturedCatalogProducts`/`getCachedFeaturedCatalogProducts` y su test de
+  integración.
+- **Tipografía:** reemplazo global de Fraunces + Manrope por **Bodoni Moda** +
+  **DM Sans** en `src/app/layout.tsx` y `globals.css`.
+- **WhatsApp:** nuevo `WhatsAppIcon` y `WhatsAppLink` (icono con nombre
+  accesible y `title`, sin texto visible) aplicado en header, footer, home,
+  FAQ, contacto, legales y drawer del carrito.
+- **Marcas:** logos oficiales de Afnan, Armaf y Lattafa normalizados a WebP
+  transparente dorado en `public/img/brands/` y mapeados en
+  `src/lib/catalog/brand-logos.ts`; “Explora por marca” los muestra con
+  fallback textual.
+- **Footer y OG:** eliminado el disclaimer “Las imágenes de referencia se
+  reemplazan por fotografías reales del producto.”; metadata/OG actualizados a
+  “100% originales · Envíos a todo el país”.
+- **Logos SESGO:** header centrado, footer y marca en la escena 3D de la ficha.
+- **Navegación:** `SiteNav` cliente con `aria-current="page"` y barra dorada
+  animada para Catálogo/Árabes/Diseñador/FAQ/Contacto.
+- **Ficha:** `PerfumeUnfold` (Server Component) añade “Despliegue de la
+  fragancia” con frasco 3D solo CSS (giro hover/focus, flotación, modelo
+  ilustrativo), especificaciones reales del producto y CTA de WhatsApp con
+  icono.
+- **Presupuesto JS:** `CategorySidebarMount` carga el panel de filtros con
+  import dinámico solo al abrirse; Umami pasó de `next/script` a `<script
+  defer>` nativo; CI ejecuta `pnpm db:seed` antes del build/e2e para que la home
+  cacheada tenga datos.
+
+**Errores corregidos**
+
+- ERR-041: test de nav activa medía `transform` mientras Tailwind 4 usa
+  `scale`; se asertan clases `scale-x-100`/`transition-transform`.
+- ERR-042: strict mode en `product.spec.ts` por textos duplicados entre resumen
+  y despliegue; se acotaron las aserciones al resumen.
+- ERR-043: islas ocultas y `next/script` inflaron el JS sobre 180 KB; se cargó
+  la sidebar al abrirse y se usó script nativo diferido para Umami.
+
+**Verificación**
+
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (66),
+  `pnpm test:integration` (52), `pnpm build`, `CI=1 pnpm test:e2e` (61),
+  `CI=1 pnpm test:a11y` (9), `pnpm test:design` (11),
+  `pnpm test:lighthouse` (4 URLs; JS 175.9 / 179.1 / 177.4 / 173.6 KB;
+  performance 97/98/100/100; LCP 2.63/2.43/1.58/0.91 s; CLS 0; accesibilidad
+  100 en las 4) y `pnpm audit --prod --audit-level=high` pasan.
+- Capturas locales revisadas en desktop 1440 px y móvil 390 px para home y
+  ficha; logos cargados y despliegue 3D visible.
+
+**Pendientes**
+
+- Q-30/Nano Banana diferido por instrucción; si se retoma, requiere facturación
+  paid tier.
+- JS de `/catalogo` en 179.1 KB: vigilar el presupuesto o dividir nuevas islas
+  cliente; LCP de home 2.63 s en simulación móvil local.
+- UAT visual en dispositivo móvil real y resto del plan: RF-39/Q-04, F4.1,
+  Q-20/Q-22, Q-15/Q-16, Q-10, staging/ZAP/release.
+
+---
+
 ## Registro de cambios de alcance
 
 | Fecha | Cambio | Motivo | Impacto |
@@ -982,6 +1055,7 @@
 | 2026-12-14 | F5 implementa checkout con mensaje genérico; no incluye métodos de pago ni intents | Q-17/Q-21 siguen abiertas; no se inventan datos | La mecánica de carrito/WhatsApp queda lista; el contenido de pagos se agrega al confirmar Q-21 |
 | 2026-12-14 | Rate limit del carrito con Upstash REST opcional + fallback en memoria | Evitar dependencia nueva y no romper local/preview sin credenciales | En producción/staging se debe configurar Upstash |
 | 2026-12-15 | Rediseño de home/catálogo con logo centrado, hero topográfico, búsqueda, sidebar de filtros oculta por defecto, rango de precios, wishlist local, recién llegados y marcas | Instrucción explícita del desarrollador y referencia visual de inspiración | Wishlist sin cuentas ni backend; assets generados con Nano Banana 3 quedan pendientes por facturación (Q-30) |
+| 2026-12-24 | Correcciones visuales: hero de productos sin titular, Bodoni Moda + DM Sans, WhatsApp icono, logos oficiales de marca, logos SESGO, nav activa animada y despliegue 3D ilustrativo en ficha | Instrucción explícita del desarrollador | Sin cambio de alcance funcional; se añaden assets de logo de marca y sección informativa 3D |
 
 ## Enlaces
 

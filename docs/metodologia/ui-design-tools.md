@@ -32,7 +32,9 @@ Cuando se aborde el apartado de UI/frontend, trabajar con:
 
 - Paleta y tokens existentes: negro/`ink`, `surface`, `gold`, `ivory`, `muted`,
   `line`; no inventar colores sueltos.
-- Tipografía: **Fraunces** (display) + **Manrope** (texto), vía `next/font`.
+- Tipografía: **Bodoni Moda** (display, con itálica) + **DM Sans** (texto), vía
+  `next/font` (reemplazo global de Fraunces + Manrope el 2026-12-24; ver
+  sección 8).
 - Estilo editorial, asimétrico, con aire; evitar look de plantilla, gradientes
   violetas, tres cards iguales, iconos sin criterio, sombras difusas y bordes
   redondeados grandes.
@@ -242,3 +244,52 @@ necesario volver a modelar una pantalla completa en Stitch.
   pages en 390 px y login/dashboard admin); `CI=1 pnpm test:e2e` (58),
   `CI=1 pnpm test:a11y` (9), Lighthouse 4 URLs con JS 173.6–179.2 KB.
   Capturas locales revisadas para FAQ, contacto y legal en desktop 1440 px.
+
+## 8. Cuarta iteración — hero de productos, nueva tipografía, marcas y 3D (2026-12-24)
+
+- **Instrucción del desarrollador:** continuar con Google Stitch y **no
+  utilizar Nano Banana** (Q-30 diferida). Se aplicaron correcciones visuales
+  pedidas: hero sin titular “El aroma es el mensaje”, logos de marcas, quitar
+  disclaimer del footer, nueva tipografía, WhatsApp como icono, logos SESGO
+  estratégicos, barra activa animada en la navegación y despliegue 3D con
+  especificaciones en la ficha.
+- **Requisitos:** `docs/00-discovery/requisitos-hero-3d-marca.md` (`HM-01` a
+  `HM-09`); feature en `docs/features/ui-hero-3d-brand.md`.
+- **Proyecto Stitch:** `SESGO-PERFUM-Hero-V3`
+  (`projects/5373669839693998369`), design system
+  `assets/69ddec59e1d44be4a8d357077e90f736`,
+  `https://stitch.withgoogle.com/projects/5373669839693998369`.
+- **Pantallas generadas y revisadas:**
+  - Home: `projects/5373669839693998369/screens/d97f0a5128874da6a7a5165d84284f1d`.
+  - Ficha de producto con despliegue/3D:
+    `projects/5373669839693998369/screens/b71321ffe49d477d839aa81e56315f2f`.
+- **Decisiones aplicadas:**
+  - Hero convertido en vitrina de productos destacados reales con crossfade de
+    fondos, topografía dorada, controles accesibles, pausa al hover/focus y
+    rotación automática solo sin `prefers-reduced-motion`.
+  - Tipografía global **Bodoni Moda + DM Sans**; se actualizaron también los
+    tests de identidad para exigir estas fuentes en home e interiores.
+  - WhatsApp reemplazado por icono accesible (`WhatsAppLink`) en todas las
+    superficies; los textos visibles desaparecen, los nombres accesibles se
+    conservan para e2e/axe.
+  - Logos oficiales de Afnan, Armaf y Lattafa descargados de sus tiendas,
+    normalizados a WebP transparente dorado y documentados; fallback textual
+    para marcas sin logo.
+  - Footer sin disclaimer de imágenes de referencia; OG y metadata actualizados
+    a “100% originales · Envíos a todo el país”.
+  - Marca SESGO en header centrado, footer y esquina de la escena 3D; el
+    frasco 3D es ilustrativo y se implementó solo con CSS (sin Three.js).
+  - Navegación principal con barra dorada animada y `aria-current` para la
+    sección activa.
+- **Revisión de calidad:** sin gradientes violetas ni sombras difusas; tokens
+  existentes; contraste y foco visible; `CategorySidebarMount` carga el panel
+  de filtros solo al abrirse y Umami usa `<script defer>` nativo para no
+  arrastrar `next/script` al JS inicial. Los tests de diseño cubren hero,
+  logos cargados, WhatsApp icono, nav activa y despliegue 3D.
+- **Verificación:** `pnpm test:design` (11 tests), `CI=1 pnpm test:e2e` (61),
+  `CI=1 pnpm test:a11y` (9), `pnpm test` (66), `pnpm test:integration` (52);
+  Lighthouse 4 URLs con JS **175.9 / 179.1 / 177.4 / 173.6 KB** (presupuesto ≤
+  180 KB), performance 97/98/100/100, LCP 2.63/2.43/1.58/0.91 s, CLS 0,
+  accesibilidad 100. Capturas locales revisadas en desktop 1440 px y móvil
+  390 px; el catálogo queda en 179.1 KB, por lo que cualquier isla cliente nueva
+  debe justificarse y medirse.

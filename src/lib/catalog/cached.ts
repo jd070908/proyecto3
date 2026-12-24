@@ -7,6 +7,7 @@ import {
   getCatalogProductBySlug,
   listBrandCatalogSummaries,
   listCatalogProducts,
+  listFeaturedCatalogProducts,
 } from "./queries";
 import type {
   BrandCatalogSummary,
@@ -38,6 +39,16 @@ export async function getCachedRecentCatalogProducts(
 
   const page = await listCatalogProducts(db, { page: 1 }, limit);
   return page.items;
+}
+
+export async function getCachedFeaturedCatalogProducts(
+  limit = 3,
+): Promise<CatalogProductCard[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CATALOG_CACHE_TAG);
+
+  return listFeaturedCatalogProducts(db, limit);
 }
 
 export async function getCachedBrandCatalogSummaries(): Promise<BrandCatalogSummary[]> {

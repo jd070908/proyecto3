@@ -92,9 +92,14 @@ test.describe("calidad de diseño y requisitos visuales", () => {
       );
     expect(stops.join(" ").toLowerCase()).toContain("#c6a15b");
 
-    const showcase = page.getByTestId("hero-showcase");
-    await expect(showcase).toBeVisible();
-    expect(await showcase.locator("img").count()).toBeGreaterThan(0);
+    await expect(page.getByText(/El aroma es el mensaje/i)).toHaveCount(0);
+    const stage = page.getByTestId("hero-product-stage");
+    await expect(stage).toBeVisible();
+    expect(await stage.locator('[data-testid^="hero-slide-"]').count()).toBeGreaterThan(
+      0,
+    );
+    await expect(page.getByRole("button", { name: "Siguiente fragancia" })).toBeVisible();
+    await expect(page.getByTestId("hero-brand-watermark")).toBeVisible();
 
     const backdrop = page.getByTestId("hero-backdrop");
     const backgroundImage = await backdrop.evaluate(
@@ -102,7 +107,7 @@ test.describe("calidad de diseño y requisitos visuales", () => {
     );
     expect(backgroundImage).toContain("linear-gradient");
     expect(backgroundImage).toContain("rgb(8, 8, 8)");
-    expect(backgroundImage).toContain("rgb(215, 207, 192)");
+    expect(backgroundImage).toContain("rgb(58, 51, 42)");
     expect(backgroundImage).not.toMatch(/139, 92, 246|124, 58, 237|168, 85, 247/i);
 
     const searchComesAfterHero = await page.evaluate(() => {
@@ -132,8 +137,8 @@ test.describe("calidad de diseño y requisitos visuales", () => {
         bodyBackground: window.getComputedStyle(body).backgroundColor,
       };
     });
-    expect(typography.headingFont).toContain("Fraunces");
-    expect(typography.bodyFont).toContain("Manrope");
+    expect(typography.headingFont).toContain("Bodoni Moda");
+    expect(typography.bodyFont).toContain("DM Sans");
     expect(typography.bodyBackground).toBe("rgb(8, 8, 8)");
 
     const cards = page.getByTestId("product-card").filter({ visible: true });
@@ -221,6 +226,97 @@ test.describe("calidad de diseño y requisitos visuales", () => {
     expect(sidebarAnimation).toBe("none");
   });
 
+  test("hero rota destacados, muestra logos de marca y botones WhatsApp con icono", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+
+    const hero = page.locator('section[aria-labelledby="hero-title"]');
+    const title = hero.locator("h2").first();
+    const initialTitle = await title.textContent();
+    const slideCount = await hero.locator('[data-testid^="hero-slide-"]').count();
+    expect(slideCount).toBeGreaterThan(0);
+
+    if (slideCount > 1) {
+      await page.getByRole("button", { name: "Siguiente fragancia" }).click();
+      await expect.poll(async () => await title.textContent()).not.toBe(initialTitle);
+    }
+
+    const brandCard = page.getByTestId("brand-card").filter({ visible: true }).first();
+    await brandCard.scrollIntoViewIfNeeded();
+    const brandLogo = brandCard.locator('img[alt^="Logo de"]');
+    await expect(brandLogo).toBeVisible();
+    await expect
+      .poll(() =>
+        brandLogo.evaluate((image) => {
+          const img = image as HTMLImageElement;
+          return img.complete && img.naturalWidth > 0;
+        }),
+      )
+      .toBe(true);
+
+    const whatsappIconLink = page
+      .getByRole("link", { name: "Escribir por WhatsApp" })
+      .filter({ visible: true })
+      .first();
+    await expect(whatsappIconLink).toBeVisible();
+    await expect(whatsappIconLink).toHaveText("");
+    expect(await whatsappIconLink.locator("svg").count()).toBe(1);
+
+    await expect(page.locator("footer")).not.toContainText(
+      "Las imágenes de referencia se reemplazan",
+    );
+  });
+
+  test("la navegación marca la sección activa con barra animada", async ({ page }) => {
+    await page.goto("/catalogo");
+
+    const nav = page.getByRole("navigation", { name: "Navegación principal" });
+    const catalogo = nav.getByRole("link", { name: "Catálogo" });
+    await expect(catalogo).toHaveAttribute("aria-current", "page");
+    const activeBar = catalogo.locator("span[aria-hidden]");
+    await expect(activeBar).toHaveClass(/scale-x-100/);
+    await expect(activeBar).toHaveClass(/transition-transform/);
+
+    await page.goto("/contacto");
+    const contacto = page
+      .getByRole("navigation", { name: "Navegación principal" })
+      .getByRole("link", { name: "Contacto" });
+    await expect(contacto).toHaveAttribute("aria-current", "page");
+  });
+
+  test("la ficha incluye despliegue 3D con especificaciones y giro al pasar el cursor", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/perfumes/lattafa-khamrah");
+
+    await expect(
+      page.getByRole("heading", { name: "Despliegue de la fragancia" }),
+    ).toBeVisible();
+    const stage = page.getByTestId("perfume-3d-stage");
+    await stage.scrollIntoViewIfNeeded();
+    await expect(stage).toBeVisible();
+    await expect(
+      page.getByRole("term").filter({ hasText: "Presentaciones" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("term").filter({ hasText: "Notas de salida" }),
+    ).toBeVisible();
+
+    const bottle = page.locator(".product-3d-bottle");
+    const before = await bottle.evaluate(
+      (element) => window.getComputedStyle(element).transform,
+    );
+    await stage.hover();
+    await expect
+      .poll(() =>
+        bottle.evaluate((element) => window.getComputedStyle(element).transform),
+      )
+      .not.toBe(before);
+  });
+
   test("FAQ, contacto, legales y login mantienen identidad editorial y responsive", async ({
     page,
   }) => {
@@ -245,7 +341,7 @@ test.describe("calidad de diseño y requisitos visuales", () => {
           overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
         };
       });
-      expect(styles.headingFont).toContain("Fraunces");
+      expect(styles.headingFont).toContain("Bodoni Moda");
       expect(styles.bodyBackground).toBe("rgb(8, 8, 8)");
       expect(styles.overflow).toBe(false);
 

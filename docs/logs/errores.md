@@ -636,6 +636,73 @@
   invalidación o evitar el caché. Al fallar un e2e con fixtures, limpiar los
   registros `perfume-e2e-%`/`marca-e2e-%`/`familia-e2e-%` antes de reconstruir.
 
+### ERR-041 — Test de nav activa medía `transform` y Tailwind 4 aplica `scale`
+- **Fecha:** 2026-12-24
+- **Fase:** UI/UX — hero, marcas y 3D
+- **Estado:** corregido
+- **Patrón:** `e2e/design-quality.spec.ts` verificaba que la barra activa de
+  `SiteNav` tuviera `getComputedStyle(el).transform !== "none"`, pero la barra
+  usa utilidades `scale-x-*` de Tailwind 4, que se resuelven con la propiedad
+  CSS individual `scale` y no con `transform`.
+- **Síntoma:** `pnpm test:design` falló en “la navegación marca la sección
+  activa con barra animada”: `expected transform not to be "none", received
+  "none"`.
+- **Causa raíz:** en Tailwind 4 `scale-x-100`/`scale-x-0` pueden compilarse a
+  `scale` en lugar de `transform: scaleX(...)`, por lo que la aserción sobre
+  `transform` no reflejaba el estado real.
+- **Fix:** el test verifica las clases `scale-x-100` y `transition-transform`
+  de la barra (y `aria-current="page"` en el enlace); `pnpm test:design` pasó
+  con 11 tests.
+- **Prevención:** para estados visuales expresados con utilidades de Tailwind,
+  asertar la clase o la propiedad computada que realmente usa la utilidad;
+  comprobar en el navegador si `scale`/`translate`/`rotate` individuales
+  reemplazan a `transform`.
+
+### ERR-042 — Ficha e2e con textos duplicados tras añadir el despliegue de specs
+- **Fecha:** 2026-12-24
+- **Fase:** UI/UX — hero, marcas y 3D
+- **Estado:** corregido
+- **Patrón:** `e2e/product.spec.ts` usaba `visibleText(page, family.name)` y
+  `visibleText(page, "Rosa")` sobre toda la página; al añadir `PerfumeUnfold`
+  con la tabla de especificaciones y notas, la familia y las notas de un solo
+  elemento aparecen legítimamente dos veces (resumen y despliegue).
+- **Síntoma:** Playwright falló por strict mode: `getByText('Familia E2E …')`
+  resolvió a 2 elementos (enlace del resumen y `<dd>` de especificaciones);
+  las notas “Rosa” y “Ámbar” también se habrían duplicado.
+- **Causa raíz:** el test asumía que cada texto del resumen era único en toda
+  la ficha, supuesto que dejó de cumplirse con la nueva sección.
+- **Fix:** el test acota las aserciones de marca, familia, descripción y notas
+  a la primera sección del resumen (`main section >> first`) manteniendo
+  `filter({ visible: true })`; el despliegue se valida en su propio test de
+  diseño. `CI=1 pnpm test:e2e` pasó con 61 tests.
+- **Prevención:** al agregar una sección que repita datos del producto, acotar
+  los locators e2e al contenedor semántico correspondiente en lugar de usar
+  texto global; si la duplicación es deseada, probar cada sección por separado.
+
+### ERR-043 — Islas ocultas y `next/script` inflaron el JS inicial sobre 180 KB
+- **Fecha:** 2026-12-24
+- **Fase:** UI/UX — hero, marcas y 3D
+- **Estado:** corregido
+- **Patrón:** el layout global importaba `CategorySidebar` (panel de filtros
+  oculto) y `next/script` para Umami; al añadir `SiteNav` y `HeroProductStage`
+  el bundle compartido creció y `/catalogo` superó el presupuesto de 180 KB.
+  Un intento de dividir drawers con React.lazy/`next/dynamic` reorganizó chunks
+  y empeoró el total (181.9 / 190.8 / 183.7 / 173.7 KB).
+- **Síntoma:** `pnpm test:lighthouse` falló por presupuesto excedido en
+  catálogo y ficha (primera medición: 179.5 / 182.7 / 181.0 / 177.2 KB).
+- **Causa raíz:** el panel de filtros, que no se muestra hasta abrir la barra
+  lateral, viajaba en el chunk cliente global; además `next/script` aportaba su
+  runtime aunque la variable de Umami no estuviera configurada.
+- **Fix:** `CategorySidebarMount` importa `./category-sidebar` dinámicamente
+  solo cuando `isOpen` es verdadero; el layout usa un `<script defer>` nativo
+  para Umami (mismo comportamiento condicional sin runtime de `next/script`) y
+  se descartaron los drawers perezosos experimentales. Resultado: JS 175.9 /
+  179.1 / 177.4 / 173.6 KB.
+- **Prevención:** overlays que inician ocultos deben cargarse al abrirse con
+  import dinámico disparado por estado; evitar `next/script` si un `<script
+  defer>` nativo cubre el caso; medir Lighthouse después de cada isla cliente
+  nueva en lugar de aplicar lazy loading masivo sin medir.
+
 ## Checklist antes de cada commit
 
 - [ ] No hay secretos ni `.env` en el diff.

@@ -1,6 +1,6 @@
 import { HeroTopography } from "@/components/home/hero-topography";
-import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { WhatsAppLink } from "@/components/ui/whatsapp-link";
 import type { LegalDocument } from "@/lib/legal";
 import { siteConfig } from "@/lib/site";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
@@ -44,14 +44,13 @@ export function LegalPage({ document }: LegalPageProps) {
               ¿Tienes dudas sobre este documento? Escríbenos y te respondemos.
             </p>
             <div className="mt-5">
-              <ButtonLink
+              <WhatsAppLink
                 href={whatsappUrl ?? "/contacto"}
+                label={whatsappUrl ? "Escribir por WhatsApp" : "Ir a contacto"}
                 external={Boolean(whatsappUrl)}
                 variant="outline"
-                className="px-5 py-3"
-              >
-                {whatsappUrl ? "Escribir por WhatsApp" : "Ir a contacto"}
-              </ButtonLink>
+                className="size-12"
+              />
             </div>
           </div>
         </div>

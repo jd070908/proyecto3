@@ -14,6 +14,7 @@ import {
   listBrandCatalogSummaries,
   listCatalogFilterOptions,
   listCatalogProducts,
+  listFeaturedCatalogProducts,
   listPublishedProductSlugs,
   listPublishedProductSitemapEntries,
 } from "./queries";
@@ -83,6 +84,7 @@ type ProductFixture = {
   publishedAt?: Date | null;
   description?: string | null;
   notesTop?: string[];
+  featured?: boolean;
   variants?: {
     sizeMl: number;
     priceCents: number;
@@ -112,6 +114,7 @@ async function insertFixture(fixture: ProductFixture) {
       notesTop: fixture.notesTop ?? ["Oud"],
       notesHeart: ["Rosa"],
       notesBase: ["Ámbar"],
+      featured: fixture.featured ?? false,
     })
     .returning();
 
@@ -481,6 +484,42 @@ describe("consultas públicas del catálogo", () => {
 
     expect(options.brands).toEqual([{ name: "Lattafa", slug: "lattafa" }]);
     expect(options.families).toEqual([{ name: "Oriental", slug: "oriental" }]);
+  });
+
+  it("lista destacados publicados ordenados por publicación con límite", async () => {
+    await insertFixture({
+      name: "Destacado antiguo",
+      slug: "destacado-antiguo",
+      publishedAt: new Date("2026-12-01T12:00:00Z"),
+      featured: true,
+    });
+    await insertFixture({
+      name: "Destacado reciente",
+      slug: "destacado-reciente",
+      publishedAt: new Date("2026-12-10T12:00:00Z"),
+      featured: true,
+    });
+    await insertFixture({
+      name: "Sin destacar",
+      slug: "sin-destacar",
+      publishedAt: new Date("2026-12-11T12:00:00Z"),
+      featured: false,
+    });
+    await insertFixture({
+      name: "Destacado borrador",
+      slug: "destacado-borrador",
+      status: "draft",
+      featured: true,
+    });
+
+    const featured = await listFeaturedCatalogProducts(db, 3);
+    expect(featured.map((item) => item.slug)).toEqual([
+      "destacado-reciente",
+      "destacado-antiguo",
+    ]);
+
+    const limited = await listFeaturedCatalogProducts(db, 1);
+    expect(limited.map((item) => item.slug)).toEqual(["destacado-reciente"]);
   });
 
   it("cuenta fragancias disponibles por marca solo con publicados y stock real", async () => {

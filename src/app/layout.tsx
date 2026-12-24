@@ -1,12 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Manrope } from "next/font/google";
-import Script from "next/script";
+import { Bodoni_Moda, DM_Sans } from "next/font/google";
 
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { CartProvider } from "@/components/cart/cart-provider";
-import { CategorySidebar } from "@/components/catalog/category-sidebar";
+import { CategorySidebarMount } from "@/components/catalog/category-sidebar-mount";
 import { CategorySidebarProvider } from "@/components/catalog/category-sidebar-provider";
 import { WishlistDrawer } from "@/components/wishlist/wishlist-drawer";
 import { WishlistProvider } from "@/components/wishlist/wishlist-provider";
@@ -15,15 +14,16 @@ import { siteConfig } from "@/lib/site";
 
 import "./globals.css";
 
-const fraunces = Fraunces({
+const bodoni = Bodoni_Moda({
   subsets: ["latin"],
-  variable: "--font-fraunces",
+  variable: "--font-bodoni",
   display: "swap",
+  style: ["normal", "italic"],
 });
 
-const manrope = Manrope({
+const dmSans = DM_Sans({
   subsets: ["latin"],
-  variable: "--font-manrope",
+  variable: "--font-dm-sans",
   display: "swap",
 });
 
@@ -89,7 +89,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="es-VE"
       data-scroll-behavior="smooth"
-      className={`${fraunces.variable} ${manrope.variable}`}
+      className={`${bodoni.variable} ${dmSans.variable}`}
     >
       <body className="min-h-dvh bg-ink font-sans text-ivory">
         <a
@@ -106,16 +106,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <SiteFooter />
               <CartDrawer />
               <WishlistDrawer />
-              <CategorySidebar />
+              <CategorySidebarMount />
             </CategorySidebarProvider>
           </CartProvider>
         </WishlistProvider>
         {publicEnv.NEXT_PUBLIC_UMAMI_WEBSITE_ID && publicEnv.NEXT_PUBLIC_UMAMI_SRC ? (
-          <Script
+          <script
             defer
             src={publicEnv.NEXT_PUBLIC_UMAMI_SRC}
             data-website-id={publicEnv.NEXT_PUBLIC_UMAMI_WEBSITE_ID}
-            strategy="afterInteractive"
           />
         ) : null}
       </body>

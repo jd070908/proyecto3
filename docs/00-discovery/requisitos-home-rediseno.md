@@ -13,6 +13,11 @@
   [preguntas abiertas](preguntas-abiertas.md),
   [herramientas de UI](../metodologia/ui-design-tools.md),
   [testing](../metodologia/testing.md), [patrones de diseño](../logs/patrones-diseno.md).
+- **Actualización 2026-12-24:** el titular “El aroma es el mensaje”, la
+  tipografía Fraunces + Manrope y los CTA de WhatsApp con texto fueron
+  reemplazados por la iteración documentada en
+  [requisitos-hero-3d-marca.md](requisitos-hero-3d-marca.md); el resto de
+  `RH-01` a `RH-11` sigue vigente.
 
 ## 1. Resultado observable
 

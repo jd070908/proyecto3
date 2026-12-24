@@ -24,8 +24,10 @@ public/img/
 │           └── 03.webp
 ├── families/                  Imagen de cabecera por familia olfativa
 │   └── <family-slug>.webp
-├── brands/                    Logo o portada por marca (si aplica)
-│   └── <brand-slug>.webp
+├── brands/                    Logo oficial por marca (WebP transparente dorado)
+│   ├── afnan.webp
+│   ├── armaf.webp
+│   └── lattafa.webp
 ├── ui/                        Hero, texturas, placeholders, patrones
 │   ├── hero-home.webp
 │   ├── placeholder-arabe.webp
@@ -37,6 +39,13 @@ public/img/
 
 En producción, las fotos que sube el admin **no** van al repo: se guardan en
 UploadThing (o R2) y la base solo conserva `storage_key` + `url` + `alt`.
+
+**Logos de marca (2026-12-24):** `public/img/brands/{afnan,armaf,lattafa}.webp`
+provienen de las tiendas oficiales de cada marca, se normalizaron a WebP
+transparente y se tiñeron en dorado (`#d9b980`) para las tarjetas oscuras; el
+mapa vive en `src/lib/catalog/brand-logos.ts` y las marcas sin logo muestran su
+nombre como fallback. Las URLs de origen están en
+[ui-hero-3d-brand.md](../features/ui-hero-3d-brand.md).
 
 ## 2. Mapa por endpoint
 
