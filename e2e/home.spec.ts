@@ -7,8 +7,13 @@ test.describe("home", () => {
   test("muestra la identidad y la navegación principal", async ({ page }) => {
     await page.goto("/");
 
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("El aroma");
-    await expect(page.getByRole("link", { name: "Explorar el catálogo" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      "SESGO PERFUM — Perfumería árabe y de diseñador",
+    );
+    await expect(page.getByTestId("hero-product-stage")).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Explorar fragancia" }).first(),
+    ).toBeVisible();
     await expect(
       page.getByRole("navigation", { name: "Navegación principal" }),
     ).toBeVisible();

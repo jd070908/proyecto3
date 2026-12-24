@@ -3,8 +3,8 @@ import { Suspense } from "react";
 
 import { HeroTopography } from "@/components/home/hero-topography";
 import { JsonLd } from "@/components/seo/json-ld";
-import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { WhatsAppLink } from "@/components/ui/whatsapp-link";
 import { db } from "@/db/client";
 import { buildFaqPageJsonLd } from "@/lib/catalog/jsonld";
 import { listPublishedFaqs } from "@/lib/faq/queries";
@@ -60,13 +60,13 @@ async function FaqContent() {
           de contacto y te respondemos personalmente.
         </p>
         <div className="mt-6">
-          <ButtonLink
+          <WhatsAppLink
             href={whatsappUrl ?? "/contacto"}
+            label={whatsappUrl ? "Escribir por WhatsApp" : "Ir a contacto"}
             external={Boolean(whatsappUrl)}
             variant="outline"
-          >
-            {whatsappUrl ? "Escribir por WhatsApp" : "Ir a contacto"}
-          </ButtonLink>
+            className="size-12"
+          />
         </div>
       </div>
     );
@@ -140,14 +140,13 @@ export default function FaqPage() {
               Nuestro equipo de asesoría olfativa atiende de forma directa y
               personalizada.
             </p>
-            <ButtonLink
+            <WhatsAppLink
               href={whatsappUrl ?? "/contacto"}
+              label={whatsappUrl ? "Escribir por WhatsApp" : "Ir a contacto"}
               external={Boolean(whatsappUrl)}
               variant="outline"
-              className="mt-6"
-            >
-              {whatsappUrl ? "Escribir por WhatsApp" : "Ir a contacto"}
-            </ButtonLink>
+              className="mt-6 size-12"
+            />
           </div>
         </div>
 

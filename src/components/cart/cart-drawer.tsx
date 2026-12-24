@@ -5,6 +5,8 @@ import { useEffect, useRef } from "react";
 
 import { ProductImage } from "@/components/catalog/product-image";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { WhatsAppIcon } from "@/components/ui/icons";
+import { WhatsAppLink } from "@/components/ui/whatsapp-link";
 import { CART_MAX_QUANTITY } from "@/lib/cart/storage";
 import { formatSizeMl, formatUsd } from "@/lib/money";
 import { PAYMENT_METHODS_TEXT } from "@/lib/payments";
@@ -112,9 +114,14 @@ export function CartDrawer() {
                   Explorar catálogo
                 </ButtonLink>
               </div>
-              <div className="mt-8 w-full max-w-xs">
-                <Button type="button" disabled className="w-full">
-                  Comprar por WhatsApp
+              <div className="mt-8">
+                <Button
+                  type="button"
+                  disabled
+                  aria-label="Comprar por WhatsApp"
+                  className="size-12 px-0 py-0"
+                >
+                  <WhatsAppIcon className="size-[1.15rem]" />
                 </Button>
               </div>
             </div>
@@ -307,18 +314,23 @@ export function CartDrawer() {
 
             <div className="mt-5">
               {data?.canCheckout && data.whatsappUrl ? (
-                <ButtonLink
+                <WhatsAppLink
                   href={data.whatsappUrl}
+                  label="Comprar por WhatsApp"
                   external
-                  className="w-full"
+                  variant="primary"
+                  className="size-12"
                   onClick={trackWhatsAppClick}
-                >
-                  Comprar por WhatsApp
-                </ButtonLink>
+                />
               ) : (
                 <>
-                  <Button type="button" disabled className="w-full">
-                    Comprar por WhatsApp
+                  <Button
+                    type="button"
+                    disabled
+                    aria-label="Comprar por WhatsApp"
+                    className="size-12 px-0 py-0"
+                  >
+                    <WhatsAppIcon className="size-[1.15rem]" />
                   </Button>
                   <p className="mt-3 text-xs leading-relaxed text-muted">
                     {isValidating

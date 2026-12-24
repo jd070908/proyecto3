@@ -1,20 +1,19 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 
-import { HeroShowcase } from "@/components/home/hero-showcase";
-import { HeroTopography } from "@/components/home/hero-topography";
 import { ProductCard } from "@/components/catalog/product-card";
+import { HeroProductStage } from "@/components/home/hero-product-stage";
+import { HeroTopography } from "@/components/home/hero-topography";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
-import {
-  ArrowRightIcon,
-  RouteIcon,
-  SearchIcon,
-  ShieldCheckIcon,
-} from "@/components/ui/icons";
+import { ArrowRightIcon } from "@/components/ui/icons";
+import { WhatsAppLink } from "@/components/ui/whatsapp-link";
+import { getBrandLogoUrl } from "@/lib/catalog/brand-logos";
 import {
   getCachedBrandCatalogSummaries,
+  getCachedFeaturedCatalogProducts,
   getCachedRecentCatalogProducts,
 } from "@/lib/catalog/cached";
 import { buildOrganizationJsonLd, toAbsoluteUrl } from "@/lib/catalog/jsonld";
@@ -54,12 +53,14 @@ function pluralize(count: number, singular: string, plural: string): string {
 }
 
 export default async function HomePage() {
-  const [recentProducts, brandSummaries] = await Promise.all([
+  const [featuredProducts, recentProducts, brandSummaries] = await Promise.all([
+    getCachedFeaturedCatalogProducts(3),
     getCachedRecentCatalogProducts(4),
     getCachedBrandCatalogSummaries(),
   ]);
 
-  const heroProducts = recentProducts.slice(0, 3);
+  const heroProducts =
+    featuredProducts.length > 0 ? featuredProducts : recentProducts.slice(0, 3);
   const totalAvailable = brandSummaries.reduce(
     (total, brand) => total + brand.availableCount,
     0,
@@ -78,71 +79,36 @@ export default async function HomePage() {
         aria-labelledby="hero-title"
         className="relative overflow-hidden border-b border-line bg-ink"
       >
+        <h1 id="hero-title" className="sr-only font-display">
+          SESGO PERFUM — Perfumería árabe y de diseñador
+        </h1>
+
         <div
           aria-hidden
           data-testid="hero-backdrop"
-          className="absolute inset-0 bg-[linear-gradient(108deg,#080808_0%,#080808_40%,#151310_60%,#443c31_82%,#d7cfc0_118%)]"
+          className="absolute inset-0 bg-[linear-gradient(112deg,#080808_0%,#080808_50%,#171410_74%,#3a332a_100%)]"
         />
         <div
           aria-hidden
-          className="hero-topography-mask pointer-events-none absolute inset-y-0 right-0 w-full opacity-90 lg:w-[68%]"
+          className="hero-topography-mask pointer-events-none absolute inset-y-0 right-0 w-full opacity-70 lg:w-[72%]"
         >
           <HeroTopography className="hero-topography-animate h-full w-full" />
         </div>
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_78%_38%,rgba(244,239,230,0.16),transparent_48%)]"
-        />
+          className="pointer-events-none absolute top-1/2 left-1/2 hidden -translate-x-1/2 -translate-y-1/2 opacity-[0.055] mix-blend-screen sm:block"
+        >
+          <Image
+            src="/img/brand/sesgo-logo.jpg"
+            alt=""
+            width={720}
+            height={720}
+            data-testid="hero-brand-watermark"
+            className="h-auto w-[min(60vw,38rem)] object-contain"
+          />
+        </div>
 
-        <Container className="relative grid min-h-[calc(100svh-9rem)] items-center gap-14 py-16 lg:grid-cols-12 lg:gap-8 lg:py-20">
-          <div className="lg:col-span-7">
-            <p className="eyebrow">Perfumería árabe y de diseñador · Venezuela</p>
-
-            <h1
-              id="hero-title"
-              className="mt-8 font-display text-[clamp(3.6rem,10vw,8.5rem)] leading-[0.86] font-light tracking-[-0.045em] text-ivory"
-            >
-              El aroma
-              <br />
-              <span className="text-gold italic">es el mensaje.</span>
-            </h1>
-
-            <p className="mt-8 max-w-lg text-base leading-relaxed text-muted sm:text-lg">
-              Una selección curada de fragancias árabes y de diseñador. Notas, tamaños y
-              precios claros para elegir con intención y concretar tu pedido por WhatsApp
-              sin complicaciones.
-            </p>
-
-            <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-              <ButtonLink href="/catalogo">Explorar el catálogo</ButtonLink>
-              <ButtonLink
-                href={whatsappUrl ?? "/contacto"}
-                external={Boolean(whatsappUrl)}
-                variant="outline"
-              >
-                Asesoría por WhatsApp
-              </ButtonLink>
-            </div>
-
-            <ul
-              aria-label="Sellos de confianza"
-              className="mt-10 flex flex-wrap gap-x-8 gap-y-4 border-t border-line pt-6 text-[0.6rem] font-semibold tracking-[0.18em] text-ivory uppercase"
-            >
-              <li className="flex items-center gap-2.5">
-                <ShieldCheckIcon className="size-5 text-gold" />
-                <span>100% originales</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <RouteIcon className="size-5 text-gold" />
-                <span>Envíos a todo el país</span>
-              </li>
-            </ul>
-          </div>
-
-          <div className="relative lg:col-span-5">
-            <HeroShowcase products={heroProducts} />
-          </div>
-        </Container>
+        <HeroProductStage products={heroProducts} whatsappUrl={whatsappUrl} />
       </section>
 
       <section
@@ -173,7 +139,21 @@ export default async function HomePage() {
               aria-label="Buscar"
               className="inline-flex w-14 shrink-0 items-center justify-center bg-ink text-ivory transition-colors hover:bg-gold hover:text-ink focus-visible:outline-ink"
             >
-              <SearchIcon className="size-5" />
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="size-5">
+                <circle
+                  cx="10.5"
+                  cy="10.5"
+                  r="6.5"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                />
+                <path
+                  d="m15.5 15.5 4.5 4.5"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                />
+              </svg>
             </button>
           </form>
         </Container>
@@ -186,17 +166,20 @@ export default async function HomePage() {
               <p className="eyebrow">Nuevas llegadas</p>
               <h2
                 id="recent-title"
-                className="mt-4 font-display text-4xl font-light tracking-[-0.03em] text-ivory sm:text-5xl"
+                className="mt-4 font-display text-4xl font-normal tracking-[-0.03em] text-ivory sm:text-5xl"
               >
                 Recién llegados
               </h2>
             </div>
             <Link
               href="/catalogo"
-              className="inline-flex items-center gap-3 text-[0.58rem] font-semibold tracking-[0.24em] text-gold uppercase transition-colors hover:text-gold-soft"
+              className="group inline-flex items-center gap-3 text-[0.58rem] font-semibold tracking-[0.24em] text-gold uppercase transition-colors hover:text-gold-soft"
             >
               Ver todo el catálogo
-              <span aria-hidden className="h-px w-8 bg-gold" />
+              <span
+                aria-hidden
+                className="h-px w-8 origin-left bg-gold transition-transform duration-300 group-hover:scale-x-125"
+              />
             </Link>
           </div>
 
@@ -232,15 +215,29 @@ export default async function HomePage() {
               <p className="eyebrow">Casas seleccionadas</p>
               <h2
                 id="brands-title"
-                className="mt-4 font-display text-4xl font-light tracking-[-0.03em] text-ivory sm:text-5xl"
+                className="mt-4 font-display text-4xl font-normal tracking-[-0.03em] text-ivory sm:text-5xl"
               >
                 Explora por marca
               </h2>
             </div>
-            <p className="max-w-md text-sm leading-relaxed text-muted lg:col-span-5 lg:justify-self-end">
-              Casas árabes y de diseñador reconocidas por su fijación, carácter y
-              composición. Elige una firma para conocer sus fragancias disponibles.
-            </p>
+            <div className="flex flex-col gap-5 lg:col-span-5 lg:items-end">
+              <div className="inline-flex items-center gap-3 border border-line px-3 py-2">
+                <Image
+                  src="/img/brand/sesgo-logo.jpg"
+                  alt=""
+                  width={28}
+                  height={28}
+                  className="size-7 object-cover"
+                />
+                <span className="text-[0.5rem] font-semibold tracking-[0.26em] text-gold uppercase">
+                  Sello SESGO
+                </span>
+              </div>
+              <p className="max-w-md text-sm leading-relaxed text-muted lg:text-right">
+                Casas árabes y de diseñador reconocidas por su fijación, carácter y
+                composición. Elige una firma para conocer sus fragancias disponibles.
+              </p>
+            </div>
           </div>
 
           {brandSummaries.length === 0 ? (
@@ -253,31 +250,52 @@ export default async function HomePage() {
           ) : (
             <>
               <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {brandSummaries.map((brand) => (
-                  <Link
-                    key={brand.slug}
-                    href={`/catalogo?marca=${brand.slug}`}
-                    data-testid="brand-card"
-                    className="group relative flex min-h-[13rem] flex-col justify-between overflow-hidden border border-line bg-surface/60 p-6 transition-colors duration-300 hover:border-gold/50 hover:bg-surface focus-visible:border-gold/50 focus-visible:bg-surface sm:p-8"
-                  >
-                    <span
-                      aria-hidden
-                      className="absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-gold transition-transform duration-300 group-hover:scale-x-100 group-focus-visible:scale-x-100"
-                    />
-                    <div>
-                      <p className="text-[0.54rem] font-semibold tracking-[0.24em] text-gold uppercase">
-                        {pluralize(brand.availableCount, "disponible", "disponibles")}
-                      </p>
-                      <h3 className="mt-4 font-display text-3xl font-light tracking-[-0.02em] text-ivory transition-colors group-hover:text-gold group-focus-visible:text-gold sm:text-4xl">
-                        {brand.name}
-                      </h3>
-                    </div>
-                    <span className="mt-8 inline-flex items-center gap-3 text-[0.58rem] font-semibold tracking-[0.24em] text-gold uppercase">
-                      Explorar marca
-                      <ArrowRightIcon className="size-3.5 transition-transform duration-300 group-hover:translate-x-1 group-focus-visible:translate-x-1" />
-                    </span>
-                  </Link>
-                ))}
+                {brandSummaries.map((brand) => {
+                  const logoUrl = getBrandLogoUrl(brand.slug);
+                  return (
+                    <Link
+                      key={brand.slug}
+                      href={`/catalogo?marca=${brand.slug}`}
+                      data-testid="brand-card"
+                      className="group relative flex min-h-[15rem] flex-col justify-between overflow-hidden border border-line bg-surface/60 p-6 transition-colors duration-300 hover:border-gold/50 hover:bg-surface focus-visible:border-gold/50 focus-visible:bg-surface sm:p-8"
+                    >
+                      <span
+                        aria-hidden
+                        className="absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-gold transition-transform duration-300 group-hover:scale-x-100 group-focus-visible:scale-x-100"
+                      />
+                      <div>
+                        <p className="text-[0.54rem] font-semibold tracking-[0.24em] text-gold uppercase">
+                          {pluralize(brand.availableCount, "disponible", "disponibles")}
+                        </p>
+                        {logoUrl ? (
+                          <div className="relative mt-6 h-16 w-full max-w-[12rem]">
+                            <Image
+                              src={logoUrl}
+                              alt={`Logo de ${brand.name}`}
+                              fill
+                              sizes="(min-width: 1024px) 16vw, (min-width: 640px) 28vw, 56vw"
+                              className="object-contain object-left transition-transform duration-500 group-hover:scale-[1.025] motion-reduce:transition-none"
+                            />
+                          </div>
+                        ) : (
+                          <h3 className="mt-6 font-display text-3xl font-normal tracking-[-0.02em] text-ivory transition-colors group-hover:text-gold group-focus-visible:text-gold sm:text-4xl">
+                            {brand.name}
+                          </h3>
+                        )}
+                      </div>
+                      <div className="mt-8 flex items-center justify-between gap-4 border-t border-line pt-5">
+                        <span className="text-[0.58rem] font-semibold tracking-[0.24em] text-gold uppercase">
+                          Explorar marca
+                        </span>
+                        <ArrowRightIcon className="size-4 text-gold transition-transform duration-300 group-hover:translate-x-1 group-focus-visible:translate-x-1" />
+                      </div>
+                      <span
+                        aria-hidden
+                        className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-gold transition-transform duration-300 group-hover:scale-x-100 group-focus-visible:scale-x-100"
+                      />
+                    </Link>
+                  );
+                })}
               </div>
 
               <div className="mt-8 flex flex-col items-center gap-3 text-center">
@@ -302,7 +320,7 @@ export default async function HomePage() {
           <div className="lg:col-span-9">
             <h2
               id="manifesto-title"
-              className="max-w-5xl font-display text-[clamp(2rem,4.5vw,4.25rem)] leading-[1.05] font-light tracking-[-0.03em] text-ivory"
+              className="max-w-5xl font-display text-[clamp(2rem,4.5vw,4.25rem)] leading-[1.02] font-normal tracking-[-0.03em] text-ivory"
             >
               No vendemos frascos.{" "}
               <span className="text-gold italic">Traducimos intenciones</span> en aroma.
@@ -324,7 +342,7 @@ export default async function HomePage() {
             </p>
             <h2
               id="advice-title"
-              className="mt-5 max-w-4xl font-display text-[clamp(2.4rem,5vw,5rem)] leading-[0.95] font-light tracking-[-0.04em]"
+              className="mt-5 max-w-4xl font-display text-[clamp(2.4rem,5vw,5rem)] leading-[0.95] font-normal tracking-[-0.04em]"
             >
               ¿No sabes por dónde empezar?
             </h2>
@@ -335,13 +353,13 @@ export default async function HomePage() {
               Cuéntanos qué te gusta, para qué ocasión lo buscas y cuánto quieres
               invertir. Te respondemos personalmente.
             </p>
-            <ButtonLink
+            <WhatsAppLink
               href={whatsappUrl ?? "/contacto"}
+              label={whatsappUrl ? "Escribir por WhatsApp" : "Ir a contacto"}
               external={Boolean(whatsappUrl)}
-              className="mt-6 border-ink bg-ink text-ivory hover:border-gold hover:bg-gold hover:text-ink"
-            >
-              Escribir por WhatsApp
-            </ButtonLink>
+              variant="primary"
+              className="mt-6 size-12 border-ink bg-ink text-ivory hover:border-gold hover:bg-gold hover:text-ink"
+            />
           </div>
         </Container>
       </section>

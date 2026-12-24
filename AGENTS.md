@@ -256,7 +256,8 @@ Reglas de escritura:
 ## 7. Diseño
 
 - Identidad: negro, dorado y marfil; editorial, asimétrico, con aire.
-- Tipografía: Fraunces (display) + Manrope (texto).
+- Tipografía: **Bodoni Moda** (display, con itálica) + **DM Sans** (texto), vía
+  `next/font`; reemplazaron a Fraunces + Manrope el 2026-12-24.
 - Usar los tokens existentes (`ink`, `surface`, `gold`, `ivory`, `muted`,
   `line`); no inventar colores sueltos.
 - Prohibido el look de plantilla: gradientes violetas, tres cards genéricas,
@@ -429,8 +430,8 @@ Ramas remotas: `main`, `develop`, features y docs.
 - **Seguridad (2026-12-15):** auditoría en `docs/operaciones/seguridad.md` y
   ADR-0007; rate limit en health/cart/auth/intents/catalog-filters, cookies
   HttpOnly, módulos server-only, validación de URLs de imagen, headers extra y
-  tests de inyección SQL/secretos/cookies. Tests actuales: 66 unitarios, 51 de
-  integración, 58 e2e, 9 axe y 8 de diseño en producción (más Lighthouse).
+  tests de inyección SQL/secretos/cookies. Tests actuales: 66 unitarios, 52 de
+  integración, 61 e2e, 9 axe y 11 de diseño en producción (más Lighthouse).
 - **F7 parcial (2026-12-15):** `.lighthouserc.json`,
   `scripts/check-lighthouse-budgets.mjs`, script `test:lighthouse`, job
   `lighthouse`, `pnpm audit` en CI y Dependabot semanal; runbooks `deploy.md`,
@@ -463,6 +464,24 @@ Ramas remotas: `main`, `develop`, features y docs.
   (Q-30 diferida). Gates verdes: 66 unitarios, 51 integración, 58 e2e, 9 axe,
   8 diseño, Lighthouse 4 URLs (JS 173.6–179.2 KB), audit. Pendiente: UAT
   visual en móvil real y resto del plan (RF-39/Q-04, F4.1, Q-20/Q-22,
+  staging/ZAP/release).
+- **UI (2026-12-24):** cuarta iteración con Stitch `SESGO-PERFUM-Hero-V3`
+  (`projects/5373669839693998369`): hero de productos destacados con fondos
+  dinámicos y sin el titular “El aroma es el mensaje”, tipografía global
+  **Bodoni Moda + DM Sans**, WhatsApp solo con icono accesible (`WhatsAppLink`),
+  logos oficiales de Afnan/Armaf/Lattafa normalizados en `public/img/brands/`,
+  footer sin disclaimer de imágenes de referencia, logos SESGO en header/footer/
+  ficha, barra activa animada en la navegación y sección “Despliegue de la
+  fragancia” con frasco 3D CSS ilustrativo y especificaciones reales en la ficha
+  (`PerfumeUnfold`). Requisitos `HM-01..HM-09` en
+  `docs/00-discovery/requisitos-hero-3d-marca.md` y feature en
+  `docs/features/ui-hero-3d-brand.md`; Nano Banana no se usó (Q-30 diferida).
+  `CategorySidebarMount` carga el panel de filtros solo al abrirse y Umami usa
+  `<script defer>` nativo; CI hace `pnpm db:seed` antes del build e2e. Gates
+  verdes: 66 unitarios, 52 integración, 61 e2e, 9 axe, 11 diseño, Lighthouse
+  4 URLs (JS 175.9 / 179.1 / 177.4 / 173.6 KB; performance 97/98/100/100; LCP
+  2.63/2.43/1.58/0.91 s; CLS 0), audit. Pendiente: UAT visual en móvil real y
+  resto del plan (RF-39/Q-04, F4.1, Q-20/Q-22, Q-15/Q-16, Q-10,
   staging/ZAP/release).
 - **Q-12/Q-17 (2026-12-15):** filtros de género/disponibilidad y `order_intents`
   sin datos personales implementados con migración 0002; la pasada visual de UI

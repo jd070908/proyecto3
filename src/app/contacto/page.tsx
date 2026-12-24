@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 import { HeroTopography } from "@/components/home/hero-topography";
-import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { WhatsAppLink } from "@/components/ui/whatsapp-link";
 import { PAYMENT_METHODS_TEXT } from "@/lib/payments";
 import { siteConfig } from "@/lib/site";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
@@ -62,9 +62,13 @@ export default function ContactPage() {
           </p>
 
           <div className="mt-10">
-            <ButtonLink href={whatsappUrl ?? "/faq"} external={Boolean(whatsappUrl)}>
-              {whatsappUrl ? "Escribir por WhatsApp" : "Ver preguntas frecuentes"}
-            </ButtonLink>
+            <WhatsAppLink
+              href={whatsappUrl ?? "/faq"}
+              label={whatsappUrl ? "Escribir por WhatsApp" : "Ver preguntas frecuentes"}
+              external={Boolean(whatsappUrl)}
+              variant="primary"
+              className="size-12"
+            />
           </div>
 
           <div className="editorial-rule mt-10 max-w-sm" aria-hidden />

@@ -32,6 +32,87 @@ function escapeLikePattern(value: string): string {
   return value.replace(/[!%_]/g, "!$&");
 }
 
+type CatalogCardRow = {
+  id: string;
+  name: string;
+  slug: string;
+  type: CatalogProductCard["type"];
+  brandName: string;
+  brandSlug: string;
+  familyName: string;
+  familySlug: string;
+};
+
+async function loadCatalogCards(
+  database: Database,
+  rows: CatalogCardRow[],
+): Promise<CatalogProductCard[]> {
+  if (rows.length === 0) {
+    return [];
+  }
+
+  const productIds = rows.map((row) => row.id);
+  const [variantRows, imageRows] = await Promise.all([
+    database
+      .select({
+        productId: productVariants.productId,
+        priceCents: productVariants.priceCents,
+        stock: productVariants.stock,
+      })
+      .from(productVariants)
+      .where(
+        and(
+          inArray(productVariants.productId, productIds),
+          eq(productVariants.isActive, true),
+          gt(productVariants.priceCents, 0),
+        ),
+      ),
+    database
+      .select({
+        productId: productImages.productId,
+        url: productImages.url,
+        alt: productImages.alt,
+        isPrimary: productImages.isPrimary,
+        position: productImages.position,
+      })
+      .from(productImages)
+      .where(inArray(productImages.productId, productIds))
+      .orderBy(asc(productImages.position)),
+  ]);
+
+  const variantsByProduct = new Map<string, { priceCents: number; stock: number }[]>();
+  for (const variant of variantRows) {
+    const list = variantsByProduct.get(variant.productId) ?? [];
+    list.push({ priceCents: variant.priceCents, stock: variant.stock });
+    variantsByProduct.set(variant.productId, list);
+  }
+
+  const primaryImageByProduct = new Map<string, { url: string; alt: string }>();
+  for (const image of imageRows) {
+    const current = primaryImageByProduct.get(image.productId);
+    if (!current || image.isPrimary) {
+      primaryImageByProduct.set(image.productId, { url: image.url, alt: image.alt });
+    }
+  }
+
+  return rows.map((row) => {
+    const variants = variantsByProduct.get(row.id) ?? [];
+    const prices = variants.map((variant) => variant.priceCents);
+    const image = primaryImageByProduct.get(row.id);
+
+    return {
+      ...row,
+      priceFromCents: prices.length > 0 ? Math.min(...prices) : null,
+      variantCount: variants.length,
+      inStock: variants.some((variant) => variant.stock > 0),
+      primaryImage: image ?? {
+        url: PLACEHOLDER_IMAGE,
+        alt: `Imagen de referencia de ${row.name}`,
+      },
+    };
+  });
+}
+
 /**
  * Consultas públicas del catálogo. No usan caché de Next para poder probarse
  * contra Postgres real; las funciones cacheadas viven en `cached.ts`.
@@ -133,73 +214,34 @@ export async function listCatalogProducts(
     .limit(pageSize)
     .offset(offset);
 
-  if (rows.length === 0) {
-    return { items: [], total, page: filters.page, pageCount };
-  }
-
-  const productIds = rows.map((row) => row.id);
-
-  const [variantRows, imageRows] = await Promise.all([
-    database
-      .select({
-        productId: productVariants.productId,
-        priceCents: productVariants.priceCents,
-        stock: productVariants.stock,
-      })
-      .from(productVariants)
-      .where(
-        and(
-          inArray(productVariants.productId, productIds),
-          eq(productVariants.isActive, true),
-          gt(productVariants.priceCents, 0),
-        ),
-      ),
-    database
-      .select({
-        productId: productImages.productId,
-        url: productImages.url,
-        alt: productImages.alt,
-        isPrimary: productImages.isPrimary,
-        position: productImages.position,
-      })
-      .from(productImages)
-      .where(inArray(productImages.productId, productIds))
-      .orderBy(asc(productImages.position)),
-  ]);
-
-  const variantsByProduct = new Map<string, { priceCents: number; stock: number }[]>();
-  for (const variant of variantRows) {
-    const list = variantsByProduct.get(variant.productId) ?? [];
-    list.push({ priceCents: variant.priceCents, stock: variant.stock });
-    variantsByProduct.set(variant.productId, list);
-  }
-
-  const primaryImageByProduct = new Map<string, { url: string; alt: string }>();
-  for (const image of imageRows) {
-    const current = primaryImageByProduct.get(image.productId);
-    if (!current || image.isPrimary) {
-      primaryImageByProduct.set(image.productId, { url: image.url, alt: image.alt });
-    }
-  }
-
-  const items: CatalogProductCard[] = rows.map((row) => {
-    const variants = variantsByProduct.get(row.id) ?? [];
-    const prices = variants.map((variant) => variant.priceCents);
-    const image = primaryImageByProduct.get(row.id);
-
-    return {
-      ...row,
-      priceFromCents: prices.length > 0 ? Math.min(...prices) : null,
-      variantCount: variants.length,
-      inStock: variants.some((variant) => variant.stock > 0),
-      primaryImage: image ?? {
-        url: PLACEHOLDER_IMAGE,
-        alt: `Imagen de referencia de ${row.name}`,
-      },
-    };
-  });
-
+  const items = await loadCatalogCards(database, rows);
   return { items, total, page: filters.page, pageCount };
+}
+
+export async function listFeaturedCatalogProducts(
+  database: Database,
+  limit = 3,
+): Promise<CatalogProductCard[]> {
+  const safeLimit = Math.max(1, Math.min(6, Math.trunc(limit)));
+  const rows = await database
+    .select({
+      id: products.id,
+      name: products.name,
+      slug: products.slug,
+      type: products.type,
+      brandName: brands.name,
+      brandSlug: brands.slug,
+      familyName: olfactoryFamilies.name,
+      familySlug: olfactoryFamilies.slug,
+    })
+    .from(products)
+    .innerJoin(brands, eq(products.brandId, brands.id))
+    .innerJoin(olfactoryFamilies, eq(products.familyId, olfactoryFamilies.id))
+    .where(and(eq(products.status, "published"), eq(products.featured, true)))
+    .orderBy(sql`${products.publishedAt} DESC NULLS LAST`, desc(products.id))
+    .limit(safeLimit);
+
+  return loadCatalogCards(database, rows);
 }
 
 export async function getCatalogProductBySlug(

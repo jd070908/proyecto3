@@ -1,8 +1,8 @@
 import Link from "next/link";
 
 import { Logo } from "@/components/brand/logo";
-import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { WhatsAppLink } from "@/components/ui/whatsapp-link";
 import { siteConfig } from "@/lib/site";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
@@ -55,14 +55,13 @@ export function SiteFooter() {
               Escríbenos y te ayudamos a encontrar una fragancia según tu estilo, la
               ocasión y las notas que disfrutas.
             </p>
-            <ButtonLink
+            <WhatsAppLink
               href={whatsappUrl ?? "/contacto"}
+              label={whatsappUrl ? "Escribir por WhatsApp" : "Ir a contacto"}
               external={Boolean(whatsappUrl)}
               variant="outline"
-              className="mt-6"
-            >
-              {whatsappUrl ? "Escribir por WhatsApp" : "Ir a contacto"}
-            </ButtonLink>
+              className="mt-6 size-12"
+            />
           </div>
         </div>
 
@@ -83,8 +82,7 @@ export function SiteFooter() {
 
         <p className="mt-6 max-w-2xl text-[0.62rem] leading-relaxed text-muted/80">
           Precios en dólares estadounidenses (USD). Disponibilidad y métodos de pago
-          sujetos a confirmación por WhatsApp. Las imágenes de referencia se reemplazan
-          por fotografías reales del producto.
+          sujetos a confirmación por WhatsApp.
         </p>
       </Container>
     </footer>
