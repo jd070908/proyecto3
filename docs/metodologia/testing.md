@@ -47,7 +47,7 @@
 | Lista de deseos local (RH-05) | `wishlist/storage.test.ts` | — | `e2e/wishlist.spec.ts` (tarjetas, ficha, persistencia, drawer) | axe drawer | sin JS extra fuera del provider |
 | Pipeline de calidad de diseño (RH-10/11) | — | — | `e2e/design-quality.spec.ts` (`pnpm test:design`) | estilos, foco, movimiento | tokens, sombras, animaciones, metadatos |
 | Páginas interiores y panel (RP-01..05) | — | — | `e2e/faq.spec.ts`, `e2e/legal.spec.ts`, `e2e/admin.spec.ts`, `e2e/design-quality.spec.ts` | axe FAQ/legales/login + diseño móvil | Lighthouse FAQ; sin JS nuevo |
-| Hero de productos, tipografía, marcas, nav activa y 3D (HM-01..09) | — | `listFeaturedCatalogProducts` (`catalog.integration.test.ts`: publicados, orden, límite, borradores) | `e2e/home.spec.ts`, `e2e/home-redesign.spec.ts`, `e2e/design-quality.spec.ts` (hero, logos, icono WhatsApp, nav activa, despliegue 3D), `e2e/product.spec.ts` | axe home/ficha; iconos con nombre accesible; 3D con foco | Lighthouse 4 URLs (JS ≤ 180 KB), LCP/CLS/TBT |
+| Hero de productos, tipografía, marcas, nav activa y 3D (HM-01..10) | — | `listFeaturedCatalogProducts` (`catalog.integration.test.ts`: publicados, orden, límite, borradores) | `e2e/home.spec.ts`, `e2e/home-redesign.spec.ts`, `e2e/design-quality.spec.ts` (hero, logos, icono WhatsApp, nav activa, despliegue 3D con 9 capas), `e2e/product.spec.ts` | axe home/ficha; iconos con nombre accesible; 3D con foco | Lighthouse 4 URLs (JS ≤ 180 KB), LCP/CLS/TBT |
 
 ## 3. Unit tests
 
@@ -189,9 +189,9 @@ Flujos cubiertos hoy:
 14. Calidad de diseño (`pnpm test:design`): logo centrado desktop/móvil, sin
     overflow, hero/degradado/topografía, hero de productos con rotación y
     controles, logos de marca cargados, WhatsApp como icono accesible, nav
-    activa con barra animada, despliegue 3D con specs y giro al hover,
-    tokens/Bodoni Moda/DM Sans, sombras, radios rectos, ausencia de morados,
-    animación de sidebar, cierre por Escape con retorno de foco,
+    activa con barra animada, despliegue 3D con 9 capas apiladas y giro al
+    hover, tokens/Bodoni Moda/DM Sans, sombras, radios rectos, ausencia de
+    morados, animación de sidebar, cierre por Escape con retorno de foco,
     `prefers-reduced-motion`, metadata/footer/JSON-LD, páginas interiores en
     390 px (FAQ/contacto/legal/login) y dashboard admin (módulos rectos, sin
     sombras).
@@ -229,8 +229,9 @@ y acciones del header en desktop/móvil sin overflow; 3 rayas del trigger;
 hero con degradado negro→marfil, topografía dorada, productos reales y sellos;
 hero de productos con rotación, marca de agua y controles; logos de marca
 cargados con `alt`; WhatsApp como icono accesible sin texto visible; barra
-activa animada en la navegación; despliegue 3D con especificaciones y giro;
-tokens/Bodoni Moda/DM Sans; tarjetas sin radios grandes ni `box-shadow`;
+activa animada en la navegación; despliegue 3D con especificaciones, 9 capas
+apiladas con sombreado distinto y giro; tokens/Bodoni Moda/DM Sans; tarjetas
+sin radios grandes ni `box-shadow`;
 ausencia de gradientes violetas; sidebar `dialog` oculta por defecto con
 animación 0.22 s, cierre por Escape y foco devuelto; `prefers-reduced-motion`
 (topografía y drawers sin animación); metadatos, canonical, JSON-LD, footer;

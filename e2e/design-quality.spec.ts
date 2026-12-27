@@ -306,6 +306,27 @@ test.describe("calidad de diseño y requisitos visuales", () => {
     ).toBeVisible();
 
     const bottle = page.locator(".product-3d-bottle");
+    await expect(bottle).toHaveAttribute("data-layer-count", "9");
+    const layers = page.getByTestId("perfume-3d-layer");
+    await expect(layers).toHaveCount(9);
+    const layerStyles = await layers.evaluateAll((elements) =>
+      elements.map((element) => {
+        const style = window.getComputedStyle(element);
+        return {
+          transform: style.transform,
+          background: style.backgroundImage,
+          borderColor: style.borderTopColor,
+        };
+      }),
+    );
+    expect(new Set(layerStyles.map((layer) => layer.transform)).size).toBe(9);
+    expect(
+      new Set(layerStyles.map((layer) => layer.background)).size,
+    ).toBeGreaterThanOrEqual(4);
+    expect(
+      new Set(layerStyles.map((layer) => layer.borderColor)).size,
+    ).toBeGreaterThanOrEqual(4);
+
     const before = await bottle.evaluate(
       (element) => window.getComputedStyle(element).transform,
     );

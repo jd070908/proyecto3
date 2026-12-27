@@ -1045,6 +1045,44 @@
 
 ---
 
+### 2026-12-27 — Modelo 3D del perfume por capas
+
+**Hecho**
+
+- **Requisito:** se añadió `HM-10` en
+  `docs/00-discovery/requisitos-hero-3d-marca.md`: frasco 3D por capas
+  superpuestas (entre 4 y 9) para generar sombreado.
+- **Implementación:** `PerfumeUnfold` pasó de tres caras planas a **9 capas**
+  `span.bottle-layer` apiladas con `translateZ` escalonado; cada capa recibe
+  variables CSS propias para degradado, borde y sombra interior, generando el
+  sombreado acumulativo y el grosor visible en el borde al girar. La etiqueta y
+  el brillo quedan en `.bottle-front-detail`; cuello y tapa llevan bandas
+  repetidas que refuerzan el efecto por capas.
+- **Estilos:** `src/app/globals.css` reemplaza `.bottle-face`/`.bottle-front`/
+  `.bottle-back`/`.bottle-right` por `.bottle-layer` y
+  `.bottle-front-detail`; se mantienen giro hover/focus, flotación y
+  `prefers-reduced-motion`. Sin JS cliente nuevo ni dependencias.
+- **Tests:** `e2e/design-quality.spec.ts` verifica `data-layer-count="9"`,
+  9 capas, 9 transformaciones únicas y al menos 4 fondos/bordes distintos,
+  además del giro al hover.
+
+**Verificación**
+
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (66),
+  `pnpm test:integration` (52), `pnpm build`, `CI=1 pnpm test:e2e` (61),
+  `CI=1 pnpm test:a11y` (9), `pnpm test:design` (11),
+  `pnpm test:lighthouse` (JS 175.9 / 179.1 / 177.4 / 173.6 KB) y
+  `pnpm audit --prod --audit-level=high` pasan.
+- Capturas locales de la escena 3D en reposo y hover revisadas; las 9 capas se
+  distinguen en el borde lateral y el sombreado acompaña el giro.
+
+**Pendientes**
+
+- UAT visual en dispositivo móvil real; el resto del plan queda igual que en la
+  iteración anterior.
+
+---
+
 ## Registro de cambios de alcance
 
 | Fecha | Cambio | Motivo | Impacto |

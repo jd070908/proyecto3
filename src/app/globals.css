@@ -230,51 +230,35 @@ dialog[open].drawer-panel {
   transform: scale(1.18) rotateX(-2deg) rotateY(24deg);
 }
 
-.bottle-face {
+.bottle-layer {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  border: 1px solid rgb(226 198 143 / 0.55);
+  inset: 0;
+  border: 1px solid rgb(226 198 143 / var(--layer-border-alpha));
   clip-path: polygon(8% 0, 92% 0, 100% 10%, 100% 100%, 0 100%, 0 10%);
-}
-
-.bottle-front {
-  transform: translateZ(1.5rem);
+  transform: translateZ(calc((var(--layer) - 4) * 0.32rem));
   background:
     repeating-linear-gradient(
       118deg,
       transparent 0 14px,
-      rgb(244 239 230 / 0.06) 14px 15px
+      rgb(244 239 230 / 0.05) 14px 15px
     ),
     linear-gradient(
-      135deg,
-      rgb(198 161 91 / 0.6),
-      rgb(45 32 17 / 0.86) 32%,
-      rgb(226 198 143 / 0.38) 54%,
-      rgb(58 41 19 / 0.9) 78%,
-      rgb(198 161 91 / 0.5)
+      118deg,
+      rgb(8 8 8 / 0.94) 0%,
+      rgb(72 52 24 / var(--layer-mid-alpha)) 18%,
+      rgb(198 161 91 / var(--layer-alpha)) 36%,
+      rgb(244 239 230 / var(--layer-light-alpha)) 51%,
+      rgb(74 53 26 / var(--layer-mid-alpha)) 70%,
+      rgb(8 8 8 / 0.96) 100%
     );
-  box-shadow:
-    inset 0 0 0 1px rgb(244 239 230 / 0.08),
-    inset 0 -2rem 2rem rgb(8 8 8 / 0.35);
+  box-shadow: inset 0 0 1.4rem rgb(8 8 8 / var(--layer-shadow-alpha));
 }
 
-.bottle-back {
-  transform: translateZ(-1.5rem) rotateY(180deg);
-  background: rgb(24 18 11 / 0.92);
-}
-
-.bottle-right {
-  top: 0;
-  left: 100%;
-  width: 3rem;
-  height: 100%;
-  transform-origin: left center;
-  transform: translateZ(1.5rem) rotateY(90deg);
-  background: linear-gradient(180deg, rgb(198 161 91 / 0.48), rgb(24 17 9 / 0.96));
-  clip-path: none;
+.bottle-front-detail {
+  position: absolute;
+  inset: 0;
+  transform: translateZ(1.66rem);
+  pointer-events: none;
 }
 
 .bottle-glare {
@@ -330,7 +314,9 @@ dialog[open].drawer-panel {
   width: 2.4rem;
   height: 1.4rem;
   transform: translateX(-50%);
-  background: linear-gradient(90deg, #6f5325, #e2c68f 45%, #8e6b35);
+  background:
+    repeating-linear-gradient(90deg, rgb(8 8 8 / 0.16) 0 2px, transparent 2px 5px),
+    linear-gradient(90deg, #6f5325, #e2c68f 45%, #8e6b35);
 }
 
 .bottle-cap {
@@ -339,9 +325,11 @@ dialog[open].drawer-panel {
   left: 50%;
   width: 4.2rem;
   height: 2.5rem;
-  transform: translateX(-50%);
   clip-path: polygon(8% 0, 92% 0, 100% 22%, 100% 100%, 0 100%, 0 22%);
-  background: linear-gradient(90deg, #8a6b36, #f0d9a8 45%, #b99453 70%, #6e5227);
+  transform: translateX(-50%);
+  background:
+    repeating-linear-gradient(90deg, rgb(8 8 8 / 0.14) 0 2px, transparent 2px 6px),
+    linear-gradient(90deg, #8a6b36, #f0d9a8 45%, #b99453 70%, #6e5227);
 }
 
 .product-3d-progress {
