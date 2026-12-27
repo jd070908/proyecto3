@@ -1,6 +1,6 @@
 # UI — Hero de productos, tipografía, marcas y despliegue 3D
 
-- **Fecha:** 2026-12-24
+- **Fecha:** 2026-12-24 (actualizado 2026-12-27: modelo 3D por capas).
 - **Estado:** implementado y verificado en `feat/ui-hero-3d-brand`.
 - **Requisitos:** [requisitos-hero-3d-marca.md](../00-discovery/requisitos-hero-3d-marca.md)
   (`HM-01` a `HM-09`).
@@ -19,7 +19,9 @@ llamadas a WhatsApp son iconos accesibles y las marcas muestran sus logos
 oficiales en dorado. La barra de navegación marca la sección activa con una
 línea animada y la ficha suma un despliegue 3D ilustrativo con las
 especificaciones reales del perfume, manteniendo el presupuesto de JS y los
-gates de accesibilidad/rendimiento.
+gates de accesibilidad/rendimiento. El frasco 3D se compone de **9 capas
+superpuestas en profundidad** que generan el sombreado y el grosor visible al
+girar.
 
 ## Criterios y cambios implementados
 
@@ -34,6 +36,7 @@ gates de accesibilidad/rendimiento.
 | HM-07 Navegación activa | `src/components/layout/site-nav.tsx` cliente con `aria-current="page"`, barra `scale-x` animada, hover/focus y sincronización con URL; `site-header.tsx` lo integra junto al trigger de filtros. | `e2e/design-quality.spec.ts` (barra activa en `/catalogo` y `aria-current` en `/contacto`) |
 | HM-08 Despliegue 3D | `src/components/product/perfume-unfold.tsx` (Server Component) con frasco CSS 3D, giro hover/focus, flotación, topografía, especificaciones reales y aviso de modelo ilustrativo; estilos en `src/app/globals.css` con reglas `prefers-reduced-motion`; CTA WhatsApp con icono. | `e2e/design-quality.spec.ts` (sección, specs, giro), axe ficha |
 | HM-09 Calidad, rendimiento y CI | `e2e/design-quality.spec.ts` ampliado a 11 tests; `.github/workflows/ci.yml` ejecuta `pnpm db:seed` antes de build/e2e; `CategorySidebarMount` importa el panel de filtros solo al abrirlo para recuperar presupuesto JS; el script de Umami usa `<script defer>` nativo en lugar del runtime de `next/script`. | Todos los gates de verificación |
+| HM-10 Modelo 3D por capas | `PerfumeUnfold` renderiza 9 `span.bottle-layer` con variables CSS por capa (`--layer-alpha`, `--layer-mid-alpha`, `--layer-light-alpha`, `--layer-border-alpha`, `--layer-shadow-alpha`) y `translateZ` escalonado; `globals.css` define el degradado, borde y sombra de cada capa; `.bottle-front-detail` mantiene etiqueta y brillo al frente; cuello y tapa usan bandas repetidas. Se eliminaron las caras planas front/back/right anteriores. | `e2e/design-quality.spec.ts` (9 capas, 9 `transform` únicos, ≥4 fondos/bordes distintos, giro) |
 
 ## Fuentes de logos de marca
 
@@ -65,6 +68,12 @@ para las tarjetas oscuras; no se copió código ni assets de otros catálogos:
 - `pnpm audit --prod --audit-level=high` sin vulnerabilidades conocidas.
 - Capturas locales revisadas en desktop (1440 px) y móvil (390 px) para home y
   ficha; logos de marca cargando y despliegue 3D visible.
+- **Actualización 2026-12-27:** `pnpm format:check`, `pnpm lint`,
+  `pnpm typecheck`, `pnpm build`, `pnpm test` (66), `pnpm test:integration`
+  (52), `CI=1 pnpm test:e2e` (61), `CI=1 pnpm test:a11y` (9),
+  `pnpm test:design` (11) y `pnpm test:lighthouse` (JS 175.9 / 179.1 / 177.4 /
+  173.6 KB) pasan; capturas locales de la escena 3D en reposo y hover revisadas
+  con las 9 capas visibles en el borde.
 
 ## Riesgos y pendientes
 

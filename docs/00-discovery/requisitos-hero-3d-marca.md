@@ -1,6 +1,6 @@
 # Requisitos — Hero de productos, tipografía, marcas y despliegue 3D
 
-- **Fecha:** 2026-12-24
+- **Fecha:** 2026-12-24 (actualizado 2026-12-27 con `HM-10`: modelo 3D por capas).
 - **Estado:** implementado en `feat/ui-hero-3d-brand`.
 - **Alcance:** hero de la home, tipografía global, CTA de WhatsApp con icono,
   logos oficiales en “Explora por marca”, pie de página, logos SESGO, barra
@@ -37,6 +37,7 @@ sitio mantiene el presupuesto de JS (≤ 180 KB transferidos) y accesibilidad AA
 | HM-07 | Barra activa animada en la navegación | Los enlaces `Catálogo`, `Árabes`, `Diseñador`, `FAQ` y `Contacto` muestran una barra dorada inferior que se anima al marcar la sección activa (`aria-current="page"`), distinguiendo `/catalogo`, `?tipo=arabe`, `?tipo=disenador`, `/faq` y `/contacto`. Hover/focus revelan la barra; `prefers-reduced-motion` elimina la transición; la navegación sigue accesible en desktop (`lg+`) y móvil conserva el acceso por la barra lateral. |
 | HM-08 | Despliegue 3D de la fragancia | La ficha incluye la sección “Despliegue de la fragancia” con un frasco 3D ilustrativo hecho solo con CSS (sin Three.js ni JS cliente adicional) que gira al hover/focus, con animación de flotación desactivada con `prefers-reduced-motion`. Debajo muestra especificaciones reales del producto (tipo, familia, género, concentración, presentaciones con precio, disponibilidad y notas) y la aclaración de que es un modelo ilustrativo. Incluye CTA de WhatsApp con icono. |
 | HM-09 | Calidad, rendimiento y CI | Referencias en Stitch documentadas; sin gradientes violetas ni sombras difusas; axe sin violaciones críticas/serias; JS inicial ≤ 180 KB en home, catálogo, ficha y FAQ; CI ejecuta `pnpm db:seed` antes de `pnpm build`/e2e para que el home cacheado tenga datos; tests de diseño cubren los requisitos anteriores. |
+| HM-10 | Modelo 3D por capas (2026-12-27) | El frasco 3D se construye con **9 capas** superpuestas en profundidad (`translateZ`), dentro del rango pedido de 4 a 9. Cada capa tiene su propio degradado, borde y sombra interior para generar sombreado acumulativo y un borde escalonado visible al girar. La etiqueta y el brillo viven en un plano frontal; cuello y tapa conservan bandas de capas. Sin JS cliente adicional ni dependencias; se mantiene el giro hover/focus, `prefers-reduced-motion` y el test de diseño verifica 9 capas con transformaciones únicas y al menos 4 sombreados distintos. |
 
 ## No objetivos
 

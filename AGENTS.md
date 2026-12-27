@@ -473,9 +473,13 @@ Ramas remotas: `main`, `develop`, features y docs.
   footer sin disclaimer de imágenes de referencia, logos SESGO en header/footer/
   ficha, barra activa animada en la navegación y sección “Despliegue de la
   fragancia” con frasco 3D CSS ilustrativo y especificaciones reales en la ficha
-  (`PerfumeUnfold`). Requisitos `HM-01..HM-09` en
+  (`PerfumeUnfold`). Requisitos `HM-01..HM-10` en
   `docs/00-discovery/requisitos-hero-3d-marca.md` y feature en
   `docs/features/ui-hero-3d-brand.md`; Nano Banana no se usó (Q-30 diferida).
+  **Modelo 3D por capas (2026-12-27):** `PerfumeUnfold` usa 9 capas superpuestas
+  en `translateZ` con degradado/borde/sombra propios (rango pedido 4–9) para
+  generar sombreado y grosor visible al girar; el test de diseño verifica las 9
+  capas y sus estilos. Sin JS nuevo.
   `CategorySidebarMount` carga el panel de filtros solo al abrirse y Umami usa
   `<script defer>` nativo; CI hace `pnpm db:seed` antes del build e2e. Gates
   verdes: 66 unitarios, 52 integración, 61 e2e, 9 axe, 11 diseño, Lighthouse

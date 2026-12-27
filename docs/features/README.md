@@ -62,7 +62,7 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | RF-39 | Gestión de administradores | — | ⚪ Futuro (Could) |
 | RH-01 a RH-11 | Rediseño de home y experiencia de catálogo (`src/app/page.tsx`, header, sidebar, wishlist, búsqueda, rango de precios, recién llegados, marcas) | `filters.test.ts`, `catalog.integration.test.ts`, `wishlist/storage.test.ts`, `e2e/home-redesign.spec.ts`, `e2e/design-quality.spec.ts`, `e2e/wishlist.spec.ts`, `e2e/filters.spec.ts`, `e2e/search.spec.ts` | ✅ Implementado 2026-12-15 |
 | RP-01 a RP-05 | Pulido editorial de FAQ, contacto, legales, login y panel admin | `e2e/design-quality.spec.ts`, `e2e/faq.spec.ts`, `e2e/legal.spec.ts`, `e2e/admin.spec.ts` | ✅ Implementado 2026-12-15 |
-| HM-01 a HM-09 | Hero de productos destacados, Bodoni Moda + DM Sans, WhatsApp con icono, logos de marca, footer sin disclaimer, logos SESGO, nav activa animada y despliegue 3D con specs | `catalog.integration.test.ts`, `e2e/home.spec.ts`, `e2e/home-redesign.spec.ts`, `e2e/product.spec.ts`, `e2e/design-quality.spec.ts`, `e2e/cart.spec.ts`, axe y Lighthouse | ✅ Implementado 2026-12-24 |
+| HM-01 a HM-10 | Hero de productos destacados, Bodoni Moda + DM Sans, WhatsApp con icono, logos de marca, footer sin disclaimer, logos SESGO, nav activa animada y despliegue 3D con specs y 9 capas | `catalog.integration.test.ts`, `e2e/home.spec.ts`, `e2e/home-redesign.spec.ts`, `e2e/product.spec.ts`, `e2e/design-quality.spec.ts`, `e2e/cart.spec.ts`, axe y Lighthouse | ✅ Implementado 2026-12-24 (capas 2026-12-27) |
 
 ## Seguridad transversal (2026-12-15)
 

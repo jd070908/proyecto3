@@ -87,7 +87,7 @@ Postgres real.
 | WhatsApp como icono accesible | `WhatsAppLink` + `WhatsAppIcon` con `aria-label`, `title` y `size-*` | CTA compacto y consistente; conserva nombre accesible para tests y lectores de pantalla |
 | Logos de marca normalizados | `public/img/brands/<slug>.webp` + mapa `src/lib/catalog/brand-logos.ts`, fallback textual | Identidad de marca sin copiar assets de otros catálogos ni romper tarjetas sin logo |
 | Barra activa de navegación | `SiteNav` cliente con `aria-current="page"` y barra `scale-x` animada | Orienta la sección actual; hover/focus visible y `motion-reduce` |
-| Despliegue 3D CSS | `PerfumeUnfold` (Server Component) con frasco CSS, giro hover/focus y specs reales | Aporte visual sin Three.js ni JS cliente; etiquetado como modelo ilustrativo |
+| Despliegue 3D por capas | `PerfumeUnfold` (Server Component) con 9 `bottle-layer` apiladas en `translateZ`, degradado/borde/sombra por capa, plano frontal para etiqueta/brillo y giro hover/focus | Aporte visual con sombreado acumulativo sin Three.js ni JS cliente; etiquetado como modelo ilustrativo |
 | Overlay oculto con carga diferida | `CategorySidebarMount` importa `./category-sidebar` solo cuando `isOpen` | Mantiene el presupuesto de JS sin penalizar la apertura del panel |
 | Umami con script nativo diferido | `<script defer>` condicional en `layout.tsx` en vez de `next/script` | Evita runtime cliente de `next/script` cuando no hay analítica configurada |
 
@@ -132,8 +132,8 @@ inglés.
 - **CTA WhatsApp:** solo icono con nombre accesible en header, footer,
   interiores, hero y carrito; discreto en desktop y fijo y accesible en móvil.
 - **Ficha de producto:** resumen editorial + despliegue “Despliegue de la
-  fragancia” con frasco 3D CSS ilustrativo, especificaciones reales y CTA de
-  WhatsApp con icono.
+  fragancia” con frasco 3D CSS ilustrativo de 9 capas superpuestas que generan
+  el sombreado, especificaciones reales y CTA de WhatsApp con icono.
 - **Estados:** vacío con acción, error con reintento, carga con skeleton estable.
 - **Motion:** 150–250 ms, `ease-out`, respeta `prefers-reduced-motion`.
 

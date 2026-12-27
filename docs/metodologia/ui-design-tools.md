@@ -293,3 +293,12 @@ necesario volver a modelar una pantalla completa en Stitch.
   accesibilidad 100. Capturas locales revisadas en desktop 1440 px y móvil
   390 px; el catálogo queda en 179.1 KB, por lo que cualquier isla cliente nueva
   debe justificarse y medirse.
+- **Actualización 2026-12-27 — modelo 3D por capas:** a pedido del
+  desarrollador, el frasco pasó de 3 caras planas a **9 capas superpuestas**
+  (`span.bottle-layer` con `translateZ` escalonado y variables CSS por capa para
+  degradado, borde y sombra interior), dentro del rango 4–9. La etiqueta/brillo
+  viven en `.bottle-front-detail`; cuello y tapa usan bandas repetidas. Sin JS
+  nuevo ni dependencias; `e2e/design-quality.spec.ts` verifica 9 capas, 9
+  transformaciones únicas y ≥4 sombreados distintos. Gates verdes tras el
+  cambio: 66 unitarios, 52 integración, 61 e2e, 9 axe, 11 diseño y Lighthouse
+  175.9 / 179.1 / 177.4 / 173.6 KB.

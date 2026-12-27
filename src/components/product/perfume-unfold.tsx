@@ -1,4 +1,5 @@
 import Image from "next/image";
+import type { CSSProperties } from "react";
 
 import { HeroTopography } from "@/components/home/hero-topography";
 import { Container } from "@/components/ui/container";
@@ -16,6 +17,22 @@ import { buildWhatsAppUrl } from "@/lib/whatsapp";
 type PerfumeUnfoldProps = {
   product: CatalogProductDetail;
 };
+
+const BOTTLE_LAYER_COUNT = 9;
+const BOTTLE_LAYERS = Array.from({ length: BOTTLE_LAYER_COUNT }, (_, index) => index);
+
+function bottleLayerStyle(layer: number): CSSProperties {
+  const progress = layer / (BOTTLE_LAYER_COUNT - 1);
+
+  return {
+    "--layer": layer,
+    "--layer-alpha": (0.16 + progress * 0.48).toFixed(2),
+    "--layer-mid-alpha": (0.32 + progress * 0.42).toFixed(2),
+    "--layer-light-alpha": (0.1 + progress * 0.34).toFixed(2),
+    "--layer-border-alpha": (0.16 + progress * 0.34).toFixed(2),
+    "--layer-shadow-alpha": (0.6 - progress * 0.3).toFixed(2),
+  } as CSSProperties;
+}
 
 function joinNotes(notes: string[]): string {
   return notes.join(" · ");
@@ -102,10 +119,21 @@ export function PerfumeUnfold({ product }: PerfumeUnfoldProps) {
                 className="relative z-10 mt-8 flex h-[19rem] items-center justify-center"
               >
                 <div className="product-3d-float">
-                  <div className="product-3d-bottle">
-                    <div className="bottle-face bottle-back" />
-                    <div className="bottle-face bottle-right" />
-                    <div className="bottle-face bottle-front">
+                  <div
+                    className="product-3d-bottle"
+                    data-layer-count={BOTTLE_LAYER_COUNT}
+                  >
+                    {BOTTLE_LAYERS.map((layer) => (
+                      <span
+                        key={layer}
+                        aria-hidden
+                        data-testid="perfume-3d-layer"
+                        data-layer={layer}
+                        className="bottle-layer"
+                        style={bottleLayerStyle(layer)}
+                      />
+                    ))}
+                    <div className="bottle-front-detail">
                       <span className="bottle-glare" />
                       <span className="bottle-label">
                         <span className="bottle-label-brand">SESGO</span>
