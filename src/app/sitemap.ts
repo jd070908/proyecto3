@@ -4,6 +4,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db/client";
 import { CATALOG_CACHE_TAG } from "@/lib/catalog/cache-tags";
 import { listPublishedProductSitemapEntries } from "@/lib/catalog/queries";
+import { legalDocuments } from "@/lib/legal";
 import { siteConfig } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -13,6 +14,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const products = await listPublishedProductSitemapEntries(db);
   const staticLastModified = new Date(siteConfig.lastUpdated);
+  const legalLastModified = new Date(
+    Object.values(legalDocuments).reduce(
+      (latest, document) => (document.updatedAt > latest ? document.updatedAt : latest),
+      "",
+    ),
+  );
 
   return [
     {
@@ -32,6 +39,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: staticLastModified,
       changeFrequency: "weekly",
       priority: 0.8,
+    },
+    {
+      url: `${siteConfig.url}/legal`,
+      lastModified: legalLastModified,
+      changeFrequency: "yearly",
+      priority: 0.5,
     },
     ...products.map((product) => ({
       url: `${siteConfig.url}/perfumes/${product.slug}`,

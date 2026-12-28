@@ -7,6 +7,7 @@ export const siteNav = [
 ] as const;
 
 export const legalNav = [
+  { label: "Términos y políticas", href: "/legal" },
   { label: "Privacidad", href: "/legal/privacidad" },
   { label: "Cookies", href: "/legal/cookies" },
   { label: "Términos", href: "/legal/terminos" },

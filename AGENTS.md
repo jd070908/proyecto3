@@ -453,7 +453,7 @@ Ramas remotas: `main`, `develop`, features y docs.
   ADR-0007; rate limit en health/cart/auth/intents/catalog-filters, cookies
   HttpOnly, módulos server-only, validación de URLs de imagen, headers extra y
   tests de inyección SQL/secretos/cookies. Tests actuales: 101 unitarios, 56 de
-  integración, 68 e2e, 10 axe y 11 de diseño en producción (más Lighthouse).
+  integración, 69 e2e, 10 axe y 11 de diseño en producción (más Lighthouse).
 - **F7 parcial (2026-12-15):** `.lighthouserc.json`,
   `scripts/check-lighthouse-budgets.mjs`, script `test:lighthouse`, job
   `lighthouse`, `pnpm audit` en CI y Dependabot semanal; runbooks `deploy.md`,
@@ -565,5 +565,9 @@ Ramas remotas: `main`, `develop`, features y docs.
   en producción; en Vercel Production siguen siendo obligatorias `DATABASE_URL`
   y `BETTER_AUTH_SECRET` (no hay acceso de Vercel en este entorno para
   cargarlas). Ver `deploy.md` y ERR-052/ERR-053.
+- **Endpoint legal (2026-12-28):** `/legal` consolida privacidad, cookies,
+  términos y envíos/devoluciones reutilizando `legalDocuments`, con índice de
+  anclas, canonical/index, sitemap y enlace “Términos y políticas” en el footer.
+  Requisitos `LG-01..LG-05` y feature `docs/features/legal-endpoint.md`.
 - **Preguntas abiertas:** ver `docs/00-discovery/preguntas-abiertas.md`.
 - **Regla de oro:** si no está documentado ni confirmado, no se asume.

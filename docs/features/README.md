@@ -22,6 +22,7 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | Admin — Autocompletado de perfumes desde Fragrantica.es | [admin-autocompletado-fragrantica.md](admin-autocompletado-fragrantica.md) | Implementado (2026-12-27); requisitos en [requisitos-autocompletado-fragrantica.md](../00-discovery/requisitos-autocompletado-fragrantica.md); ADR-0010 |
 | Directorio público de marcas (`/marcas`) | [directorio-marcas.md](directorio-marcas.md) | Implementado (2026-12-28); requisitos en [requisitos-directorio-marcas.md](../00-discovery/requisitos-directorio-marcas.md) |
 | Persistencia del catálogo y transferencia local → Neon | [persistencia-catalogo-neon.md](persistencia-catalogo-neon.md) | Neon vinculado y catálogo importado (2026-12-28); falta configurar Vercel Production y smoke tests |
+| Endpoint consolidado de términos y políticas (`/legal`) | [legal-endpoint.md](legal-endpoint.md) | Implementado (2026-12-28); requisitos en [requisitos-endpoint-legal.md](../00-discovery/requisitos-endpoint-legal.md) |
 
 ## Trazabilidad de requisitos
 
@@ -74,6 +75,7 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | AF-01 a AF-07 | Autocompletado de perfumes desde Fragrantica.es: búsqueda Algolia + ficha, notas/familia/género/descripción, mapeo a familias, botón en `EntityForm`, rate limit 15/min y fuente enlazada | `fragrantica.test.ts`, `entity-form.test.tsx`, `e2e/admin-crud.spec.ts` | ✅ Implementado 2026-12-27 (ADR-0010; verificación real en Vercel pendiente Q-31) |
 | DM-01 a DM-06 | Directorio `/marcas`: botón de home redirige allí, tarjetas con isotipo (BD o fallback estático), conteo discreto de perfumes publicados (`productCount`), enlaces a `/catalogo?marca=`, canonical/sitemap y estado vacío | `catalog.integration.test.ts`, `e2e/marcas.spec.ts`, `e2e/home-redesign.spec.ts`, `e2e/seo.spec.ts`, axe | ✅ Implementado 2026-12-28 |
 | Persistencia de datos | Exportación/importación portable del catálogo local a Neon (`backups/` ignorado), validación Zod, transacción, vínculo `neon init` y carga en la rama `production` | `transfer.test.ts`, `transfer.integration.test.ts`, verificación de conteos en Neon | 🟡 Neon vinculado y catálogo importado; falta Vercel Production/smoke tests |
+| LG-01 a LG-05 | Endpoint `/legal` con privacidad, cookies, términos y envíos/devoluciones; índice de anclas, canonical, indexación, sitemap y enlace en footer | `e2e/legal.spec.ts`, `e2e/home.spec.ts`, `e2e/seo.spec.ts`, `e2e/design-quality.spec.ts`, axe | ✅ Implementado 2026-12-28 |
 
 ## Seguridad transversal (2026-12-15)
 

@@ -25,13 +25,15 @@ test.describe("home", () => {
       "href",
       "/legal/cookies",
     );
-    await expect(page.getByRole("link", { name: "Términos" })).toHaveAttribute(
-      "href",
-      "/legal/terminos",
-    );
+    await expect(
+      page.getByRole("link", { name: "Términos", exact: true }),
+    ).toHaveAttribute("href", "/legal/terminos");
     await expect(
       page.getByRole("link", { name: "Envíos y devoluciones" }),
     ).toHaveAttribute("href", "/legal/envios");
+    await expect(
+      page.getByRole("link", { name: "Términos y políticas" }),
+    ).toHaveAttribute("href", "/legal");
   });
 
   test("el catálogo público muestra la selección y filtros ocultos por defecto", async ({
