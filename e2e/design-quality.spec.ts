@@ -435,6 +435,7 @@ test.describe("calidad de diseño y requisitos visuales", () => {
       { path: "/faq", heading: /Preguntas frecuentes/i },
       { path: "/contacto", heading: /Hablemos de aroma/i },
       { path: "/legal/privacidad", heading: /Política de privacidad/i },
+      { path: "/legal", heading: /Términos y políticas de servicio/i },
       { path: "/admin/login", heading: /Acceso\s*reservado/i },
     ];
 
@@ -531,10 +532,9 @@ test.describe("calidad de diseño y requisitos visuales", () => {
       "href",
       "/legal/cookies",
     );
-    await expect(footer.getByRole("link", { name: "Términos" })).toHaveAttribute(
-      "href",
-      "/legal/terminos",
-    );
+    await expect(
+      footer.getByRole("link", { name: "Términos", exact: true }),
+    ).toHaveAttribute("href", "/legal/terminos");
     await expect(
       footer.getByRole("link", { name: "Envíos y devoluciones" }),
     ).toHaveAttribute("href", "/legal/envios");

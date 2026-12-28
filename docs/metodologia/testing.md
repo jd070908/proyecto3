@@ -38,6 +38,7 @@
 | Autocompletado Fragrantica (AF-01..07) | `fragrantica.test.ts` (parseo, matching, Algolia, familias), `entity-form.test.tsx` (aplicar campos/validación) | — | `e2e/admin-crud.spec.ts` (bloque y aviso sin nombre/marca; sin red) | role status/alert | sin impacto JS público |
 | Directorio de marcas (DM-01..06) | — | `catalog.integration.test.ts` (`productCount` y `availableCount` por marca) | `e2e/marcas.spec.ts` (enlace de home, isotipos, conteo discreto, enlaces al catálogo), `e2e/home-redesign.spec.ts`, `e2e/seo.spec.ts` (canonical/sitemap) | `e2e/marcas.spec.ts` (`@a11y`) | Server Component cacheado, sin JS cliente nuevo |
 | Transferencia local → Neon | `transfer.test.ts` (esquema Zod, conteos, referencias, base64) | `transfer.integration.test.ts` (round-trip con bytes, bloqueo sin `--replace`, rechazo de archivo manipulado) | Prueba CLI controlada contra `sesgo_perfum_test` (`--dry-run`, `--replace`) | — | — |
+| Endpoint legal `/legal` (LG-01..05) | — | — | `e2e/legal.spec.ts` (contenido, anclas, canonical/robots), `e2e/home.spec.ts` (footer), `e2e/seo.spec.ts` (sitemap), `e2e/design-quality.spec.ts` (390 px) | `e2e/legal.spec.ts` (`@a11y`) | Server Component sin JS cliente |
 | Publicar/archivar | `schemas.test.ts` | invariantes + `updateTag` vía acción | `e2e/admin-crud.spec.ts`, `e2e/seo.spec.ts` | — | — |
 | 404 de producto | — | — | `e2e/product.spec.ts` (status HTTP real) | — | — |
 | Carrito | `storage.test.ts` | `validate.integration.test.ts` | `e2e/cart.spec.ts` | axe drawer | — |
@@ -295,8 +296,8 @@ admin) sin overflow/cambios de tipografía/sombras; dashboard admin; y enlace
 
 ## 7. Accesibilidad
 
-- axe en `/`, `/catalogo`, ficha, `/marcas`, `/faq`, `/contacto`, legales, login
-  y admin.
+- axe en `/`, `/catalogo`, ficha, `/marcas`, `/faq`, `/contacto`, legales
+  (incluido `/legal`) y admin.
 - Cero violaciones `critical` o `serious`.
 - Revisión manual: teclado, foco visible, orden de tabulación, contraste,
   `prefers-reduced-motion`, zoom 200 %, lector de pantalla en flujo de compra.

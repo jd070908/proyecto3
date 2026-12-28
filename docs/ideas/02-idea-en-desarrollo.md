@@ -1479,6 +1479,43 @@ automático de major.
 
 ---
 
+### 2026-12-28 — Endpoint consolidado de términos y políticas (`/legal`)
+
+**Hecho**
+
+- **Requisitos y feature:** `docs/00-discovery/requisitos-endpoint-legal.md`
+  (`LG-01..LG-05`) y `docs/features/legal-endpoint.md`.
+- **Nuevo endpoint:** `src/app/legal/page.tsx` + `LegalOverview` reúne en
+  `/legal` los cuatro documentos vigentes de `legalDocuments` (privacidad,
+  cookies, términos, envíos/devoluciones) con índice de anclas
+  (`#privacidad`, `#cookies`, `#terminos`, `#envios`), fechas de vigencia, caja
+  de contacto WhatsApp, `h1→h2→h3`, canonical `/legal`, `index/follow` y Open
+  Graph.
+- **Descubrimiento:** `legalNav` añade “Términos y políticas” → `/legal` al
+  inicio del footer; se conservan los enlaces individuales. `/legal` se añade
+  al sitemap con la fecha más reciente de los documentos legales.
+- **Sin datos inventados:** se reutilizan los textos informativos existentes
+  (sin datos fiscales Q-09/Q-23, pagos Q-21, envíos por confirmar Q-22, horario
+  pendiente Q-20); no se agregaron cookies, JS cliente ni assets nuevos.
+- **Pruebas:** `e2e/legal.spec.ts` suma prueba funcional de `/legal` y amplía
+  axe al nuevo endpoint; `e2e/home.spec.ts` valida el enlace del footer;
+  `e2e/seo.spec.ts` valida `/legal` en sitemap; `e2e/design-quality.spec.ts` lo
+  revisa a 390 px.
+
+**Verificación**
+
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (101),
+  `pnpm test:integration` (56), `pnpm build`, `CI=1 pnpm test:e2e` (69),
+  `CI=1 pnpm test:a11y` (10), `CI=1 pnpm test:design` (11) y
+  `pnpm audit --prod --audit-level=high`.
+
+**Pendientes**
+
+- Revisión legal profesional y adecuación LOPCU antes de escalar (no bloqueante);
+  resto de pendientes de Vercel/Neon sin cambios.
+
+---
+
 ## Registro de cambios de alcance
 
 | Fecha | Cambio | Motivo | Impacto |
@@ -1496,6 +1533,7 @@ automático de major.
 | 2026-12-28 | Directorio público `/marcas` con isotipos y conteo discreto de perfumes; el botón “Explorar todas las marcas” de la home deja de apuntar al catálogo general | Instrucción explícita del desarrollador | Nueva ruta pública `/marcas` y campo `productCount` en el resumen de marcas; sin cambios de esquema ni nuevas dependencias |
 | 2026-12-28 | Respaldo exportable del catálogo local y scripts de transferencia a Neon (`db:export-catalog`, `db:import-catalog`) | Pedido explícito de conectar el catálogo actual a una base persistente para no perder datos al desplegar | `backups/` ignorado por Git; sin cambios de esquema; conexión a Neon pendiente de credenciales del desarrollador |
 | 2026-12-28 | Proyecto Neon `old-waterfall-01745349` vinculado con `neon init`, 5 migraciones aplicadas, catálogo y FAQs importados y owner creado | Instrucción explícita del desarrollador de configurar Neon con `prompt.md` | `.env.local` apunta a la rama `production` de Neon; `neon.ts` y deps `@neon/config`/`@neon/env` agregados; falta `DATABASE_URL` en Vercel Production |
+| 2026-12-28 | Nuevo endpoint público `/legal` con términos y políticas consolidadas y enlace en footer/sitemap | Pedido explícito de publicar los términos y políticas necesarios como nuevo endpoint | Sin cambios de datos ni dependencias; se conservan las rutas legales individuales |
 
 ## Enlaces
 
