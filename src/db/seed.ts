@@ -473,9 +473,13 @@ async function seedOwner() {
 }
 
 async function main() {
-  await seedCatalog();
+  const ownerOnly = process.argv.includes("--owner-only");
+
+  if (!ownerOnly) {
+    await seedCatalog();
+  }
   await seedOwner();
-  console.info("Seed completado.");
+  console.info(ownerOnly ? "Owner asegurado." : "Seed completado.");
 }
 
 main()

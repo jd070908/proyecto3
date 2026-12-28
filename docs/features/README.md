@@ -21,7 +21,7 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | Admin — Isotipo de marca con subida directa | [admin-isotipo-marca.md](admin-isotipo-marca.md) | Implementado (2026-12-27); requisitos en [requisitos-isotipo-marca.md](../00-discovery/requisitos-isotipo-marca.md); ADR-0009 |
 | Admin — Autocompletado de perfumes desde Fragrantica.es | [admin-autocompletado-fragrantica.md](admin-autocompletado-fragrantica.md) | Implementado (2026-12-27); requisitos en [requisitos-autocompletado-fragrantica.md](../00-discovery/requisitos-autocompletado-fragrantica.md); ADR-0010 |
 | Directorio público de marcas (`/marcas`) | [directorio-marcas.md](directorio-marcas.md) | Implementado (2026-12-28); requisitos en [requisitos-directorio-marcas.md](../00-discovery/requisitos-directorio-marcas.md) |
-| Persistencia del catálogo y transferencia local → Neon | [persistencia-catalogo-neon.md](persistencia-catalogo-neon.md) | Herramientas y respaldo local listos; conexión a Neon pendiente de credenciales |
+| Persistencia del catálogo y transferencia local → Neon | [persistencia-catalogo-neon.md](persistencia-catalogo-neon.md) | Neon vinculado y catálogo importado (2026-12-28); falta configurar Vercel Production y smoke tests |
 
 ## Trazabilidad de requisitos
 
@@ -73,7 +73,7 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | IM-01 a IM-07 | Isotipo de marca: subida PNG/WebP/JPG ≤ 2 MB, normalización sharp a WebP ≤ 512×512 con alfa, `brands.logo_data`/`logo_mime_type`, `/api/brand-logo/[id]`, preview admin y home con fallback estático | `brand-logo-upload.test.ts`, `admin.integration.test.ts`, `catalog.integration.test.ts`, `e2e/admin-crud.spec.ts`, axe y Lighthouse | ✅ Implementado 2026-12-27 (ADR-0009) |
 | AF-01 a AF-07 | Autocompletado de perfumes desde Fragrantica.es: búsqueda Algolia + ficha, notas/familia/género/descripción, mapeo a familias, botón en `EntityForm`, rate limit 15/min y fuente enlazada | `fragrantica.test.ts`, `entity-form.test.tsx`, `e2e/admin-crud.spec.ts` | ✅ Implementado 2026-12-27 (ADR-0010; verificación real en Vercel pendiente Q-31) |
 | DM-01 a DM-06 | Directorio `/marcas`: botón de home redirige allí, tarjetas con isotipo (BD o fallback estático), conteo discreto de perfumes publicados (`productCount`), enlaces a `/catalogo?marca=`, canonical/sitemap y estado vacío | `catalog.integration.test.ts`, `e2e/marcas.spec.ts`, `e2e/home-redesign.spec.ts`, `e2e/seo.spec.ts`, axe | ✅ Implementado 2026-12-28 |
-| Persistencia de datos | Exportación/importación portable del catálogo local a Neon (`backups/` ignorado), validación Zod, transacción y respaldo del catálogo actual | `transfer.test.ts`, `transfer.integration.test.ts` | 🟡 Herramientas listas; conexión a Neon pendiente de credenciales |
+| Persistencia de datos | Exportación/importación portable del catálogo local a Neon (`backups/` ignorado), validación Zod, transacción, vínculo `neon init` y carga en la rama `production` | `transfer.test.ts`, `transfer.integration.test.ts`, verificación de conteos en Neon | 🟡 Neon vinculado y catálogo importado; falta Vercel Production/smoke tests |
 
 ## Seguridad transversal (2026-12-15)
 

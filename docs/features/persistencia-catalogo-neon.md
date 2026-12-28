@@ -1,9 +1,9 @@
 # Persistencia del catálogo y transferencia local → Neon
 
 - **Fecha:** 2026-12-28
-- **Estado:** herramientas de exportación/importación y respaldo local listos;
-  conexión real al proyecto Neon y carga del catálogo pendientes de las
-  credenciales del desarrollador.
+- **Estado:** proyecto Neon vinculado y catálogo actual importado en la rama
+  `production`; pendiente configurar `DATABASE_URL` en Vercel Production y
+  verificar smoke tests remotos.
 - **Relacionados:** [modelo-datos.md](../00-discovery/modelo-datos.md),
   [base-datos.md](../operaciones/base-datos.md),
   [deploy.md](../operaciones/deploy.md),
@@ -30,9 +30,15 @@ logos ni FAQs.
    `backups/catalogo-local-2026-12-28T22-50-47-364Z.json` (4 marcas, 6 familias,
    10 productos, 28 variantes, 14 imágenes incluyendo 1 subida en `bytea`, y 10
    FAQs). El archivo está ignorado por Git.
-4. Cuando exista `PRODUCTION_DATABASE_URL` de Neon, se aplican migraciones y se
-   importa el respaldo; el owner se crea con `pnpm db:seed` usando las
-   credenciales de producción fuera del repositorio.
+4. Proyecto Neon `old-waterfall-01745349` (organización
+   `org-orange-unit-12754086`, rama `production`) vinculado con `neon init`
+   usando el agente `opencode`: escribió `.neon`, `neon.ts`, instaló skills/MCP
+   y pobló `.env.local` (ignorado por Git). Se aplicaron las 5 migraciones, se
+   importó el respaldo y se creó el owner con `pnpm db:create-owner`; el `build`
+   de Next.js ya consulta Neon correctamente.
+5. Datos confirmados en Neon: **4 marcas, 6 familias, 10 productos, 28
+   variantes, 14 imágenes (1 con bytes en `bytea`), 10 FAQs, 1 owner y 5
+   migraciones**.
 
 ## Implementación
 
@@ -54,13 +60,19 @@ logos ni FAQs.
   exitoso y rechazo correcto sin `--replace`; el archivo no contiene usuarios ni
   auditoría.
 
-## Pendiente (bloqueado por credenciales)
+## Pendientes
 
-- Crear el proyecto Neon o recibir su connection string en
-  `.env.production.local` (ignorado por Git) como `PRODUCTION_DATABASE_URL`.
-- Aplicar `pnpm db:migrate` contra Neon, ejecutar
-  `pnpm db:import-catalog -- --input backups/...` y crear el owner de
-  producción con `pnpm db:seed` (credenciales en el entorno, nunca en Git).
-- Configurar `DATABASE_URL` de Neon en las variables de Production de Vercel.
-- Verificar smoke tests (`/api/health`, `/catalogo`, `/admin` y `/marcas`) y
-  confirmar backup/PITR en Neon.
+- Configurar `DATABASE_URL` de la rama `production` de Neon en las variables de
+  entorno **Production** de Vercel (y `BETTER_AUTH_URL`,
+  `NEXT_PUBLIC_SITE_URL`, `BETTER_AUTH_SECRET`, `SEED_ADMIN_*` no se usan en
+  runtime). No hay credenciales de Vercel en este entorno.
+- Verificar smoke tests contra el deploy (`/api/health`, `/catalogo`, `/marcas`,
+  `/admin`), y confirmar backup/PITR en Neon.
+- Para desarrollo local y e2e se recomienda una rama Neon `dev`/`test`
+  (`neon checkout dev --create`); `.env.local` quedó apuntando a la rama
+  `production` como hace `neon init` por defecto, por lo que correr e2e local
+  modificaría la base de producción si no se cambia antes de rama.
+- El owner de producción se creó con las variables `SEED_ADMIN_*` de
+  `.env.local`; se recomienda cambiar la contraseña a una exclusiva de
+  producción cuando se configure el dominio/acceso real y rotar
+  `BETTER_AUTH_SECRET` por entorno.

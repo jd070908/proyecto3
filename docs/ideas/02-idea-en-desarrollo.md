@@ -1396,11 +1396,43 @@ completo, FAQs y owner/admin.
 
 **Pendientes / bloqueo**
 
-- **Falta la conexión real a Neon:** el agente no tiene credenciales de Neon ni
-  acceso a Vercel. El desarrollador debe crear el proyecto/rama Neon y colocar
-  `PRODUCTION_DATABASE_URL` en `.env.production.local` (ignorado por Git) o
-  facilitar acceso; luego se aplican migraciones, se importa el respaldo, se crea
-  el owner con `pnpm db:seed` y se configura `DATABASE_URL` en Vercel Production.
+- Resuelto en la sección siguiente (Neon vinculado y catálogo importado).
+
+---
+
+### 2026-12-28 — Neon vinculado, migraciones y catálogo importado
+
+**Hecho**
+
+- **Neon CLI:** instalado `neon@latest` (9.25.1); `neon init -y --agent opencode
+  --org-id org-orange-unit-12754086 --project-id old-waterfall-01745349` vinculó
+  el proyecto `old-waterfall-01745349` (rama `production`), creó `.neon`,
+  `neon.ts`, instaló skills/MCP de Neon y pobló `.env.local` con las variables
+  de la rama (`DATABASE_URL` pooled y `DATABASE_URL_UNPOOLED`), ignorado por Git.
+- **Dependencias/config:** `neon init` agregó `@neon/config` y `@neon/env` a
+  `package.json`/`pnpm-lock.yaml`, creó `neon.ts` y añadió `.neon` a `.gitignore`.
+- **Migraciones:** se ejecutaron las 5 migraciones contra Neon usando
+  `DATABASE_URL_UNPOOLED`; `drizzle.__drizzle_migrations` quedó con 5 registros.
+- **Importación:** `pnpm db:import-catalog -- --input
+  backups/catalogo-local-2026-12-28T22-50-47-364Z.json` (previa `--dry-run`)
+  cargó 4 marcas, 6 familias, 10 productos, 28 variantes, 14 imágenes (1 con
+  bytes en `bytea`) y 10 FAQs; sin usuarios/auditoría locales.
+- **Owner:** se añadió `--owner-only` a `src/db/seed.ts` y el script
+  `pnpm db:create-owner`; se creó 1 owner activo en Neon con las variables
+  `SEED_ADMIN_*` de `.env.local` (sin imprimir credenciales).
+- **Verificación:** consulta directa a Neon con los conteos anteriores y `pnpm
+  build` exitoso consultando Neon (10 fichas estáticas generadas).
+
+**Pendientes**
+
+- Configurar `DATABASE_URL` de Neon en variables **Production** de Vercel;
+  `BETTER_AUTH_URL`/`NEXT_PUBLIC_SITE_URL`/`BETTER_AUTH_SECRET` propios del
+  dominio cuando exista (Q-10). No hay credenciales de Vercel en este entorno.
+- Antes de correr e2e/desarrollo local, crear una rama Neon `dev`/`test`
+  (`neon checkout dev --create`) para no modificar la rama `production`, ya que
+  `.env.local` quedó apuntando a `production` como hace `neon init`.
+- Cambiar la contraseña del owner de producción y rotar secretos por entorno
+  cuando se configure el acceso real.
 
 ---
 
@@ -1420,6 +1452,7 @@ completo, FAQs y owner/admin.
 | 2026-12-27 | Admin: subida de isotipo de marca (PNG/WebP/JPG ≤ 2 MB → WebP ≤ 512×512 en Postgres) y autocompletado de perfumes desde Fragrantica.es | Instrucción explícita del desarrollador | Nueva migración 0004 y ruta `/api/brand-logo/[id]`; el admin investiga datos desde Fragrantica.es (ADR-0009 y ADR-0010); sin dependencias nuevas; Vercel/Fragrantica queda por verificar (Q-31) |
 | 2026-12-28 | Directorio público `/marcas` con isotipos y conteo discreto de perfumes; el botón “Explorar todas las marcas” de la home deja de apuntar al catálogo general | Instrucción explícita del desarrollador | Nueva ruta pública `/marcas` y campo `productCount` en el resumen de marcas; sin cambios de esquema ni nuevas dependencias |
 | 2026-12-28 | Respaldo exportable del catálogo local y scripts de transferencia a Neon (`db:export-catalog`, `db:import-catalog`) | Pedido explícito de conectar el catálogo actual a una base persistente para no perder datos al desplegar | `backups/` ignorado por Git; sin cambios de esquema; conexión a Neon pendiente de credenciales del desarrollador |
+| 2026-12-28 | Proyecto Neon `old-waterfall-01745349` vinculado con `neon init`, 5 migraciones aplicadas, catálogo y FAQs importados y owner creado | Instrucción explícita del desarrollador de configurar Neon con `prompt.md` | `.env.local` apunta a la rama `production` de Neon; `neon.ts` y deps `@neon/config`/`@neon/env` agregados; falta `DATABASE_URL` en Vercel Production |
 
 ## Enlaces
 
