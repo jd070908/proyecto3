@@ -37,6 +37,7 @@
 | Isotipo de marca (IM-01..07) | `brand-logo-upload.test.ts` (PNG/WebP/JPG, alfa, 512, rechazos), `entity-form.test.tsx` (input file) | `admin.integration.test.ts` (bytes/mime/auditoría/lectura), `catalog.integration.test.ts` (`logoUrl` en resumen) | `e2e/admin-crud.spec.ts` (alta con PNG → preview, API WebP 512×512 inmutable) | axe panel | `/api/brand-logo/[id]` WebP y caché inmutable |
 | Autocompletado Fragrantica (AF-01..07) | `fragrantica.test.ts` (parseo, matching, Algolia, familias), `entity-form.test.tsx` (aplicar campos/validación) | — | `e2e/admin-crud.spec.ts` (bloque y aviso sin nombre/marca; sin red) | role status/alert | sin impacto JS público |
 | Directorio de marcas (DM-01..06) | — | `catalog.integration.test.ts` (`productCount` y `availableCount` por marca) | `e2e/marcas.spec.ts` (enlace de home, isotipos, conteo discreto, enlaces al catálogo), `e2e/home-redesign.spec.ts`, `e2e/seo.spec.ts` (canonical/sitemap) | `e2e/marcas.spec.ts` (`@a11y`) | Server Component cacheado, sin JS cliente nuevo |
+| Transferencia local → Neon | `transfer.test.ts` (esquema Zod, conteos, referencias, base64) | `transfer.integration.test.ts` (round-trip con bytes, bloqueo sin `--replace`, rechazo de archivo manipulado) | Prueba CLI controlada contra `sesgo_perfum_test` (`--dry-run`, `--replace`) | — | — |
 | Publicar/archivar | `schemas.test.ts` | invariantes + `updateTag` vía acción | `e2e/admin-crud.spec.ts`, `e2e/seo.spec.ts` | — | — |
 | 404 de producto | — | — | `e2e/product.spec.ts` (status HTTP real) | — | — |
 | Carrito | `storage.test.ts` | `validate.integration.test.ts` | `e2e/cart.spec.ts` | axe drawer | — |
@@ -75,6 +76,8 @@
 - `fragrantica`: parseo de descripción/notas/género/concentración, selección de
   coincidencia por marca+nombre, configuración Algolia dinámica y mapeo de
   familias del catálogo (fixtures HTML, sin red).
+- `catalog/transfer`: esquema Zod versionado del respaldo de catálogo, conteos,
+  referencias huérfanas, base64 inválido y consistencia de logos/imágenes.
 
 **Regla:** la lógica de negocio no vive en componentes; vive en módulos testables.
 
@@ -125,6 +128,9 @@ Se usa **Testing Library** con consultas por rol/texto, no por clases CSS.
   y lectura por `getUploadedBrandLogoById`; resumen de marcas devuelve
   `logoUrl` sin cargar binarios, `productCount` de publicados (incluye sin stock
   o inactivos) y `availableCount` (solo con stock real).
+- Transferencia de catálogo: exportación/importación round-trip con bytes de
+  imagen y logo, FAQs, usuario preservado, bloqueo de sobrescritura sin
+  `--replace`, reemplazo con `--replace` y rechazo de payload manipulado.
 - Catálogo público: solo publicados, filtros AND, búsqueda sin acentos/por
   marca, paginación 12 en 12 sin duplicados, recientes por `publishedAt` DESC,
   rango de precios inclusivo sobre variantes activas, conteo de disponibles por

@@ -28,6 +28,8 @@
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
     "db:seed": "tsx src/db/seed.ts",
+    "db:export-catalog": "tsx scripts/export-catalog.ts",
+    "db:import-catalog": "tsx scripts/import-catalog.ts",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {

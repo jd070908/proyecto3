@@ -14,10 +14,15 @@
 - [ ] Staging desplegado desde `develop` y UAT aprobado.
 - [ ] `pnpm audit --prod --audit-level=high` sin vulnerabilidades altas o
   excepción documentada.
+- [ ] **Base persistente creada:** proyecto/rama Neon de producción con las
+  migraciones aplicadas y el catálogo actual importado desde el respaldo local
+  (ver [base-datos.md](base-datos.md#transferencia-del-catálogo-local-a-producción-neon)).
+  Nunca usar la base local ni `db:push` en producción.
 - [ ] Variables de entorno cargadas en Vercel para Production (ver
   [entornos](../../metodologia/entornos.md)):
-  `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`,
-  `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_WHATSAPP_PHONE`, `APP_ENV=production`.
+  `DATABASE_URL` (connection string de Neon), `BETTER_AUTH_SECRET`,
+  `BETTER_AUTH_URL`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_WHATSAPP_PHONE`,
+  `APP_ENV=production`.
   Recomendados/requeridos: `UPSTASH_REDIS_REST_URL`,
   `UPSTASH_REDIS_REST_TOKEN`, `UPLOADTHING_TOKEN` (F4.1), `SENTRY_DSN`,
   `NEXT_PUBLIC_UMAMI_WEBSITE_ID`, `NEXT_PUBLIC_UMAMI_SRC`.
@@ -40,6 +45,12 @@
 
    Las migraciones deben ser compatibles expand/contract con la versión
    anterior.
+   - **Primera vez con catálogo local:** exportar el catálogo (`pnpm
+     db:export-catalog`), revisar con `pnpm db:import-catalog -- --input
+     backups/<archivo>.json --dry-run` y confirmar con `--replace` sobre la base
+     Neon recién migrada; luego crear el owner con `pnpm db:seed` usando las
+     variables de producción. El detalle está en
+     [base-datos.md](base-datos.md#transferencia-del-catálogo-local-a-producción-neon).
 3. **Deploy de app:** merge de `release/x.y.z` a `main` y tag `vX.Y.Z`; Vercel
    construye desde `main` con las variables de Production. El build ejecuta
    `next build` y consulta la base para sitemap/`generateStaticParams`.

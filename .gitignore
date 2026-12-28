@@ -30,6 +30,9 @@ test-results/
 *.sqlite
 drizzle/meta/_journal.json.bak
 
+# Respaldos locales de datos y catálogo (pueden tener datos del negocio)
+backups/
+
 # Logs
 *.log
 npm-debug.log*

@@ -100,6 +100,7 @@ Postgres real.
 | Imagen LCP con prioridad alta | `ProductImage` pasa `fetchPriority="high"` cuando `preload` está activo | Next lo reenvía al `<img>` y al preload; mejora la auditoría `lcp-discovery-insight` |
 | Directorio de marcas reutilizando resumen cacheado | `/marcas` usa `getCachedBrandCatalogSummaries` con `productCount` y resuelve el isotipo como `brand.logoUrl ?? getBrandLogoUrl(slug)` | Evita duplicar consultas/UI de marcas; el conteo discreto (`N perfumes`) queda separado de `availableCount` de la home |
 | Tarjeta de marca con isotipo decorativo y nombre visible | El isotipo usa `alt=""` porque el nombre de la marca está visible como `h2`; fallback en Bodoni si no hay logo | Evita texto alternativo redundante, mantiene accesible el enlace y respeta `next/image` |
+| Transferencia portable de catálogo | JSON versionado (`CATALOG_TRANSFER_VERSION`) + Zod, `bytea` en base64, export/import transaccionales, bloqueo si el destino tiene datos salvo `--replace`, sin usuarios/auditoría | Permite respaldar y migrar el catálogo local a Neon sin servicios externos ni sobrescrituras accidentales; `backups/` queda ignorado por Git |
 
 ### Formularios
 

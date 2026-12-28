@@ -1352,6 +1352,58 @@
 
 ---
 
+### 2026-12-28 — Respaldo y transferencia del catálogo local a Neon
+
+**Contexto**
+
+El desarrollador pidió diseñar la base y conectarla con el catálogo actual para
+que al desplegar no se pierdan los datos. El esquema Drizzle (12 tablas) y las 5
+migraciones ya estaban implementados y la app ya consulta Postgres local; faltaba
+una base persistente de producción (Neon) y una forma reproducible de trasladar
+el catálogo local. El desarrollador eligió Neon nuevo e importar catálogo
+completo, FAQs y owner/admin.
+
+**Hecho**
+
+- **Transferencia portable:** `src/lib/catalog/transfer.ts` define el formato
+  JSON versionado (`CATALOG_TRANSFER_VERSION=1`) con Zod, exportación
+  transaccional de marcas/familias/productos/variantes/imágenes/logos/FAQs e
+  importación transaccional con `--dry-run`, bloqueo si el destino no está vacío
+  y `--replace` explícito. No incluye usuarios, contraseñas, sesiones, auditoría
+  ni intents; las imágenes/logos viajan en base64 y se validan referencias y
+  consistencia.
+- **CLI:** `pnpm db:export-catalog` (`scripts/export-catalog.ts`) y
+  `pnpm db:import-catalog` (`scripts/import-catalog.ts`); el destino se lee de
+  `PRODUCTION_DATABASE_URL` en `.env.production.local` o entorno, se bloquean
+  hosts locales salvo `--allow-local-target` y se verifica que el esquema exista.
+- **Respaldo actual:** generado `backups/catalogo-local-2026-12-28T22-50-47-364Z.json`
+  (ignorado por Git): 4 marcas, 6 familias, 10 productos, 28 variantes, 14
+  imágenes (1 con bytes en `bytea`) y 10 FAQs; sin usuarios/auditoría.
+- **Pruebas:** `transfer.test.ts` (3) y `transfer.integration.test.ts` (2,
+  round-trip contra `sesgo_perfum_test`, incluye importación CLI de prueba y
+  bloqueo sin `--replace`).
+- **Documentación:** feature `docs/features/persistencia-catalogo-neon.md`,
+  runbook `base-datos.md` (procedimiento Neon), `deploy.md`, `backups.md`,
+  `.env.example` (`PRODUCTION_DATABASE_URL` solo en `.env.production.local`) y
+  `.gitignore` (`backups/`).
+
+**Verificación**
+
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (89),
+  `pnpm test:integration` (56), `pnpm audit --prod --audit-level=high`.
+- Exportación real del catálogo local y prueba de importación contra
+  `sesgo_perfum_test` con `--dry-run`, `--replace` y rechazo sin `--replace`.
+
+**Pendientes / bloqueo**
+
+- **Falta la conexión real a Neon:** el agente no tiene credenciales de Neon ni
+  acceso a Vercel. El desarrollador debe crear el proyecto/rama Neon y colocar
+  `PRODUCTION_DATABASE_URL` en `.env.production.local` (ignorado por Git) o
+  facilitar acceso; luego se aplican migraciones, se importa el respaldo, se crea
+  el owner con `pnpm db:seed` y se configura `DATABASE_URL` en Vercel Production.
+
+---
+
 ## Registro de cambios de alcance
 
 | Fecha | Cambio | Motivo | Impacto |
@@ -1367,6 +1419,7 @@
 | 2026-12-27 | F4.1: subida directa de fotos JPG en admin con compresión sharp y almacenamiento en Postgres (`bytea`) en lugar de esperar `UPLOADTHING_TOKEN` | Instrucción explícita del desarrollador | UploadThing/CDN queda como evolución opcional (ADR-0008); se agrega `sharp` directo (ya presente vía Next) y migración 0003 |
 | 2026-12-27 | Admin: subida de isotipo de marca (PNG/WebP/JPG ≤ 2 MB → WebP ≤ 512×512 en Postgres) y autocompletado de perfumes desde Fragrantica.es | Instrucción explícita del desarrollador | Nueva migración 0004 y ruta `/api/brand-logo/[id]`; el admin investiga datos desde Fragrantica.es (ADR-0009 y ADR-0010); sin dependencias nuevas; Vercel/Fragrantica queda por verificar (Q-31) |
 | 2026-12-28 | Directorio público `/marcas` con isotipos y conteo discreto de perfumes; el botón “Explorar todas las marcas” de la home deja de apuntar al catálogo general | Instrucción explícita del desarrollador | Nueva ruta pública `/marcas` y campo `productCount` en el resumen de marcas; sin cambios de esquema ni nuevas dependencias |
+| 2026-12-28 | Respaldo exportable del catálogo local y scripts de transferencia a Neon (`db:export-catalog`, `db:import-catalog`) | Pedido explícito de conectar el catálogo actual a una base persistente para no perder datos al desplegar | `backups/` ignorado por Git; sin cambios de esquema; conexión a Neon pendiente de credenciales del desarrollador |
 
 ## Enlaces
 
