@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { resolvePublicSiteUrl } from "./env-url";
+
 /**
  * Variables públicas. Se validan al arranque para fallar rápido si el entorno
  * está mal configurado. Nunca agregar secretos con prefijo NEXT_PUBLIC_.
@@ -61,7 +63,7 @@ const publicEnvSchema = z
   });
 
 const parsed = publicEnvSchema.safeParse({
-  NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+  NEXT_PUBLIC_SITE_URL: resolvePublicSiteUrl(process.env),
   NEXT_PUBLIC_WHATSAPP_PHONE: process.env.NEXT_PUBLIC_WHATSAPP_PHONE,
   NEXT_PUBLIC_UMAMI_WEBSITE_ID: process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID,
   NEXT_PUBLIC_UMAMI_SRC: process.env.NEXT_PUBLIC_UMAMI_SRC,

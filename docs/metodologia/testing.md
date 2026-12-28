@@ -78,6 +78,8 @@
   familias del catálogo (fixtures HTML, sin red).
 - `catalog/transfer`: esquema Zod versionado del respaldo de catálogo, conteos,
   referencias huérfanas, base64 inválido y consistencia de logos/imágenes.
+- `env-url`: resolución de `NEXT_PUBLIC_SITE_URL`/`BETTER_AUTH_URL` con prioridad
+  explícita y fallback a `VERCEL_PROJECT_PRODUCTION_URL`/`VERCEL_URL`.
 
 **Regla:** la lógica de negocio no vive en componentes; vive en módulos testables.
 
