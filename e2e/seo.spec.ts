@@ -130,6 +130,7 @@ test.describe("SEO del catálogo", () => {
       expect(sitemap).toContain(`/perfumes/${draft.slug}`);
       expect(sitemap).toContain("/catalogo");
       expect(sitemap).toContain("/marcas");
+      expect(sitemap).toContain("/legal");
       expect(sitemap).not.toContain(`/perfumes/${otherDraft.slug}`);
 
       const robotsResponse = await request.get("/robots.txt");
