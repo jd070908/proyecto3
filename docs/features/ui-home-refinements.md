@@ -3,7 +3,7 @@
 - **Fecha:** 2026-12-27
 - **Estado:** implementado y verificado en `feat/ui-home-cart-slider`.
 - **Requisitos:** [requisitos-home-refinamientos.md](../00-discovery/requisitos-home-refinamientos.md)
-  (`HR-01` a `HR-08`).
+  (`HR-01` a `HR-09`).
 - **Referencias:** identidad editorial y proyecto Stitch
   `SESGO-PERFUM-Hero-V3` (`projects/5373669839693998369`); esta iteración ajusta
   componentes existentes sin nueva pantalla de Stitch. **No se usa Nano Banana**
@@ -12,10 +12,12 @@
 ## Resultado observable
 
 La home se siente más limpia y rápida: sin modelos 3D, sin buscador inline, con
-imágenes cuadradas, un solo fondo parallax topográfico y un botón “Agregar” que
-se convierte en selector de cantidad con resorte y anuncio accesible. La
-sidebar de filtros es compacta y usa un slider de presupuesto con burbuja
-formateada; el rango de precios del catálogo sigue siendo real y dinámico.
+imágenes cuadradas, un fondo parallax vertical que recorre toda la página y
+ventanas enmarcadas con topografía sutil en lugar de cortes entre secciones. El
+botón “Agregar” se convierte en selector de cantidad con resorte y anuncio
+accesible. La sidebar de filtros es compacta y usa un slider de presupuesto con
+burbuja formateada; el rango de precios del catálogo sigue siendo real y
+dinámico.
 
 ## Criterios y cambios implementados
 
@@ -29,6 +31,7 @@ formateada; el rango de precios del catálogo sigue siendo real y dinámico.
 | HR-06 Slider presupuesto | `GET /api/catalog/filters` añade `priceRange: { minCents, maxCents }` calculado en `listCatalogFilterOptions` (variantes activas con precio > 0 de publicados). `CategorySidebar` reemplaza inputs numéricos por `input[type="range"]` con `--p`, pista degradada, thumb 24 px con halo que crece al arrastrar, burbuja `Intl.NumberFormat` (`formatBudgetUsd`) arriba del thumb que escala a 1.12 mientras se arrastra y `aria-valuetext`. Envía `precioMax` solo si el valor es menor al máximo del rango. | `e2e/filters.spec.ts` (filtra por presupuesto y conserva URL), `e2e/home-redesign.spec.ts` (slider, burbuja, `--p`, persistencia), `e2e/design-quality.spec.ts` (burbuja sobre thumb, halo/escala al arrastrar), `e2e/api.spec.ts`, `catalog.integration.test.ts`, `money.test.ts` |
 | HR-07 Carrito desde home | `CatalogProductCard` expone `defaultVariantId`/`defaultVariantSizeMl` (variante activa disponible más económica) calculados en `loadCatalogCards`; `AddToCartButton` cliente usa `useCart` y monta un botón/selector con transición de ancho de 450 ms `cubic-bezier(.3,1.35,.5,1)`, salida con blur, animaciones de número 300 ms (`qty-in/out-up/down`) y región `aria-live="polite"` con el total. `ProductCard` acepta `action` para inyectarlo solo en home; en catálogo conserva “Ver ficha”. | `e2e/home-redesign.spec.ts` (agregar, sumar, restar, volver a Agregar, total y `aria-live`), `e2e/design-quality.spec.ts` (transición, blur, animaciones 0.3 s, aria-live), `catalog.integration.test.ts` (variante por defecto), axe home |
 | HR-08 Animaciones y calidad | `Logo` y migas “Inicio” usan `prefetch={false}` para no descargar chunks de la home en otras rutas; presupuesto JS ≤ 180 KB; nuevas reglas de movimiento reducidas en `globals.css`; test de diseño actualizado a 11 pruebas (se retiró 3D y se añadió botón de carrito). | `pnpm test:design`, e2e, axe, Lighthouse, audit |
+| HR-09 Parallax vertical y ventanas | `HomeParallaxBackground` pasa a ser fondo absoluto de toda la home (`[data-testid="home-parallax"]`) con progreso `--home-parallax` sobre la altura total, topografía principal en el hero, topografía secundaria inferior, mesh y marca de agua en el área del hero. `TopographyWindow` envuelve Recién llegados, Marcas, Manifiesto y Asesoría (4 ventanas) con patrón SVG sutil, gradientes únicos (`window-topography-gold-*`), máscara y esquinas doradas. Se quitaron `border-b` de secciones y la banda `bg-ivory` de asesoría; `HeroTopography` acepta `testId`/`gradientId` para no duplicar IDs. | `e2e/design-quality.spec.ts` (altura del fondo = altura de la home, 4 ventanas con topografía, secciones sin `border-b`, asesoría sin fondo marfil, parallax al scroll), `e2e/home.spec.ts`, axe y Lighthouse |
 
 ## No objetivos
 
@@ -45,11 +48,14 @@ formateada; el rango de precios del catálogo sigue siendo real y dinámico.
 - `CI=1 pnpm test:e2e` (**62**), `CI=1 pnpm test:a11y` (**9**),
   `pnpm test:design` (**11**).
 - `pnpm test:lighthouse` (4 URLs; JS **177.6 / 175.2 / 173.5 / 169.7 KB**;
-  performance **97/99/100/100**; LCP 2.66/2.18/1.44/0.91 s; CLS 0; accesibilidad
-  100 en las 4).
+  performance **95/98/100/100**; LCP 2.80/2.25/1.44/0.92 s; CLS 0; accesibilidad
+  100 en las 4). El fondo parallax de página completa y las ventanas
+  topográficas mantienen el presupuesto JS y pasan los guards de CI (performance
+  ≥ 0.85, LCP ≤ 3 s, TBT 101/72/14/10 ms).
 - `pnpm audit --prod --audit-level=high` sin vulnerabilidades conocidas.
-- Capturas locales revisadas: home desktop 1440 px y móvil 390 px, tarjeta con
-  stepper, sidebar normal y sidebar arrastrando el slider, ficha sin bloque 3D.
+- Capturas locales revisadas: home desktop 1440 px y móvil 390 px con el fondo
+  continuo, ventanas topográficas y sin cortes entre secciones; tarjeta con
+  stepper; sidebar normal y arrastrando el slider; ficha sin bloque 3D.
 
 ## Riesgos y pendientes
 

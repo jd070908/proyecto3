@@ -490,18 +490,21 @@ Ramas remotas: `main`, `develop`, features y docs.
 - **UI (2026-12-27):** quinta iteración de refinamientos: **modelos 3D
   retirados** (`PerfumeUnfold`, CSS y test eliminados; `HM-08`/`HM-10`
   retirados), buscador inline de home eliminado (queda el del header), marcos de
-  hero y `ProductCard` cuadrados, `HeroParallaxBackground` único con topografía
-  (`background-attachment: fixed` + `--hero-parallax` por scroll), sidebar
+  hero y `ProductCard` cuadrados, fondo parallax vertical en toda la home con
+  `HomeParallaxBackground` (`background-attachment: fixed`, `--home-parallax`
+  por scroll, topografía principal/secundaria) y secciones reemplazadas por
+  ventanas `TopographyWindow` con diseños topográficos sutiles (sin `border-b`
+  ni banda marfil), sidebar
   compacta con slider de presupuesto (`--p`, thumb blanco 24 px con halo,
   burbuja `Intl.NumberFormat`; rango desde `priceRange` de
   `GET /api/catalog/filters`) y `AddToCartButton` en home con morph a selector
   `− 1 +`, resorte 450 ms, números 300 ms y `aria-live` del total. Requisitos
-  `HR-01..HR-08` en `docs/00-discovery/requisitos-home-refinamientos.md` y
+  `HR-01..HR-09` en `docs/00-discovery/requisitos-home-refinamientos.md` y
   feature `docs/features/ui-home-refinements.md`. `Logo` y migas usan
   `prefetch={false}` para no cargar el chunk de home en otras rutas. Gates
   verdes: 68 unitarios, 52 integración, 62 e2e, 9 axe, 11 diseño, Lighthouse
-  4 URLs (JS 177.6 / 175.2 / 173.5 / 169.7 KB; performance 97/99/100/100; LCP
-  2.66/2.18/1.44/0.91 s; CLS 0), audit. Pendientes: UAT móvil real y resto del
+  4 URLs (JS 177.6 / 175.2 / 173.5 / 169.7 KB; performance 95/98/100/100; LCP
+  2.80/2.25/1.44/0.92 s; CLS 0), audit. Pendientes: UAT móvil real y resto del
   plan (F4.1, Q-20/Q-22, Q-15/Q-16, Q-10, staging/ZAP/release); Q-30 diferida.
 - **Q-12/Q-17 (2026-12-15):** filtros de género/disponibilidad y `order_intents`
   sin datos personales implementados con migración 0002; la pasada visual de UI

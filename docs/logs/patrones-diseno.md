@@ -87,7 +87,8 @@ Postgres real.
 | WhatsApp como icono accesible | `WhatsAppLink` + `WhatsAppIcon` con `aria-label`, `title` y `size-*` | CTA compacto y consistente; conserva nombre accesible para tests y lectores de pantalla |
 | Logos de marca normalizados | `public/img/brands/<slug>.webp` + mapa `src/lib/catalog/brand-logos.ts`, fallback textual | Identidad de marca sin copiar assets de otros catálogos ni romper tarjetas sin logo |
 | Barra activa de navegación | `SiteNav` cliente con `aria-current="page"` y barra `scale-x` animada | Orienta la sección actual; hover/focus visible y `motion-reduce` |
-| Fondo parallax único del hero | `HeroParallaxBackground` agrupa degradado (`background-attachment: fixed`), `HeroTopography` y marca de agua; `--hero-parallax` por scroll con `requestAnimationFrame` | Un solo fondo coherente y topográfico; sin fondos por producto ni JS pesado |
+| Fondo parallax de página completa y ventanas topográficas | `HomeParallaxBackground` absoluto sobre toda la home (gradiente fijo, topografía principal en hero, topografía secundaria inferior, mesh y marca de agua) con `--home-parallax` por scroll; `TopographyWindow` enmarca las secciones con patrones SVG sutiles y máscaras | Un solo fondo continuo sin cortes horizontales; ventanas editoriales con topografía propia y sin librerías |
+| Topografía reutilizable con IDs únicos | `HeroTopography` acepta `testId`/`gradientId`; ventanas pasan `testId={null}` y gradiente `window-topography-gold-<variant>` | Evita IDs duplicados y mantiene un solo `hero-topography` para tests |
 | Slider de presupuesto CSS | `input[type=range]` sin apariencia nativa; pista de 6 px con `linear-gradient` ligado a `--p`, thumb blanco 24 px con halo que crece al arrastrar y burbuja con `Intl.NumberFormat` | Control táctil/teclado accesible, rango real y estilo editorial sin librerías |
 | Botón Agregar con stepper | `AddToCartButton` cliente con `ProductCard` acción inyectada desde home; ancho con resorte `450ms cubic-bezier(.3,1.35,.5,1)`, blur de texto y números `±` 300 ms con `aria-live` | Añadir rápido desde home sin abrir drawer; estado de carrito único y feedback accesible |
 | Prefetch selectivo de home | `Logo` y migas “Inicio” con `prefetch={false}` | Evita descargar chunks de home en catálogo/ficha/FAQ y mantiene el presupuesto JS |
@@ -112,10 +113,12 @@ inglés.
 - **Editorial, no dashboard:** tipografía grande, mucho aire, líneas finas
   doradas, fotografía protagonista.
 - **Home editorial con vitrina de productos:** logo centrado, hero con
-  carrusel de fragancias reales sobre un único fondo parallax topográfico,
-  marcos cuadrados, sin buscador inline (solo el botón del header), Recién
-  llegados con botón Agregar/stepper en grilla 2/4 columnas, marcas con logo
-  oficial y conteo, footer completo sin disclaimer de placeholders.
+  carrusel de fragancias reales sobre un fondo parallax vertical continuo con
+  topografía, marcos cuadrados, sin buscador inline (solo el botón del header);
+  las secciones posteriores son ventanas enmarcadas con topografía sutil (sin
+  `border-b` ni bandas de color que corten el fondo), Recién llegados con botón
+  Agregar/stepper en grilla 2/4 columnas, marcas con logo oficial y conteo,
+  footer completo sin disclaimer de placeholders.
 - **Tipografía:** Bodoni Moda (display, con itálica) + DM Sans (texto);
   Fraunces/Manrope quedaron reemplazadas.
 - **Sidebar de categorías:** `<dialog>` nativo compacto y oculto por defecto,

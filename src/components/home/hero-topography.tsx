@@ -69,10 +69,20 @@ const secondaryContours = Array.from({ length: 9 }, (_, index) => {
   };
 });
 
-export function HeroTopography({ className }: { className?: string }) {
+type HeroTopographyProps = {
+  className?: string;
+  testId?: string | null;
+  gradientId?: string;
+};
+
+export function HeroTopography({
+  className,
+  testId = "hero-topography",
+  gradientId = "hero-topography-gold",
+}: HeroTopographyProps) {
   return (
     <svg
-      data-testid="hero-topography"
+      data-testid={testId ?? undefined}
       aria-hidden="true"
       focusable="false"
       viewBox="0 0 1200 800"
@@ -81,14 +91,14 @@ export function HeroTopography({ className }: { className?: string }) {
       className={className}
     >
       <defs>
-        <linearGradient id="hero-topography-gold" x1="250" y1="80" x2="1180" y2="720">
+        <linearGradient id={gradientId} x1="250" y1="80" x2="1180" y2="720">
           <stop offset="0" stopColor="#e2c68f" stopOpacity="0.45" />
           <stop offset="0.5" stopColor="#c6a15b" stopOpacity="1" />
           <stop offset="1" stopColor="#8f6f36" stopOpacity="0.9" />
         </linearGradient>
       </defs>
 
-      <g stroke="url(#hero-topography-gold)" strokeWidth="1.2">
+      <g stroke={`url(#${gradientId})`} strokeWidth="1.2">
         {primaryContours.map((contour) => (
           <path
             key={`primary-${contour.opacity}`}
@@ -97,7 +107,7 @@ export function HeroTopography({ className }: { className?: string }) {
           />
         ))}
       </g>
-      <g stroke="url(#hero-topography-gold)" strokeWidth="0.9">
+      <g stroke={`url(#${gradientId})`} strokeWidth="0.9">
         {secondaryContours.map((contour) => (
           <path
             key={`secondary-${contour.opacity}`}

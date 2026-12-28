@@ -3,8 +3,9 @@
 - **Fecha:** 2026-12-27
 - **Estado:** implementado en `feat/ui-home-cart-slider`.
 - **Alcance:** retiro de modelos 3D, simplificación del buscador de home,
-  imágenes cuadradas, fondo parallax único, sidebar compacta con slider de
-  presupuesto, botón de agregar al carrito desde la home y microanimaciones.
+  imágenes cuadradas, fondo parallax de página completa con ventanas
+  topográficas, sidebar compacta con slider de presupuesto, botón de agregar al
+  carrito desde la home y microanimaciones.
 - **Herramientas:** ajustes sobre la implementación editorial existente con
   referencias de Google Stitch ya documentadas. **No se usa Nano Banana**
   (Q-30 diferida).
@@ -37,6 +38,7 @@ debajo de 180 KB.
 | HR-06 | Slider de presupuesto | Reemplaza los inputs numéricos de precio mínimo/máximo por un `input[type="range"]` de presupuesto máximo con rango derivado de `GET /api/catalog/filters` (`priceRange.minCents/maxCents`). Se estiliza desde cero: riel de 6 px, parte recorrida en dorado con `linear-gradient` actualizado por `var(--p)`, thumb blanco de 24 px con halo dorado que crece al arrastrar, y burbuja sobre el thumb con el valor formateado con `Intl.NumberFormat` que lo sigue y crece al arrastrar (`scale(1.12)`). El valor viaja como `precioMax` solo si es menor al máximo del catálogo; el rango perpetuo de URL sigue soportado. |
 | HR-07 | Agregar al carrito desde la home | Cada `ProductCard` de “Recién llegados” incluye un botón “Agregar” que usa la variante activa disponible más económica (si no hay stock, se muestra deshabilitado). Al pulsarlo, el mismo contenedor se ensancha con `width 450ms cubic-bezier(.3,1.35,.5,1)` y pasa a selector `− 1 +`; el texto sale con desenfoque. Al sumar, el número anterior sale hacia arriba y el nuevo entra desde abajo (300 ms); al restar, al revés (300 ms); al restar desde 1 vuelve a “Agregar”. El total del carrito se anuncia en una región `aria-live="polite"` y se mantiene la persistencia/validación actuales del carrito. |
 | HR-08 | Animaciones, calidad y rendimiento | Las animaciones son sutiles y respetan `prefers-reduced-motion`. El JS inicial queda ≤ 180 KB en home, catálogo, ficha y FAQ (se evita el prefetch innecesario de la home desde el logo y las migas para no cargar sus chunks en otras rutas). `pnpm test:design` cubre fondo parallax, cuadrados, slider, animación del botón/aria-live y ausencia de 3D; pasan unit, integración, e2e, axe, Lighthouse y audit. |
+| HR-09 | Fondo parallax vertical y ventanas topográficas | Un único `HomeParallaxBackground` cubre toda la altura de la home (degradado base fijo, topografía principal del hero, topografía secundaria inferior, mesh y marca de agua en el área del hero) con `--home-parallax` calculado sobre la altura total. Se eliminan los cortes horizontales (`border-b` de secciones) y la banda marfil de asesoría; cada sección posterior al hero se presenta dentro de una ventana enmarcada (`TopographyWindow`) con un diseño topográfico sutil propio (patrón SVG con gradiente único, máscara de desvanecido y esquinas doradas discretas). El contenido conserva contraste AA y `prefers-reduced-motion` desactiva el movimiento. |
 
 ## No objetivos
 
