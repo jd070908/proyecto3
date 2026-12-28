@@ -256,7 +256,7 @@ export default async function HomePage() {
                     </div>
 
                     <div className="mt-8 flex flex-col items-center gap-3 text-center">
-                      <ButtonLink href="/catalogo" variant="outline">
+                      <ButtonLink href="/marcas" variant="outline">
                         Explorar todas las marcas
                       </ButtonLink>
                       <p data-testid="brands-summary" className="text-xs text-muted">

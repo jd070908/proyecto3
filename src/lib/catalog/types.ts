@@ -67,6 +67,7 @@ export type BrandCatalogSummary = {
   name: string;
   slug: string;
   availableCount: number;
+  productCount: number;
   logoUrl: string | null;
 };
 

@@ -33,7 +33,7 @@ test.describe("rediseño de home", () => {
     );
     await expect(
       page.getByRole("link", { name: "Explorar todas las marcas" }),
-    ).toHaveAttribute("href", "/catalogo");
+    ).toHaveAttribute("href", "/marcas");
   });
 
   test("el buscador vive solo en el tope del header y funciona", async ({ page }) => {

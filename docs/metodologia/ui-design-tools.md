@@ -362,3 +362,24 @@ necesario volver a modelar una pantalla completa en Stitch.
   `pnpm test:lighthouse` (JS 177.6 / 175.2 / 173.5 / 169.7 KB; performance
   97/99/100/100; LCP 2.66/2.18/1.44/0.91 s; CLS 0) y `pnpm audit --prod
   --audit-level=high` sin vulnerabilidades.
+
+## 10. Directorio de marcas (2026-12-28)
+
+- **Instrucción del desarrollador:** cambiar el botón “Explorar todas las
+  marcas” de la home para que abra una sección con las marcas y sus isotipos,
+  cada una con un texto disimulado de la cantidad de perfumes.
+- **Requisitos y feature:** `docs/00-discovery/requisitos-directorio-marcas.md`
+  (`DM-01..DM-06`) y `docs/features/directorio-marcas.md`.
+- **Stitch/Nano Banana:** no se generó una pantalla nueva de Stitch ni se usó
+  Nano Banana (Q-30 diferida); se reutilizan tokens, `TopographyWindow`, la
+  tipografía Bodoni Moda + DM Sans y el patrón de tarjetas de marca ya aprobado.
+  Es un ajuste puntual sobre componentes existentes.
+- **Decisiones visuales:** grilla editorial 1/2/3/4 columnas dentro de una
+  ventana topográfica; isotipo con `object-contain` sobre `ink/60` y líneas
+  doradas en hover/focus; el conteo `N perfumes` se muestra en versalitas
+  pequeñas `text-muted/90` (contraste AA sobre `surface`) junto a la flecha
+  dorada, sin competir con el isotipo; fallback al nombre en display si la marca
+  no tiene logo.
+- **Verificación:** `e2e/marcas.spec.ts` (funcional + `@a11y`), actualización de
+  `e2e/home-redesign.spec.ts` y `e2e/seo.spec.ts`, 86 unitarios, 54 integración,
+  68 e2e, 10 axe y 11 de diseño.

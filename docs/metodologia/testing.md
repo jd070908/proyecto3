@@ -36,6 +36,7 @@
 | Imágenes | `schemas.test.ts`, `image-upload.test.ts` (validación/compresión JPG) | orden/principal/borrado + `bytea`/auditoría `image.upload` (`admin.integration.test.ts`) | `e2e/admin-crud.spec.ts` (subida JPG, compresión, URL manual y archivo falso) | axe panel | `/api/media/[id]` JPEG 1600×2000 y caché inmutable |
 | Isotipo de marca (IM-01..07) | `brand-logo-upload.test.ts` (PNG/WebP/JPG, alfa, 512, rechazos), `entity-form.test.tsx` (input file) | `admin.integration.test.ts` (bytes/mime/auditoría/lectura), `catalog.integration.test.ts` (`logoUrl` en resumen) | `e2e/admin-crud.spec.ts` (alta con PNG → preview, API WebP 512×512 inmutable) | axe panel | `/api/brand-logo/[id]` WebP y caché inmutable |
 | Autocompletado Fragrantica (AF-01..07) | `fragrantica.test.ts` (parseo, matching, Algolia, familias), `entity-form.test.tsx` (aplicar campos/validación) | — | `e2e/admin-crud.spec.ts` (bloque y aviso sin nombre/marca; sin red) | role status/alert | sin impacto JS público |
+| Directorio de marcas (DM-01..06) | — | `catalog.integration.test.ts` (`productCount` y `availableCount` por marca) | `e2e/marcas.spec.ts` (enlace de home, isotipos, conteo discreto, enlaces al catálogo), `e2e/home-redesign.spec.ts`, `e2e/seo.spec.ts` (canonical/sitemap) | `e2e/marcas.spec.ts` (`@a11y`) | Server Component cacheado, sin JS cliente nuevo |
 | Publicar/archivar | `schemas.test.ts` | invariantes + `updateTag` vía acción | `e2e/admin-crud.spec.ts`, `e2e/seo.spec.ts` | — | — |
 | 404 de producto | — | — | `e2e/product.spec.ts` (status HTTP real) | — | — |
 | Carrito | `storage.test.ts` | `validate.integration.test.ts` | `e2e/cart.spec.ts` | axe drawer | — |
@@ -122,7 +123,8 @@ Se usa **Testing Library** con consultas por rol/texto, no por clases CSS.
   `image.upload` sin binario; isotipo de marca en `brands.logo_data` (`bytea`)
   con `logo_url = /api/brand-logo/<uuid>`, auditoría `uploadedLogo`/`logoBytes`
   y lectura por `getUploadedBrandLogoById`; resumen de marcas devuelve
-  `logoUrl` sin cargar binarios.
+  `logoUrl` sin cargar binarios, `productCount` de publicados (incluye sin stock
+  o inactivos) y `availableCount` (solo con stock real).
 - Catálogo público: solo publicados, filtros AND, búsqueda sin acentos/por
   marca, paginación 12 en 12 sin duplicados, recientes por `publishedAt` DESC,
   rango de precios inclusivo sobre variantes activas, conteo de disponibles por
@@ -232,7 +234,10 @@ Flujos cubiertos hoy:
     inmutable, WebP 512×512 con alfa; limpieza del fixture.
 18. Autocompletado Fragrantica: bloque visible en `/admin/productos/nuevo`,
     texto de ayuda y aviso accesible al pulsar sin nombre/marca (sin red en CI).
-19. Pendientes F6/F7: analytics configurada, CSP completa, ZAP y UAT/staging.
+19. Directorio de marcas: botón de home → `/marcas`, tarjetas con isotipo
+    cargado, conteo discreto `N perfumes`, enlace a `/catalogo?marca=<slug>` y
+    navegación al catálogo filtrado; `@a11y` de la página y canonical/sitemap.
+20. Pendientes F6/F7: analytics configurada, CSP completa, ZAP y UAT/staging.
 
 ### 6.1 Pipeline de calidad de diseño (2026-12-15)
 
@@ -282,7 +287,8 @@ admin) sin overflow/cambios de tipografía/sombras; dashboard admin; y enlace
 
 ## 7. Accesibilidad
 
-- axe en `/`, `/catalogo`, ficha, `/faq`, `/contacto`, legales, login y admin.
+- axe en `/`, `/catalogo`, ficha, `/marcas`, `/faq`, `/contacto`, legales, login
+  y admin.
 - Cero violaciones `critical` o `serious`.
 - Revisión manual: teclado, foco visible, orden de tabulación, contraste,
   `prefers-reduced-motion`, zoom 200 %, lector de pantalla en flujo de compra.

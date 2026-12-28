@@ -425,6 +425,7 @@ export async function listBrandCatalogSummaries(
       and ${productVariants.priceCents} > 0
       and ${productVariants.stock} > 0
   )))::int`;
+  const productCountSql = sql<number>`count(distinct ${products.id})::int`;
 
   return database
     .select({
@@ -432,6 +433,7 @@ export async function listBrandCatalogSummaries(
       slug: brands.slug,
       logoUrl: brands.logoUrl,
       availableCount: availableCountSql,
+      productCount: productCountSql,
     })
     .from(brands)
     .innerJoin(

@@ -140,6 +140,10 @@ contenido, accesibilidad, rendimiento y calidad visual.
   comprensible (p. ej. “3 disponibles”).
 - Existe un botón/enlace destacado para explorar todas las marcas con el conteo
   total de marcas y de fragancias disponibles, accesible por teclado.
+- **Actualización 2026-12-28:** el botón “Explorar todas las marcas” enlaza a
+  `/marcas`, un directorio con los isotipos y el conteo discreto de perfumes por
+  marca; ver [requisitos-directorio-marcas.md](requisitos-directorio-marcas.md)
+  (`DM-01..DM-06`).
 - La consulta se cachea con la etiqueta `catalog` y está cubierta por tests de
   integración con productos publicados, borradores, sin stock y variantes
   inactivas.

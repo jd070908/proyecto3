@@ -98,6 +98,8 @@ Postgres real.
 | Enriquecimiento externo revisable | `researchPerfumeAction` devuelve un parche de campos de solo lectura; `EntityForm` aplica solo lo devuelto y el admin guarda manualmente | Evita guardar datos de terceros sin revisión; la fuente (Fragrantica.es) queda enlazada y probada con fixtures |
 | Transporte robusto a fuente externa | `fetch` con fallback `curl` por `execFile` (sin shell), URLs fijas validadas, clave Algolia leída del HTML en runtime | Evita secretos hardcodeados y permite funcionar ante retos de Cloudflare sin añadir dependencias |
 | Imagen LCP con prioridad alta | `ProductImage` pasa `fetchPriority="high"` cuando `preload` está activo | Next lo reenvía al `<img>` y al preload; mejora la auditoría `lcp-discovery-insight` |
+| Directorio de marcas reutilizando resumen cacheado | `/marcas` usa `getCachedBrandCatalogSummaries` con `productCount` y resuelve el isotipo como `brand.logoUrl ?? getBrandLogoUrl(slug)` | Evita duplicar consultas/UI de marcas; el conteo discreto (`N perfumes`) queda separado de `availableCount` de la home |
+| Tarjeta de marca con isotipo decorativo y nombre visible | El isotipo usa `alt=""` porque el nombre de la marca está visible como `h2`; fallback en Bodoni si no hay logo | Evita texto alternativo redundante, mantiene accesible el enlace y respeta `next/image` |
 
 ### Formularios
 

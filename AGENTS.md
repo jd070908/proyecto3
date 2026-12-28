@@ -453,7 +453,7 @@ Ramas remotas: `main`, `develop`, features y docs.
   ADR-0007; rate limit en health/cart/auth/intents/catalog-filters, cookies
   HttpOnly, módulos server-only, validación de URLs de imagen, headers extra y
   tests de inyección SQL/secretos/cookies. Tests actuales: 86 unitarios, 54 de
-  integración, 66 e2e, 9 axe y 11 de diseño en producción (más Lighthouse).
+  integración, 68 e2e, 10 axe y 11 de diseño en producción (más Lighthouse).
 - **F7 parcial (2026-12-15):** `.lighthouserc.json`,
   `scripts/check-lighthouse-budgets.mjs`, script `test:lighthouse`, job
   `lighthouse`, `pnpm audit` en CI y Dependabot semanal; runbooks `deploy.md`,
@@ -539,5 +539,13 @@ Ramas remotas: `main`, `develop`, features y docs.
   178.4 / 176.1 / 174.4 / 170.6 KB; performance 95/98/100/99; LCP
   2819/2357/1463/927 ms; TBT 63/58/21/99 ms; CLS 0) y audit. Pendiente Q-31
   (Vercel/Fragrantica y confirmación de uso de la fuente; tamaño de isotipo).
+- **Directorio de marcas (2026-12-28):** el botón “Explorar todas las marcas”
+  de la home enlaza a `/marcas` (no a `/catalogo`); página pública cacheada con
+  isotipos (`brand.logoUrl` o `getBrandLogoUrl(slug)`, fallback al nombre) y
+  conteo discreto `N perfumes` por marca (`productCount` en
+  `listBrandCatalogSummaries`), tarjetas a `/catalogo?marca=<slug>`, canonical y
+  sitemap. Requisitos `DM-01..DM-06` y feature
+  `docs/features/directorio-marcas.md`; sin JS cliente nuevo ni assets
+  nuevos (Stitch/Nano Banana no requeridos; Q-30 diferida).
 - **Preguntas abiertas:** ver `docs/00-discovery/preguntas-abiertas.md`.
 - **Regla de oro:** si no está documentado ni confirmado, no se asume.
