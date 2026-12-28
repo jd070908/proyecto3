@@ -34,6 +34,8 @@
 | Marcas/familias | `schemas.test.ts` | FK restrict + unicidad | `e2e/admin-crud.spec.ts` | axe panel | — |
 | FAQ | `schemas.test.ts` | CRUD + auditoría + `faq.integration.test.ts` | `e2e/admin-crud.spec.ts`, `e2e/faq.spec.ts` | axe panel/FAQ | — |
 | Imágenes | `schemas.test.ts`, `image-upload.test.ts` (validación/compresión JPG) | orden/principal/borrado + `bytea`/auditoría `image.upload` (`admin.integration.test.ts`) | `e2e/admin-crud.spec.ts` (subida JPG, compresión, URL manual y archivo falso) | axe panel | `/api/media/[id]` JPEG 1600×2000 y caché inmutable |
+| Isotipo de marca (IM-01..07) | `brand-logo-upload.test.ts` (PNG/WebP/JPG, alfa, 512, rechazos), `entity-form.test.tsx` (input file) | `admin.integration.test.ts` (bytes/mime/auditoría/lectura), `catalog.integration.test.ts` (`logoUrl` en resumen) | `e2e/admin-crud.spec.ts` (alta con PNG → preview, API WebP 512×512 inmutable) | axe panel | `/api/brand-logo/[id]` WebP y caché inmutable |
+| Autocompletado Fragrantica (AF-01..07) | `fragrantica.test.ts` (parseo, matching, Algolia, familias), `entity-form.test.tsx` (aplicar campos/validación) | — | `e2e/admin-crud.spec.ts` (bloque y aviso sin nombre/marca; sin red) | role status/alert | sin impacto JS público |
 | Publicar/archivar | `schemas.test.ts` | invariantes + `updateTag` vía acción | `e2e/admin-crud.spec.ts`, `e2e/seo.spec.ts` | — | — |
 | 404 de producto | — | — | `e2e/product.spec.ts` (status HTTP real) | — | — |
 | Carrito | `storage.test.ts` | `validate.integration.test.ts` | `e2e/cart.spec.ts` | axe drawer | — |
@@ -66,6 +68,12 @@
 - `slug`: acentos, espacios, mayúsculas, colisiones.
 - `schemas`: Zod de producto, marca, familia, FAQ, login.
 - `jsonld`: estructura y campos obligatorios.
+- `brand-logo-upload`: PNG/WebP/JPG reales con `sharp`, conservación de alfa,
+  redimensión ≤ 512×512, compresión y rechazo de SVG/GIF/MIME falso/corrupto,
+  vacío y > 2 MB.
+- `fragrantica`: parseo de descripción/notas/género/concentración, selección de
+  coincidencia por marca+nombre, configuración Algolia dinámica y mapeo de
+  familias del catálogo (fixtures HTML, sin red).
 
 **Regla:** la lógica de negocio no vive en componentes; vive en módulos testables.
 
@@ -78,6 +86,9 @@
 - Acordeón de FAQ pública (nativo `<details>/<summary>` de `/faq`):
   expandir/colapsar, teclado y `FAQPage`; cubierto por e2e y axe.
 - `EmptyState` / `ErrorState`: mensajes y acciones.
+- `EntityForm`: aplicación de campos devueltos por la investigación de
+  Fragrantica, mensaje/fuente accesible, validación previa de nombre/marca y
+  campo `file` para isotipo.
 
 Se usa **Testing Library** con consultas por rol/texto, no por clases CSS.
 
@@ -106,7 +117,10 @@ Se usa **Testing Library** con consultas por rol/texto, no por clases CSS.
 - Imágenes: única principal, orden transaccional, borrado de última imagen en
   publicado vs borrador; subida JPG guardada en `product_images.data` (`bytea`)
   con URL `/api/media/[id]`, `mime_type`, `storage_key` y auditoría
-  `image.upload` sin binario.
+  `image.upload` sin binario; isotipo de marca en `brands.logo_data` (`bytea`)
+  con `logo_url = /api/brand-logo/<uuid>`, auditoría `uploadedLogo`/`logoBytes`
+  y lectura por `getUploadedBrandLogoById`; resumen de marcas devuelve
+  `logoUrl` sin cargar binarios.
 - Catálogo público: solo publicados, filtros AND, búsqueda sin acentos/por
   marca, paginación 12 en 12 sin duplicados, recientes por `publishedAt` DESC,
   rango de precios inclusivo sobre variantes activas, conteo de disponibles por
@@ -160,7 +174,13 @@ Configuración:
   server ya levantado, el enlace depende de su entorno.
 - Sin llamadas reales a UploadThing en CI: F4 usa placeholders/metadatos; la
   subida F4.1 (2026-12-27) se prueba con JPG generado por sharp y almacenado en
-  Postgres (`bytea`), servido por `/api/media/[id]`, sin servicios externos.
+  Postgres (`bytea`), servido por `/api/media/[id]`, sin servicios externos. El
+  isotipo de marca se prueba igual con PNG generado por sharp → WebP servido por
+  `/api/brand-logo/[id]`.
+- Sin llamadas reales a Fragrantica.es en CI: el autocompletado se cubre con
+  fixtures unitarios, test de componente y e2e de presencia/validación; la
+  verificación real se hace manualmente en local (evita tests flaky por red y
+  Cloudflare).
 - Capturas y video solo en fallos; Chromium obligatorio (Firefox/WebKit smoke
   pendiente para F7).
 
@@ -205,7 +225,12 @@ Flujos cubiertos hoy:
     compresión 2400×3000 → 1600×2000, tarjeta con miniatura/JPG subido/principal,
     `GET /api/media/[id]` con `Content-Type: image/jpeg` y caché inmutable,
     render público con `next/image` y rechazo de archivo con MIME falso.
-17. Pendientes F6/F7: analytics configurada, CSP completa, ZAP y UAT/staging.
+17. Isotipo de marca: login, `/admin/marcas`, alta con PNG 800×800 → redirección
+    a edición, preview `/api/brand-logo/<uuid>`, respuesta `image/webp`
+    inmutable, WebP 512×512 con alfa; limpieza del fixture.
+18. Autocompletado Fragrantica: bloque visible en `/admin/productos/nuevo`,
+    texto de ayuda y aviso accesible al pulsar sin nombre/marca (sin red en CI).
+19. Pendientes F6/F7: analytics configurada, CSP completa, ZAP y UAT/staging.
 
 ### 6.1 Pipeline de calidad de diseño (2026-12-15)
 
@@ -276,18 +301,20 @@ Presupuestos en Lighthouse CI (móvil, 4G simulada, `pnpm test:lighthouse`):
 | Accesibilidad / Best practices / SEO | — | score ≥ 0.95 / 0.9 / 0.9 |
 
 Se prueba home, catálogo, ficha y FAQ. La ficha es la más exigente (imagen LCP).
-Mediciones locales recientes (fondo parallax de página completa y ventanas
-topográficas, 2026-12-27): performance 95/98/100/100; LCP 2.80 / 2.25 / 1.44 /
-0.92 s; CLS 0; TBT 101 / 72 / 14 / 10 ms; JS 177.6 / 175.2 / 173.5 / 169.7 KB.
+Mediciones locales recientes (admin con isotipo/Fragrantica y
+`fetchPriority="high"` en imágenes precargadas, 2026-12-27): performance
+95/98/100/99; LCP 2.82 / 2.36 / 1.46 / 0.93 s; CLS 0; TBT 63 / 58 / 21 / 99 ms;
+JS 178.4 / 176.1 / 174.4 / 170.6 KB.
 El presupuesto de JS queda cerca del límite en home: cualquier componente
 cliente nuevo debe dividirse o justificarse; los overlays ocultos se importan al
 abrirse
 (`CategorySidebarMount`), Umami usa `<script defer>` nativo en lugar de
 `next/script` y los enlaces al logo/home usan `prefetch={false}` para no cargar
-chunks de home en otras rutas. En Windows local puede usarse el Chromium
-headless de Playwright vía `CHROME_PATH`; en CI el job `lighthouse` lo resuelve
-automáticamente. El script `scripts/check-lighthouse-budgets.mjs` falla si el
-JS transferido supera 180 KB.
+chunks de home en otras rutas. En Windows local debe usarse el
+`chrome-headless-shell.exe` de Playwright vía `CHROME_PATH` (el Chrome estable
+puede emitir `NO_NAVSTART` falso por el trace; ver ERR-048); en CI el job
+`lighthouse` lo resuelve automáticamente. El script
+`scripts/check-lighthouse-budgets.mjs` falla si el JS transferido supera 180 KB.
 Los reportes quedan en `.lighthouseci/` (ignorado por Git) y se adjuntan como
 artefacto en CI.
 

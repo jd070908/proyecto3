@@ -18,6 +18,8 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | UI — Hero de productos, tipografía, marcas y despliegue 3D | [ui-hero-3d-brand.md](ui-hero-3d-brand.md) | Implementado (2026-12-24); modelos 3D retirados el 2026-12-27 |
 | UI — Refinamientos de home, carrito y filtros | [ui-home-refinements.md](ui-home-refinements.md) | Implementado (2026-12-27); requisitos en [requisitos-home-refinamientos.md](../00-discovery/requisitos-home-refinamientos.md) |
 | F4.1 — Subida directa de fotos JPG en admin | [f4-1-subida-imagenes-jpg.md](f4-1-subida-imagenes-jpg.md) | Implementado (2026-12-27); requisitos en [requisitos-subida-imagenes-jpg.md](../00-discovery/requisitos-subida-imagenes-jpg.md); ADR-0008 |
+| Admin — Isotipo de marca con subida directa | [admin-isotipo-marca.md](admin-isotipo-marca.md) | Implementado (2026-12-27); requisitos en [requisitos-isotipo-marca.md](../00-discovery/requisitos-isotipo-marca.md); ADR-0009 |
+| Admin — Autocompletado de perfumes desde Fragrantica.es | [admin-autocompletado-fragrantica.md](admin-autocompletado-fragrantica.md) | Implementado (2026-12-27); requisitos en [requisitos-autocompletado-fragrantica.md](../00-discovery/requisitos-autocompletado-fragrantica.md); ADR-0010 |
 
 ## Trazabilidad de requisitos
 
@@ -66,6 +68,8 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | RP-01 a RP-05 | Pulido editorial de FAQ, contacto, legales, login y panel admin | `e2e/design-quality.spec.ts`, `e2e/faq.spec.ts`, `e2e/legal.spec.ts`, `e2e/admin.spec.ts` | ✅ Implementado 2026-12-15 |
 | HM-01 a HM-10 | Hero de productos destacados, Bodoni Moda + DM Sans, WhatsApp con icono, logos de marca, footer sin disclaimer, logos SESGO, nav activa animada y despliegue 3D con specs y 9 capas | `catalog.integration.test.ts`, `e2e/home.spec.ts`, `e2e/home-redesign.spec.ts`, `e2e/product.spec.ts`, `e2e/design-quality.spec.ts`, `e2e/cart.spec.ts`, axe y Lighthouse | ✅ Implementado 2026-12-24; HM-08/HM-10 (3D) retirados 2026-12-27 |
 | HR-01 a HR-09 | Retiro 3D, buscador solo en header, imágenes cuadradas, fondo parallax vertical de página completa con ventanas topográficas, sidebar compacta, slider de presupuesto, carrito desde home con stepper animado y `aria-live` | `money.test.ts`, `catalog.integration.test.ts`, `e2e/home-redesign.spec.ts`, `e2e/filters.spec.ts`, `e2e/design-quality.spec.ts`, `e2e/api.spec.ts`, axe y Lighthouse | ✅ Implementado 2026-12-27 |
+| IM-01 a IM-07 | Isotipo de marca: subida PNG/WebP/JPG ≤ 2 MB, normalización sharp a WebP ≤ 512×512 con alfa, `brands.logo_data`/`logo_mime_type`, `/api/brand-logo/[id]`, preview admin y home con fallback estático | `brand-logo-upload.test.ts`, `admin.integration.test.ts`, `catalog.integration.test.ts`, `e2e/admin-crud.spec.ts`, axe y Lighthouse | ✅ Implementado 2026-12-27 (ADR-0009) |
+| AF-01 a AF-07 | Autocompletado de perfumes desde Fragrantica.es: búsqueda Algolia + ficha, notas/familia/género/descripción, mapeo a familias, botón en `EntityForm`, rate limit 15/min y fuente enlazada | `fragrantica.test.ts`, `entity-form.test.tsx`, `e2e/admin-crud.spec.ts` | ✅ Implementado 2026-12-27 (ADR-0010; verificación real en Vercel pendiente Q-31) |
 
 ## Seguridad transversal (2026-12-15)
 
@@ -89,7 +93,7 @@ Auditoría y controles verificados en `docs/operaciones/seguridad.md` y
 | F0–F2 | ✅ Completadas | Descubrimiento, fundaciones, datos/auth |
 | F3 | ✅ Completada | CRUD admin, auditoría y tests |
 | F4 | ✅ Completada | Catálogo público, filtros, búsqueda, ficha, SEO y 404 |
-| F4.1 | ✅ Implementado (2026-12-27) | Subida directa de fotos JPG en el admin, validación real y compresión con sharp; bytes en Postgres (`bytea`) y servido por `/api/media/[id]` (ADR-0008). UploadThing/CDN queda como evolución opcional si se aporta token |
+| F4.1 | ✅ Implementado (2026-12-27) | Subida directa de fotos JPG en el admin, validación real y compresión con sharp; bytes en Postgres (`bytea`) y servido por `/api/media/[id]` (ADR-0008). UploadThing/CDN queda como evolución opcional si se aporta token. Admin suma isotipo de marca en Postgres (`/api/brand-logo/[id]`, ADR-0009) y autocompletado desde Fragrantica.es (ADR-0010) |
 | F5 | ✅ Completada | Carrito, validación server-side, WhatsApp, `/api/health` y rate limit multi-entorno |
 | F6 | ✅ Funcional | Legales informativos, FAQ pública + JSON-LD, contacto con número demo, pagos (Pago Móvil, Binance y Divisa), headers/HSTS y Umami condicional; restan configuraciones no bloqueantes (Q-15/Q-16/Q-20/Q-22, Umami/Sentry y CSP con nonce) |
 | F7 | 🟡 Parcial | Lighthouse CI + presupuesto JS + `pnpm audit` en CI y runbooks de deploy/backups/incidentes/monitoreo; faltan staging, ZAP, UAT, credenciales/dominio (Q-10), CSP con nonce, Sentry, Upstash productivo y release |

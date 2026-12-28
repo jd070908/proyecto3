@@ -67,6 +67,7 @@ export type BrandCatalogSummary = {
   name: string;
   slug: string;
   availableCount: number;
+  logoUrl: string | null;
 };
 
 export type CatalogPage = {

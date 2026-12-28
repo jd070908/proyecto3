@@ -13,7 +13,8 @@
 ## 1. Estado actual
 
 - F0–F5 completas; F6 funcional completada; F7 parcial (Lighthouse CI,
-  `pnpm audit`, Dependabot, runbooks).
+  `pnpm audit`, Dependabot, runbooks). Admin suma isotipo de marca y
+  autocompletado desde Fragrantica.es (2026-12-27; ver §2.1.1 y Q-31).
 - Catálogo demo, admin CRUD, carrito/WhatsApp, FAQ pública, legales, pagos
   (Pago Móvil, Binance y Divisa), tono neutro y auditoría de seguridad base
   entregados.
@@ -67,6 +68,26 @@
      archivo falso/SVG/no autenticado.
 - **Bloqueos:** `UPLOADTHING_TOKEN`, fotos reales del negocio, decisión sobre
   re-encode (`sharp`/proveedor) y hosts permitidos.
+
+### 2.1.1 Mejoras de admin (implementadas 2026-12-27)
+
+- **Isotipo de marca:** `/admin/marcas` y `/admin/marcas/[id]` suben PNG/WebP/JPG
+  ≤ 2 MB; `sharp` normaliza a WebP ≤ 512×512 en `brands.logo_data` (migración
+  0004) y `/api/brand-logo/[id]` lo sirve; el home usa `logoUrl` con fallback
+  estático. Requisitos `IM-01..IM-07` en
+  [requisitos-isotipo-marca.md](requisitos-isotipo-marca.md), feature
+  [admin-isotipo-marca.md](../features/admin-isotipo-marca.md), ADR-0009.
+- **Autocompletado desde Fragrantica.es:** botón “Investigar datos” en
+  `/admin/productos/nuevo` y `/admin/productos/[id]` que consulta Fragrantica.es
+  y aplica notas, familia mapeada, género, concentración y descripción previa
+  revisión del admin. Requisitos `AF-01..AF-07` en
+  [requisitos-autocompletado-fragrantica.md](requisitos-autocompletado-fragrantica.md),
+  feature [admin-autocompletado-fragrantica.md](../features/admin-autocompletado-fragrantica.md),
+  ADR-0010. Queda Q-31: verificar acceso desde Vercel y confirmar uso de la
+  fuente; no bloquea la carga manual.
+- **Rendimiento:** `ProductImage` añade `fetchPriority="high"` cuando `preload`
+  está activo; Lighthouse quedó en JS 178.4 / 176.1 / 174.4 / 170.6 KB y LCP
+  2.82 / 2.36 / 1.46 / 0.93 s.
 
 ### 2.2 Q-17 — Intents de compra (analítica de negocio sin datos personales)
 

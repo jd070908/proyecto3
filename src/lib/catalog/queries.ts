@@ -430,6 +430,7 @@ export async function listBrandCatalogSummaries(
     .select({
       name: brands.name,
       slug: brands.slug,
+      logoUrl: brands.logoUrl,
       availableCount: availableCountSql,
     })
     .from(brands)
@@ -439,6 +440,26 @@ export async function listBrandCatalogSummaries(
     )
     .groupBy(brands.id)
     .orderBy(desc(availableCountSql), asc(brands.name));
+}
+
+export async function getUploadedBrandLogoById(
+  database: Database,
+  brandId: string,
+): Promise<{ data: Buffer; mimeType: string | null } | null> {
+  const [brand] = await database
+    .select({
+      data: brands.logoData,
+      mimeType: brands.logoMimeType,
+    })
+    .from(brands)
+    .where(eq(brands.id, brandId))
+    .limit(1);
+
+  if (!brand?.data) {
+    return null;
+  }
+
+  return { data: brand.data, mimeType: brand.mimeType };
 }
 
 export async function getUploadedImageById(

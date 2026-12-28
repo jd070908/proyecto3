@@ -27,12 +27,20 @@ export function brandFields(brand?: {
       placeholder: "lattafa",
     },
     {
+      name: "logoFile",
+      label: "Subir isotipo (PNG, WebP o JPG)",
+      type: "file",
+      accept: "image/png,image/webp,image/jpeg,.png,.webp,.jpg,.jpeg",
+      span: 2,
+      hint: "Opcional. Se convierte a WebP de hasta 512×512, conserva transparencia y elimina metadatos. Máximo 2 MB. Si subes un archivo, tiene prioridad sobre la URL manual.",
+    },
+    {
       name: "logoUrl",
-      label: "URL del logo (opcional)",
+      label: "URL del logo (opcional, avanzado)",
       type: "text",
       defaultValue: brand?.logoUrl ?? "",
       span: 2,
-      hint: "Ruta interna (/img/...) o URL https://. Se puede completar en F4.",
+      hint: "Ruta interna (/img/...) o URL https://. También puedes subir el archivo arriba.",
     },
   ];
 }

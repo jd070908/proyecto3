@@ -1,4 +1,5 @@
-export type FieldType = "text" | "textarea" | "number" | "select" | "checkbox" | "hidden";
+export type FieldType =
+  "text" | "textarea" | "number" | "select" | "checkbox" | "hidden" | "file";
 
 export type FieldOption = {
   value: string;
@@ -21,6 +22,7 @@ export type FieldDef = {
   span?: 1 | 2;
   section?: string;
   autoComplete?: string;
+  accept?: string;
   inputMode?: "text" | "decimal" | "numeric";
 };
 
@@ -30,3 +32,16 @@ export type AdminFormState = {
   error?: string;
   fieldErrors?: Record<string, string[]>;
 } | null;
+
+export type ResearchState = {
+  ok: boolean;
+  message?: string;
+  error?: string;
+  fields?: Record<string, string>;
+  sourceUrl?: string;
+};
+
+export type ResearchAction = (input: {
+  name: string;
+  brandId: string;
+}) => Promise<ResearchState>;

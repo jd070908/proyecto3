@@ -8,7 +8,7 @@ import { listBrandOptions } from "@/lib/admin/brands";
 import { listFamilyOptions } from "@/lib/admin/families";
 import { productFields, variantFields } from "@/lib/admin/form-fields";
 
-import { createProductAction } from "../actions";
+import { createProductAction, researchPerfumeAction } from "../actions";
 
 export const instant = false;
 
@@ -86,6 +86,7 @@ export default async function NewProductPage() {
               fields={[...productFields({ brands, families }), ...variantFields()]}
               submitLabel="Crear producto"
               cancelHref="/admin/productos"
+              researchAction={researchPerfumeAction}
             />
           )}
         </div>

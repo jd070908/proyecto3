@@ -1,8 +1,8 @@
 # Idea en desarrollo — bitácora
 
 - **Etapa:** 2 de 3 — mientras se construye
-- **Actualizado:** 2026-12-15
-- **Fase actual:** UI/UX rediseñada con Google Stitch: home/catálogo (logo centrado, hero topográfico, búsqueda, sidebar de filtros oculta, rango de precios, wishlist local, recién llegados, marcas) y páginas interiores + panel admin (FAQ, contacto, legales, login y dashboard); Nano Banana diferido por instrucción del desarrollador (Q-30); F7 parcial
+- **Actualizado:** 2026-12-27
+- **Fase actual:** Admin evolucionado con isotipo de marca subido a Postgres y autocompletado de perfumes desde Fragrantica.es; UI/UX rediseñada con Google Stitch y F4.1 operativa con subida JPG/WebP; Nano Banana diferido por instrucción del desarrollador (Q-30); F7 parcial
 
 > Este archivo se actualiza en cada PR. Registra qué se hizo, qué se decidió,
 > qué se bloqueó y qué sigue. No reemplaza a los requisitos ni a los ADRs.
@@ -18,7 +18,7 @@
 | F2 Datos + Auth | ✅ Completada | Esquema, migraciones, seed demo y acceso admin protegido |
 | F3 Admin CRUD | ✅ Completada | CRUD de catálogo, taxonomía y FAQ con auditoría |
 | F4 Catálogo público | ✅ Completada | Listado, filtros, búsqueda, ficha, SEO, JSON-LD y 404 HTTP |
-| F4.1 Uploads reales | ⚪ Pendiente | UploadThing, hosts permitidos y fotos reales (bloqueada por token/fotos) |
+| F4.1 Uploads reales | ✅ Operativa (2026-12-27) | Fotos JPG de producto e isotipos de marca en Postgres (`bytea`) con `sharp` y rutas `/api/media/[id]` y `/api/brand-logo/[id]`; UploadThing/CDN queda opcional con token |
 | F5 Carrito + WhatsApp | ✅ Completada | Carrito persistente, `/api/cart/validate`, WhatsApp y `/api/health`; métodos de pago confirmados en F6 |
 | F6 Legal/SEO/FAQ/Analytics | ✅ Funcional | Legales informativos sin datos fiscales, FAQ pública, contacto, pagos, headers/HSTS y Umami condicional; restan configuraciones no bloqueantes (horario, courier, Umami/Sentry, CSP nonce) |
 | F7 QA + Release | 🟡 Parcial | Lighthouse CI, presupuesto JS, `pnpm audit` en CI y runbooks operativos; faltan staging, ZAP, UAT, dominio Q-10 y credenciales/release |
@@ -1232,6 +1232,64 @@
 
 ---
 
+### 2026-12-27 — Isotipo de marca y autocompletado con Fragrantica.es en el admin
+
+**Hecho**
+
+- **Requisitos y ADRs:** `docs/00-discovery/requisitos-isotipo-marca.md`
+  (`IM-01..IM-07`), `docs/00-discovery/requisitos-autocompletado-fragrantica.md`
+  (`AF-01..AF-07`), features `docs/features/admin-isotipo-marca.md` y
+  `docs/features/admin-autocompletado-fragrantica.md`; ADR-0009 y ADR-0010.
+- **Isotipo de marca:** migración `0004_sloppy_black_widow.sql` agrega
+  `brands.logo_data bytea` y `brands.logo_mime_type` con CHECK `image/webp` y
+  consistencia data/mime. `brand-logo-upload.ts` acepta PNG/WebP/JPG de hasta
+  2 MB (rechaza SVG/GIF/MIME falso/corruptos), convierte con `sharp` a WebP
+  ≤ 512×512 conservando alfa y elimina metadatos. `createBrand`/`updateBrand`
+  guardan bytes y `logoUrl = /api/brand-logo/<uuid>`; `GET /api/brand-logo/[id]`
+  sirve WebP con caché inmutable y `nosniff`. El admin suma campo de archivo,
+  preview y rate limit 20/min; el home usa `logoUrl` de la base con fallback a
+  `getBrandLogoUrl(slug)`. Auditoría con `uploadedLogo`/`logoBytes`, sin binario.
+- **Autocompletado Fragrantica:** `fragrantica.ts` consulta `/buscar/` para leer
+  la configuración Algolia en runtime (sin claves hardcodeadas), busca el
+  perfume, valida el slug y parsea la ficha (`#perfume-description-content` y
+  `<pyramid-level-new>`) extrayendo nombre, familia, género, concentración
+  explícita, notas y descripción. `researchPerfumeAction` exige admin, valida
+  Zod, verifica la marca y aplica rate limit 15/min por actor+IP. `EntityForm`
+  incorpora el bloque “Autocompletar con Fragrantica”, aplica solo campos con
+  valor y enlaza la ficha fuente. El transporte intenta `fetch` y cae a `curl`
+  del sistema ante el reto 403 de Cloudflare; no se agregaron dependencias.
+- **Rendimiento:** `ProductImage` aplica `fetchPriority="high"` cuando
+  `preload` está activo para cumplir la auditoría de LCP de Lighthouse.
+- **Diseño:** sin cambios visuales de marca; se siguen usando los tokens y
+  componentes existentes (Stitch no requirió nueva pasada; Nano Banana diferida).
+
+**Verificación**
+
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm build`.
+- `pnpm test` (**85**, +12: 5 de `fragrantica`, 5 de `brand-logo-upload`, 2 de
+  `EntityForm`), `pnpm test:integration` (**54**, persistencia y lectura de
+  isotipo con auditoría), `CI=1 pnpm test:e2e` (**66**, +2: bloque de
+  autocompletado con validación y alta de marca con PNG 800×800 → WebP 512×512
+  servido con caché inmutable), `CI=1 pnpm test:a11y` (9),
+  `CI=1 pnpm test:design` (11), `pnpm test:lighthouse` (4 URLs; JS 178.4 /
+  176.1 / 174.4 / 170.6 KB; performance 95/98/100/99; LCP
+  2819/2357/1463/927 ms; TBT 63/58/21/99 ms; CLS 0) y
+  `pnpm audit --prod --audit-level=high` sin vulnerabilidades.
+- Verificación manual local (no CI): autocompletado real con `Khamrah`/`Lattafa`
+  (Oriental Especiada, unisex, notas y descripción aplicadas al formulario) y
+  consulta `Club de Nuit Intense Man`/`Armaf`.
+
+**Pendientes**
+
+- Verificar en Vercel/staging el acceso a Fragrantica.es (disponibilidad de
+  `curl` y comportamiento de Cloudflare desde datacenter) y confirmar el uso de
+  la fuente; registrado como Q-31 en `preguntas-abiertas.md`.
+- Confirmar si 2 MB y 512×512 son suficientes para isotipos; evaluar CDN si
+  crece el catálogo de marcas. El resto del plan (F7/staging/ZAP/UAT/release)
+  sigue igual; Q-30/Nano Banana diferida.
+
+---
+
 ## Registro de cambios de alcance
 
 | Fecha | Cambio | Motivo | Impacto |
@@ -1245,6 +1303,7 @@
 | 2026-12-24 | Correcciones visuales: hero de productos sin titular, Bodoni Moda + DM Sans, WhatsApp icono, logos oficiales de marca, logos SESGO, nav activa animada y despliegue 3D ilustrativo en ficha | Instrucción explícita del desarrollador | Sin cambio de alcance funcional; se añaden assets de logo de marca y sección informativa 3D |
 | 2026-12-27 | Retiro de modelos 3D, buscador inline de home, imágenes cuadradas, fondo parallax vertical de página completa con ventanas topográficas, sidebar compacta con slider de presupuesto y agregar al carrito desde home | Instrucción explícita del desarrollador | Sin cambio de alcance funcional; se añade `priceRange` público al endpoint de filtros y se reduce el JS inicial |
 | 2026-12-27 | F4.1: subida directa de fotos JPG en admin con compresión sharp y almacenamiento en Postgres (`bytea`) en lugar de esperar `UPLOADTHING_TOKEN` | Instrucción explícita del desarrollador | UploadThing/CDN queda como evolución opcional (ADR-0008); se agrega `sharp` directo (ya presente vía Next) y migración 0003 |
+| 2026-12-27 | Admin: subida de isotipo de marca (PNG/WebP/JPG ≤ 2 MB → WebP ≤ 512×512 en Postgres) y autocompletado de perfumes desde Fragrantica.es | Instrucción explícita del desarrollador | Nueva migración 0004 y ruta `/api/brand-logo/[id]`; el admin investiga datos desde Fragrantica.es (ADR-0009 y ADR-0010); sin dependencias nuevas; Vercel/Fragrantica queda por verificar (Q-31) |
 
 ## Enlaces
 

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { DeleteForm } from "@/components/admin/delete-form";
 import { EntityForm } from "@/components/admin/entity-form";
+import { ProductImage } from "@/components/catalog/product-image";
 import { Container } from "@/components/ui/container";
 import { db } from "@/db/client";
 import { brandFields } from "@/lib/admin/form-fields";
@@ -56,6 +57,29 @@ export default async function EditBrandPage({
         <div className="mt-10 grid gap-8 xl:grid-cols-[minmax(0,1fr)_26rem] xl:items-start">
           <div className="border border-line bg-surface p-6 sm:p-8">
             <h2 className="font-display text-2xl font-light text-ivory">Datos</h2>
+            {brand.logoUrl ? (
+              <div className="mt-5 flex items-center gap-4 border border-line bg-ink p-4">
+                <div className="relative size-16 shrink-0 overflow-hidden border border-line bg-ink-soft">
+                  <ProductImage
+                    src={brand.logoUrl}
+                    alt={`Isotipo de ${brand.name}`}
+                    sizes="64px"
+                    className="object-contain p-1"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[0.52rem] font-semibold tracking-[0.24em] text-gold uppercase">
+                    Isotipo actual
+                  </p>
+                  <p className="mt-1 text-xs break-all text-muted">{brand.logoUrl}</p>
+                </div>
+              </div>
+            ) : (
+              <p className="mt-4 text-xs text-muted">
+                Esta marca aún no tiene isotipo. Puedes subir un PNG, WebP o JPG en el
+                formulario.
+              </p>
+            )}
             <div className="mt-6">
               <EntityForm
                 action={updateBrandAction}
