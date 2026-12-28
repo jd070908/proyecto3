@@ -29,3 +29,8 @@ export const ADMIN_IMAGE_UPLOAD_RATE_LIMIT: RateLimitRule = {
   windowMs: 60_000,
   max: 20,
 };
+
+export const ADMIN_PERFUME_RESEARCH_RATE_LIMIT: RateLimitRule = {
+  windowMs: 60_000,
+  max: 15,
+};

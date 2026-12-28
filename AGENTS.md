@@ -418,6 +418,18 @@ Ramas remotas: `main`, `develop`, features y docs.
   (migración 0003), servido `GET /api/media/[id]` y auditoría `image.upload`;
   rate limit 20/min, body Server Action 6 MB. Ver ADR-0008 y
   `docs/features/f4-1-subida-imagenes-jpg.md`.
+- **Admin isotipo y Fragrantica (2026-12-27):** `/admin/marcas` y
+  `/admin/marcas/[id]` suben isotipo PNG/WebP/JPG ≤ 2 MB, `sharp` lo normaliza
+  a WebP ≤ 512×512 con alfa, se guarda en `brands.logo_data`/`logo_mime_type`
+  (migración 0004) y se sirve por `/api/brand-logo/[id]`; el home usa
+  `brand.logoUrl` con fallback estático (ADR-0009). `/admin/productos/nuevo` y
+  `/[id]` tienen “Autocompletar con Fragrantica”: `src/lib/admin/fragrantica.ts`
+  consulta Fragrantica.es (Algolia + ficha, `fetch` con fallback `curl`),
+  extrae notas/familia/género/concentración/descripción y `EntityForm` aplica
+  solo los campos devueltos previa revisión; acción con `requireAdminUser()`,
+  Zod y rate limit 15/min actor+IP (ADR-0010). Ver Q-31 por verificación en
+  Vercel y confirmación de uso de la fuente. `ProductImage` usa
+  `fetchPriority="high"` cuando `preload` está activo.
 - **F5 entregado:** carrito persistente con `localStorage`, validación en
   `POST /api/cart/validate`, checkout `wa.me`, `GET /api/health` y rate limit
   con Upstash opcional + fallback en memoria.
@@ -434,13 +446,14 @@ Ramas remotas: `main`, `develop`, features y docs.
   (Q-10), UploadThing/CDN opcional (`UPLOADTHING_TOKEN`; F4.1 ya operativa con
   Postgres + sharp), Umami/Sentry reales, Upstash en
   producción/staging, CSP completa con nonce, facturación Gemini API para Nano
-  Banana 3 (Q-30, diferida: por instrucción se usa Stitch y no Nano Banana) y
-  confirmar Q-12/Q-13/Q-14/Q-18/Q-19/Q-28.
+  Banana 3 (Q-30, diferida: por instrucción se usa Stitch y no Nano Banana),
+  confirmar Q-12/Q-13/Q-14/Q-18/Q-19/Q-28 y verificar Fragrantica.es en
+  Vercel/confirmar uso de la fuente (Q-31).
 - **Seguridad (2026-12-15):** auditoría en `docs/operaciones/seguridad.md` y
   ADR-0007; rate limit en health/cart/auth/intents/catalog-filters, cookies
   HttpOnly, módulos server-only, validación de URLs de imagen, headers extra y
-  tests de inyección SQL/secretos/cookies. Tests actuales: 73 unitarios, 53 de
-  integración, 64 e2e, 9 axe y 11 de diseño en producción (más Lighthouse).
+  tests de inyección SQL/secretos/cookies. Tests actuales: 85 unitarios, 54 de
+  integración, 66 e2e, 9 axe y 11 de diseño en producción (más Lighthouse).
 - **F7 parcial (2026-12-15):** `.lighthouserc.json`,
   `scripts/check-lighthouse-budgets.mjs`, script `test:lighthouse`, job
   `lighthouse`, `pnpm audit` en CI y Dependabot semanal; runbooks `deploy.md`,
@@ -518,5 +531,13 @@ Ramas remotas: `main`, `develop`, features y docs.
 - **Q-12/Q-17 (2026-12-15):** filtros de género/disponibilidad y `order_intents`
   sin datos personales implementados con migración 0002; la pasada visual de UI
   ya fue iniciada con Stitch y queda pendiente de assets Nano Banana 3 (Q-30).
+- **Admin (2026-12-27):** isotipo de marca en Postgres y autocompletado de
+  perfumes desde Fragrantica.es implementados y documentados en ADR-0009/0010,
+  `docs/features/admin-isotipo-marca.md` y
+  `docs/features/admin-autocompletado-fragrantica.md`; gates verdes: 85
+  unitarios, 54 integración, 66 e2e, 9 axe, 11 diseño, Lighthouse 4 URLs (JS
+  178.4 / 176.1 / 174.4 / 170.6 KB; performance 95/98/100/99; LCP
+  2819/2357/1463/927 ms; TBT 63/58/21/99 ms; CLS 0) y audit. Pendiente Q-31
+  (Vercel/Fragrantica y confirmación de uso de la fuente; tamaño de isotipo).
 - **Preguntas abiertas:** ver `docs/00-discovery/preguntas-abiertas.md`.
 - **Regla de oro:** si no está documentado ni confirmado, no se asume.

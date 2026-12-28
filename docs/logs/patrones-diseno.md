@@ -94,6 +94,10 @@ Postgres real.
 | Prefetch selectivo de home | `Logo` y migas “Inicio” con `prefetch={false}` | Evita descargar chunks de home en catálogo/ficha/FAQ y mantiene el presupuesto JS |
 | Overlay oculto con carga diferida | `CategorySidebarMount` importa `./category-sidebar` solo cuando `isOpen` | Mantiene el presupuesto de JS sin penalizar la apertura del panel |
 | Umami con script nativo diferido | `<script defer>` condicional en `layout.tsx` en vez de `next/script` | Evita runtime cliente de `next/script` cuando no hay analítica configurada |
+| Binarios pequeños en Postgres | Fotos JPG en `product_images.data` y logos en `brands.logo_data` (`bytea` + `mime_type`), re-encode con `sharp`, checks de consistencia y rutas GET con caché inmutable y `nosniff` | Persistencia sin credenciales externas ni filesystem efímero; el binario no se carga en listados ni auditoría |
+| Enriquecimiento externo revisable | `researchPerfumeAction` devuelve un parche de campos de solo lectura; `EntityForm` aplica solo lo devuelto y el admin guarda manualmente | Evita guardar datos de terceros sin revisión; la fuente (Fragrantica.es) queda enlazada y probada con fixtures |
+| Transporte robusto a fuente externa | `fetch` con fallback `curl` por `execFile` (sin shell), URLs fijas validadas, clave Algolia leída del HTML en runtime | Evita secretos hardcodeados y permite funcionar ante retos de Cloudflare sin añadir dependencias |
+| Imagen LCP con prioridad alta | `ProductImage` pasa `fetchPriority="high"` cuando `preload` está activo | Next lo reenvía al `<img>` y al preload; mejora la auditoría `lcp-discovery-insight` |
 
 ### Formularios
 

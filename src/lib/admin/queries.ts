@@ -97,7 +97,15 @@ export async function listAdminBrands(database: Database) {
 
 export async function getBrandById(database: Database, brandId: string) {
   const [brand] = await database
-    .select()
+    .select({
+      id: brands.id,
+      name: brands.name,
+      slug: brands.slug,
+      logoUrl: brands.logoUrl,
+      logoMimeType: brands.logoMimeType,
+      createdAt: brands.createdAt,
+      updatedAt: brands.updatedAt,
+    })
     .from(brands)
     .where(eq(brands.id, brandId))
     .limit(1);

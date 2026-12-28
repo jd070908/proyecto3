@@ -48,6 +48,7 @@
 | Q-22 | **Envíos**: ¿qué courier (MRW, Zoom, Tealca, otro), cobertura nacional, costo y retiro en tienda? | Nacional con courier; costo a cargo del cliente; retiro si hay local. | F5/F6 |
 | Q-28 | ¿Aceptás que las imágenes de placeholder sean negras/doradas y se reemplacen antes del lanzamiento? | Sí. | F3/F4 (placeholder en uso) |
 | Q-30 | **Facturación Gemini API para Nano Banana 3:** la API key actual responde HTTP 429 con cuota free tier 0 (el modelo `gemini-nano-banana-3` es solo paid tier). ¿Se habilita facturación en el proyecto de Google AI Studio? | Habilitar facturación para generar assets de apoyo; la UI puede avanzar sin imágenes generadas. **Diferida:** el desarrollador indicó el 2026-12-15 continuar con Google Stitch y no utilizar Nano Banana. | Assets con Nano Banana 3 (no bloquea la UI) |
+| Q-31 | **Fragrantica.es en producción y alcance del autocompletado:** ¿el entorno de Vercel/staging tiene `curl` y permite consultar Fragrantica.es sin reto de Cloudflare? ¿Se confirma el uso de Fragrantica.es como fuente y los límites de isotipo (PNG/WebP/JPG ≤ 2 MB → WebP ≤ 512×512)? | Verificar el flujo real en staging/Vercel antes del release; si `curl`/Cloudflare bloquean, definir un proxy/lector permitido o dejar el autocompletado como ayuda local. La carga manual de productos y la URL de logo siguen disponibles. | F7/staging; el autocompletado no bloquea la carga manual ni el resto del admin |
 
 ## Implementado con la recomendación (pendiente de confirmación explícita)
 

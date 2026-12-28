@@ -31,6 +31,7 @@ export function ProductImage({
       fill
       sizes={sizes}
       preload={preload}
+      fetchPriority={preload ? "high" : undefined}
       unoptimized={isExternal}
       className={cn("object-cover", className)}
     />

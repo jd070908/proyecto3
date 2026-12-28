@@ -14,6 +14,8 @@ el enlace.
 | [0006](0006-api-entornos-y-validacion-carrito.md) | API pública, entornos y validación de carrito | aceptado | 2026-12-14 |
 | [0007](0007-endurecimiento-seguridad.md) | Endurecimiento de seguridad en API, auth, cookies y acceso a datos | aceptado | 2026-12-15 |
 | [0008](0008-upload-jpg-postgres.md) | Subida directa de JPG en admin con compresión sharp y almacenamiento en Postgres | aceptado | 2026-12-27 |
+| [0009](0009-isotipo-marca-postgres.md) | Isotipo de marca subido en el admin con almacenamiento en Postgres | aceptado | 2026-12-27 |
+| [0010](0010-autocompletado-fragrantica.md) | Autocompletado de datos de perfume desde Fragrantica.es | aceptado | 2026-12-27 |
 
 ## Plantilla
 

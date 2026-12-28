@@ -780,6 +780,62 @@
   accesible, usar locators estructurales en aserciones de estilo y reservar los
   locators por rol para el estado accesible esperado.
 
+### ERR-048 — Lighthouse `NO_NAVSTART` con Chrome estable en Windows local
+- **Fecha:** 2026-12-27
+- **Fase:** F7 — verificación Lighthouse
+- **Estado:** corregido (entorno local)
+- **Patrón:** `pnpm test:lighthouse` sin `CHROME_PATH` usó Chrome estable
+  159.0.8154.113 del sistema; Lighthouse 13.8 falló en todas las URLs con
+  `NO_NAVSTART` al procesar `TraceElements`.
+- **Síntoma:** `Runtime error encountered: Something went wrong with recording
+  the trace over your page load` en `/` y `/catalogo`; el trace mostraba un
+  segundo `navigationStart` asociado al `history.replaceState` de hidratación.
+- **Causa raíz:** el trace de Chrome estable no permitió a Lighthouse localizar
+  el `navigationStart` principal en ese entorno; el mismo build pasó con el
+  `chrome-headless-shell.exe` de Playwright (160.0.8195.19) usado por CI.
+- **Fix:** ejecutar en Windows local con
+  `CHROME_PATH=<...>\\chromium_headless_shell-1259\\chrome-headless-shell-win64\\chrome-headless-shell.exe`;
+  no se cambió la configuración de CI ni los umbrales.
+- **Prevención:** usar el headless shell de Playwright también en local y no
+  confundir un fallo de trace del navegador con una regresión de la app; revisar
+  `userAgent` en los reportes antes de tocar el código.
+
+### ERR-049 — Fragrantica.es devuelve 403 a `fetch` de Node (reto Cloudflare)
+- **Fecha:** 2026-12-27
+- **Fase:** Admin — autocompletado de perfumes
+- **Estado:** corregido con fallback
+- **Patrón:** `fetch` de Node hacia `https://www.fragrantica.es/buscar/` y las
+  fichas devolvía HTTP 403 con HTML `Just a moment...` / verificación de
+  seguridad en curso.
+- **Síntoma:** la investigación devolvía error antes de obtener la configuración
+  Algolia o la ficha del perfume.
+- **Causa raíz:** Cloudflare bloquea la huella TLS/HTTP de Node aunque se envíe
+  user-agent de navegador.
+- **Fix:** `requestHtml` intenta `fetch` y, ante 403/reto o error, ejecuta
+  `curl` del sistema con `execFile`, argumentos fijos `-sS -L --compressed`,
+  timeout y encabezados de navegador; `isChallengeHtml` detecta la página de
+  reto. La clave Algolia se lee del HTML en cada consulta (sin hardcodear).
+- **Prevención:** no asumir que un `fetch` desde Node funciona contra sitios con
+  Cloudflare; probar el flujo real en local y en el entorno de despliegue
+  (Q-31) y mantener un error claro sin bloquear la carga manual.
+
+### ERR-050 — LCP de la home rozaba el umbral de Lighthouse (3017 ms)
+- **Fecha:** 2026-12-27
+- **Fase:** F7 — verificación Lighthouse
+- **Estado:** corregido
+- **Patrón:** la imagen LCP del hero tenía `preload` pero no `fetchPriority`;
+  Lighthouse reportó `fetchpriority=high should be applied to the image preload
+  request` y LCP de 3017 ms (> 3000 ms) en dos corridas.
+- **Síntoma:** `largest-contentful-paint` falló por 17–47 ms en `/`.
+- **Causa raíz:** el `<link rel="preload" as="image">` y el `<img>` competían sin
+  prioridad alta explícita para el recurso LCP.
+- **Fix:** `ProductImage` pasa `fetchPriority={preload ? "high" : undefined}` a
+  `next/image`; Next reenvía la prioridad al `<img>` y al preload. LCP pasó a
+  2992 ms (2819 ms en la corrida final) y la home quedó en performance 94–95.
+- **Prevención:** cuando una imagen usa `preload`, acompañar con
+  `fetchPriority="high"` si es el LCP; revisar la auditoría
+  `lcp-discovery-insight` antes de ampliar el presupuesto.
+
 ## Checklist antes de cada commit
 
 - [ ] No hay secretos ni `.env` en el diff.

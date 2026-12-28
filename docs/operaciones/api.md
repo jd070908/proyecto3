@@ -163,6 +163,18 @@ Todas las respuestas llevan `Cache-Control: no-store` y
 - Errores: 429 `rate_limited` con `Retry-After` o 500 `server_error` genérico;
   no expone tablas ni stock.
 
+### `GET /api/brand-logo/[id]`
+
+- Público, sin sesión; sirve el isotipo WebP subido desde `/admin/marcas` y
+  guardado en `brands.logo_data`.
+- `id` debe ser UUID; si es inválido, no existe o la marca no tiene bytes
+  devuelve 404 con `Cache-Control: no-store`.
+- Respuesta 200: cuerpo `image/webp` con `Content-Length`,
+  `Cache-Control: public, max-age=31536000, immutable`,
+  `X-Content-Type-Options: nosniff` y `Content-Disposition: inline`.
+- No expone binarios de productos ni datos de la marca; el mismo patrón de
+  servido que `/api/media/[id]` (ADR-0009).
+
 ## 3. Rate limit
 
 - Local/test/desarrollo: fallback en memoria (`createMemoryRateLimiter`), con
@@ -180,6 +192,9 @@ Todas las respuestas llevan `Cache-Control: no-store` y
   - `catalog-filters`: 60 req / 60 s.
   - `auth`: 20 req / 60 s; Better Auth suma login 5/60 s y cambios sensibles
     3/60 s.
+  - `admin-image-upload` y `admin-brand-logo-upload`: 20/min por actor+IP
+    (Server Actions autenticadas).
+  - `admin-perfume-research`: 15/min por actor+IP (consulta Fragrantica.es).
 - IP: se priorizan `x-vercel-forwarded-for`, `x-real-ip` y `x-forwarded-for`
   (en Vercel la plataforma sobrescribe esos encabezados) y se valida el formato
   antes de hashear.

@@ -7,6 +7,7 @@ import postgres from "postgres";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import * as schema from "@/db/schema";
+import { getUploadedBrandLogoById } from "@/lib/catalog/queries";
 
 import { createBrand, deleteBrand, updateBrand } from "./brands";
 import { createFamily, deleteFamily, updateFamily } from "./families";
@@ -242,6 +243,45 @@ describe("CRUD de marcas", () => {
     ]);
     expect(audits.every((row) => row.actorId === actorId)).toBe(true);
     expect(audits.every((row) => row.entity === "brand")).toBe(true);
+  });
+
+  it("guarda un isotipo WebP subido en la base con URL interna y auditoría", async () => {
+    const logoBytes = Buffer.from([0x52, 0x49, 0x46, 0x46, 0x01, 0x02, 0x03]);
+
+    const created = await createBrand(
+      db,
+      actorId,
+      { name: "Nueva Casa", slug: "nueva-casa", logoUrl: "" },
+      { data: logoBytes, mimeType: "image/webp" },
+    );
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+
+    const [brand] = await db
+      .select()
+      .from(schema.brands)
+      .where(eq(schema.brands.id, created.data.id));
+    expect(brand).toMatchObject({
+      name: "Nueva Casa",
+      slug: "nueva-casa",
+      logoUrl: `/api/brand-logo/${created.data.id}`,
+      logoMimeType: "image/webp",
+    });
+    expect(brand?.logoData?.equals(logoBytes)).toBe(true);
+
+    const uploadedLogo = await getUploadedBrandLogoById(db, created.data.id);
+    expect(uploadedLogo?.mimeType).toBe("image/webp");
+    expect(uploadedLogo?.data.equals(logoBytes)).toBe(true);
+
+    const audits = await getAuditRows();
+    expect(audits[0]).toMatchObject({
+      action: "brand.create",
+      entity: "brand",
+      entityId: created.data.id,
+    });
+    expect(audits[0]?.diff).toMatchObject({
+      after: { uploadedLogo: true, logoBytes: logoBytes.length },
+    });
   });
 
   it("rechaza nombre duplicado sin distinguir mayúsculas", async () => {

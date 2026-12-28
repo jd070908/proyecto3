@@ -384,6 +384,88 @@ test.describe("CRUD del catálogo", () => {
       });
     }
   });
+
+  test("muestra la opción de investigar datos con Fragrantica como autocompletado", async ({
+    page,
+  }) => {
+    await login(page);
+    await page.goto("/admin/productos/nuevo");
+    const form = formWithButton(page, "Crear producto");
+    const researchButton = form.getByRole("button", { name: "Investigar datos" });
+    await expect(researchButton).toBeVisible();
+    await expect(
+      form.getByText(
+        /se investigarán notas, familia, género, concentración y descripción/i,
+      ),
+    ).toBeVisible();
+
+    await researchButton.click();
+    await expect(form.getByTestId("research-perfume-result")).toContainText(
+      "Escribe el nombre del perfume y elige una marca antes de investigar.",
+    );
+  });
+
+  test("sube un isotipo para una marca nueva y lo sirve optimizado", async ({
+    page,
+    request,
+  }) => {
+    test.setTimeout(120_000);
+    const brand = fixture("MarcaIsotipo");
+    let brandId: string | null = null;
+
+    try {
+      await login(page);
+      await page.goto("/admin/marcas");
+      const form = formWithButton(page, "Crear marca");
+      await form.getByLabel("Nombre").fill(brand.name);
+      await form.getByLabel("Slug").fill(brand.slug);
+
+      const png = await sharp({
+        create: {
+          width: 800,
+          height: 800,
+          channels: 4,
+          background: { r: 198, g: 161, b: 91, alpha: 0.85 },
+        },
+      })
+        .png()
+        .toBuffer();
+
+      await form
+        .getByLabel("Subir isotipo (PNG, WebP o JPG)")
+        .setInputFiles({ name: "isotipo.png", mimeType: "image/png", buffer: png });
+      await form.getByRole("button", { name: "Crear marca" }).click();
+
+      await expect(page).toHaveURL(/\/admin\/marcas\/[0-9a-f-]{36}$/);
+      brandId = page.url().split("/").pop() ?? null;
+      expect(brandId).toBeTruthy();
+      await expect(
+        page.getByRole("heading", { level: 1, name: brand.name }),
+      ).toBeVisible();
+
+      const preview = page
+        .locator(`img[alt="Isotipo de ${brand.name}"]`)
+        .filter({ visible: true })
+        .first();
+      await expect(preview).toBeVisible();
+      const previewSrc = decodeURIComponent((await preview.getAttribute("src")) ?? "");
+      expect(previewSrc).toContain(`/api/brand-logo/${brandId}`);
+
+      const logoResponse = await request.get(`/api/brand-logo/${brandId}`);
+      expect(logoResponse.status()).toBe(200);
+      expect(logoResponse.headers()["content-type"]).toContain("image/webp");
+      expect(logoResponse.headers()["cache-control"]).toContain("immutable");
+      const logoMeta = await sharp(await logoResponse.body()).metadata();
+      expect(logoMeta.format).toBe("webp");
+      expect(logoMeta.width).toBe(512);
+      expect(logoMeta.height).toBe(512);
+      expect(logoMeta.hasAlpha).toBe(true);
+    } finally {
+      if (brandId) {
+        await cleanupCatalogFixtures({ brandIds: [brandId] });
+      }
+    }
+  });
 });
 
 test.describe("accesibilidad del panel", () => {

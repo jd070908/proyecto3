@@ -204,7 +204,7 @@ export default async function HomePage() {
                   <>
                     <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                       {brandSummaries.map((brand) => {
-                        const logoUrl = getBrandLogoUrl(brand.slug);
+                        const logoUrl = brand.logoUrl ?? getBrandLogoUrl(brand.slug);
                         return (
                           <Link
                             key={brand.slug}

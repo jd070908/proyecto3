@@ -2,9 +2,12 @@
 
 - **Motor:** PostgreSQL 16+ (Neon en producción)
 - **ORM:** Drizzle ORM + Drizzle Kit
-- **Estado:** implementado en F2 y ampliado en F4 (búsqueda); actualizado 2026-12-14
-- **Migraciones:** `drizzle/0000_stiff_tarantula.sql` (esquema base) y
-  `drizzle/0001_search_indexes.sql` (funciones e índices de búsqueda).
+- **Estado:** implementado en F2 y ampliado en F4 (búsqueda), F4.1 (imágenes JPG)
+  y admin 2026-12-27 (isotipo de marca); actualizado 2026-12-27
+- **Migraciones:** `drizzle/0000_stiff_tarantula.sql` (esquema base),
+  `drizzle/0001_search_indexes.sql` (búsqueda), `0002_cloudy_johnny_storm.sql`
+  (`order_intents`), `0003_tiny_dracula.sql` (`product_images.data`/`mime_type`)
+  y `0004_sloppy_black_widow.sql` (`brands.logo_data`/`logo_mime_type`).
 - **Principios:** normalización razonable, integridad en la base, transacciones
   cortas, bloqueo optimista y auditoría.
 
@@ -27,6 +30,8 @@ erDiagram
     text name UK
     text slug UK
     text logo_url
+    text logo_mime_type
+    bytea logo_data
     timestamptz created_at
     timestamptz updated_at
   }
@@ -178,14 +183,20 @@ para no acoplar la migración al CLI de Better Auth.
 tabla por nota en v1. Si se necesita navegar por nota, se agrega `product_notes`
 y un índice GIN en una fase posterior.
 
-### 2.5 Imágenes
+### 2.5 Imágenes e isotipos
 
-- Metadatos en `product_images`; en F3/F4 el binario todavía no se sube:
-  `url` apunta al placeholder local `/img/products/placeholder.jpg` o a una URL
-  `https://` cargada como metadato.
-- En F4.1, con UploadThing, `storage_key` será la fuente de verdad y `url` la
-  URL pública/CDN.
-- `alt` obligatorio (SEO + accesibilidad).
+- `product_images` conserva metadatos (`url`, `storage_key`, `alt`, `position`,
+  `is_primary`). En F4.1 las fotos subidas guardan bytes JPEG optimizados en
+  `data bytea` con `mime_type = 'image/jpeg'` (migración 0003) y `url =
+  /api/media/<uuid>`; el `storage_key` lógico (`products/<slug>/<uuid>.jpg`)
+  queda para una futura migración a CDN. Las filas antiguas con URL local o
+  `https://` siguen funcionando con `data`/`mime_type` nulos.
+- `brands` conserva `logo_url` para URL manual/ruta interna y agrega
+  `logo_data bytea` + `logo_mime_type = 'image/webp'` (migración 0004) para el
+  isotipo subido, servido por `/api/brand-logo/<uuid>`. Los checks exigen que
+  `logo_data` y `logo_mime_type` vayan juntos (ADR-0008/0009).
+- `alt` obligatorio en imágenes de producto (SEO + accesibilidad); el isotipo de
+  marca usa `alt="Logo de <marca>"` en home y `Isotipo de <marca>` en admin.
 - `position` ordena; `is_primary` define portada y OG. Un índice único parcial
   garantiza una sola principal por producto.
 

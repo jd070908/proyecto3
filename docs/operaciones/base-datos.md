@@ -65,6 +65,9 @@ Migraciones actuales:
 | --- | --- |
 | `drizzle/0000_stiff_tarantula.sql` | Extensiones, enums, tablas, FKs, CHECKs e índices base |
 | `drizzle/0001_search_indexes.sql` | `immutable_unaccent`, `immutable_search_text`, índices GIN trigram en nombres de productos/marcas e índice de orden de publicados |
+| `drizzle/0002_cloudy_johnny_storm.sql` | Tabla `order_intents` (intents agregados sin datos personales) |
+| `drizzle/0003_tiny_dracula.sql` | `product_images.data bytea` + `mime_type` con checks para fotos JPG subidas |
+| `drizzle/0004_sloppy_black_widow.sql` | `brands.logo_data bytea` + `logo_mime_type` con checks para isotipos WebP subidos |
 
 Reglas:
 

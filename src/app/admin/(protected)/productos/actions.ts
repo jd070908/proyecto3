@@ -3,11 +3,18 @@
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 
 import { db } from "@/db/client";
 import { readCheckbox, readId, readString, readVersion } from "@/lib/admin/action-utils";
 import { toActionError, toFieldFormState } from "@/lib/admin/errors";
-import type { AdminFormState } from "@/lib/admin/form-types";
+import { listFamilyOptions } from "@/lib/admin/families";
+import type { AdminFormState, ResearchState } from "@/lib/admin/form-types";
+import {
+  FragranticaError,
+  matchFamilyId,
+  researchPerfumeFromFragrantica,
+} from "@/lib/admin/fragrantica";
 import { requireAdminUser } from "@/lib/admin/guard";
 import { formatUploadSuccessMessage, processJpgUpload } from "@/lib/admin/image-upload";
 import {
@@ -27,6 +34,7 @@ import {
   updateProduct,
   updateVariant,
 } from "@/lib/admin/products";
+import { getBrandById } from "@/lib/admin/queries";
 import {
   imageSchema,
   imageUploadMetaSchema,
@@ -35,8 +43,20 @@ import {
   variantSchema,
 } from "@/lib/admin/schemas";
 import { consumeRateLimit, extractClientIp } from "@/lib/api/rate-limit";
-import { ADMIN_IMAGE_UPLOAD_RATE_LIMIT } from "@/lib/api/rate-limit-rules";
+import {
+  ADMIN_IMAGE_UPLOAD_RATE_LIMIT,
+  ADMIN_PERFUME_RESEARCH_RATE_LIMIT,
+} from "@/lib/api/rate-limit-rules";
 import { invalidatePublicCatalog } from "@/lib/catalog/invalidate";
+
+const researchInputSchema = z.object({
+  name: z
+    .string({ error: "El nombre del perfume es obligatorio" })
+    .trim()
+    .min(2, "El nombre del perfume es obligatorio")
+    .max(120, "El nombre del perfume no puede superar 120 caracteres"),
+  brandId: z.uuid({ error: "Elige una marca válida" }),
+});
 
 function readProductForm(formData: FormData) {
   const name = readString(formData, "name");
@@ -370,6 +390,81 @@ export async function createImageAction(
 
   revalidateProductPaths(productId);
   return { ok: true, message: "Imagen agregada." };
+}
+
+export async function researchPerfumeAction(input: {
+  name: string;
+  brandId: string;
+}): Promise<ResearchState> {
+  const actor = await requireAdminUser();
+  const parsed = researchInputSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Revisa el nombre y la marca.",
+    };
+  }
+
+  const requestHeaders = await headers();
+  const rateLimit = await consumeRateLimit({
+    bucket: "admin-perfume-research",
+    clientIp: `${actor.id}:${extractClientIp(requestHeaders)}`,
+    rule: ADMIN_PERFUME_RESEARCH_RATE_LIMIT,
+  });
+  if (!rateLimit.allowed) {
+    return {
+      ok: false,
+      error: `Demasiadas investigaciones seguidas. Espera ${rateLimit.retryAfterSeconds} s e intenta de nuevo.`,
+    };
+  }
+
+  const brand = await getBrandById(db, parsed.data.brandId);
+  if (!brand) {
+    return { ok: false, error: "La marca seleccionada ya no existe." };
+  }
+
+  try {
+    const [research, families] = await Promise.all([
+      researchPerfumeFromFragrantica({ name: parsed.data.name, brandName: brand.name }),
+      listFamilyOptions(db),
+    ]);
+    const familyId = matchFamilyId(research.familyName, families);
+    const fields: Record<string, string> = {};
+
+    if (research.name) fields.name = research.name;
+    if (research.notesTop.length > 0) fields.notesTop = research.notesTop.join(", ");
+    if (research.notesHeart.length > 0)
+      fields.notesHeart = research.notesHeart.join(", ");
+    if (research.notesBase.length > 0) fields.notesBase = research.notesBase.join(", ");
+    if (research.gender) fields.gender = research.gender;
+    if (research.concentration) fields.concentration = research.concentration;
+    if (research.description) fields.description = research.description;
+    if (familyId) fields.familyId = familyId;
+
+    const messages = [
+      "Datos obtenidos de Fragrantica.es. Revisa y confirma antes de guardar.",
+    ];
+    if (research.familyName && !familyId) {
+      messages.push(
+        `Familia sugerida: ${research.familyName} (no coincide con tus familias cargadas).`,
+      );
+    }
+
+    return {
+      ok: true,
+      fields,
+      message: messages.join(" "),
+      sourceUrl: research.sourceUrl,
+    };
+  } catch (error) {
+    if (error instanceof FragranticaError) {
+      return { ok: false, error: error.message };
+    }
+    return {
+      ok: false,
+      error: "No se pudieron investigar los datos en Fragrantica.es. Intenta de nuevo.",
+    };
+  }
 }
 
 export async function uploadImageAction(

@@ -11,6 +11,7 @@ import * as schema from "@/db/schema";
 import { normalizeCatalogFilters, parseCatalogFilters } from "./filters";
 import {
   getCatalogProductBySlug,
+  getUploadedBrandLogoById,
   listBrandCatalogSummaries,
   listCatalogFilterOptions,
   listCatalogProducts,
@@ -562,12 +563,32 @@ describe("consultas públicas del catálogo", () => {
       variants: [{ sizeMl: 50, priceCents: 5000, stock: 3, isActive: false }],
     });
 
+    const logoBytes = Buffer.from([0x52, 0x49, 0x46, 0x46, 0x01, 0x02]);
+    await db
+      .update(schema.brands)
+      .set({
+        logoUrl: `/api/brand-logo/${otherBrandId}`,
+        logoData: logoBytes,
+        logoMimeType: "image/webp",
+      })
+      .where(eq(schema.brands.id, otherBrandId));
+
     const summaries = await listBrandCatalogSummaries(db);
 
     expect(summaries).toEqual([
-      { name: "Lattafa", slug: "lattafa", availableCount: 2 },
-      { name: "Dior", slug: "dior", availableCount: 1 },
+      { name: "Lattafa", slug: "lattafa", availableCount: 2, logoUrl: null },
+      {
+        name: "Dior",
+        slug: "dior",
+        availableCount: 1,
+        logoUrl: `/api/brand-logo/${otherBrandId}`,
+      },
     ]);
+
+    const uploadedLogo = await getUploadedBrandLogoById(db, otherBrandId);
+    expect(uploadedLogo?.mimeType).toBe("image/webp");
+    expect(uploadedLogo?.data.equals(logoBytes)).toBe(true);
+    expect(await getUploadedBrandLogoById(db, brandId)).toBeNull();
   });
 
   it("expone slugs y entradas de sitemap solo de publicados", async () => {

@@ -43,6 +43,9 @@ adicionales contra clickjacking, sniffing y fugas entre orígenes.
 | `/api/auth/*` (wrapper) | 20 req / 60 s por IP | Wrapper `route.ts` con Upstash/memoria |
 | Intención WhatsApp | `POST /api/intents/whatsapp-click` 30/60 s por IP | `consumeRateLimit`; registra `whatsapp_click` sin datos personales |
 | Opciones de filtros | `GET /api/catalog/filters` 60/60 s por IP | `consumeRateLimit`; devuelve solo marcas/familias públicas con productos publicados |
+| Subida de fotos JPG admin | 20/min por actor+IP | `consumeRateLimit` (`admin-image-upload`) + `requireAdminUser()` |
+| Subida de isotipo de marca | 20/min por actor+IP | `consumeRateLimit` (`admin-brand-logo-upload`) + `requireAdminUser()` |
+| Autocompletado Fragrantica | 15/min por actor+IP | `consumeRateLimit` (`admin-perfume-research`) + `requireAdminUser()` |
 | Login Better Auth | 5 intentos / 60 s por IP | `rateLimit.customRules["/sign-in/email"]`; defensa en profundidad |
 | Registro/cambio de contraseña/email | 3 req / 60 s por IP | `rateLimit.customRules` (registro público deshabilitado igualmente) |
 
@@ -116,12 +119,15 @@ adicionales contra clickjacking, sniffing y fugas entre orígenes.
 | Inyección HTML en 404 del proxy | El HTML de 404 es estático y no refleja el slug; test e2e con `<script>`. |
 | URL de imagen maliciosa | `imageSchema` y `logoUrl` rechazan `javascript:`, `http://`, `//host`, barras invertidas, controles y credenciales embebidas; solo `/ruta` o `https://` sin usuario/contraseña. |
 | Subida de imágenes admin | Solo admin activo; rate limit 20/min por actor+IP; límite 5 MB y body de Server Action 6 MB; se valida MIME JPG, firma mágica `ff d8 ff` y decodificación real con sharp; se rechazan SVG/PNG/WebP/MIME falso/corruptos; re-encode elimina EXIF y guarda bytes en Postgres; `/api/media/[id]` sirve con `nosniff` y caché inmutable (ADR-0008). |
+| Subida de isotipo de marca | Solo admin activo; rate limit 20/min por actor+IP; PNG/WebP/JPG ≤ 2 MB, sin SVG/GIF, MIME + decodificación real con sharp, re-encode WebP ≤ 512×512 con alfa y sin metadatos; bytes en Postgres; `GET /api/brand-logo/[id]` valida UUID, sirve WebP con `nosniff` y caché inmutable o 404 (ADR-0009). |
+| Autocompletado Fragrantica | Solo admin activo; rate limit 15/min por actor+IP; Zod en nombre/marca; solo URLs construidas sobre `https://www.fragrantica.es` (sin SSRF ni URL arbitraria); clave Algolia leída del HTML en runtime y no hardcodeada; `curl` con `execFile` y argumentos fijos sin shell; slug validado por regex; sin escrituras automáticas ni datos de reseñas (ADR-0010). |
+| Dependencias externas de datos | Fragrantica.es es una fuente de terceros: el admin revisa antes de guardar; el acceso desde Vercel y el cumplimiento de sus términos quedan por confirmar (Q-31) y no bloquean la carga manual. |
 | Content-Type / tamaño de body | `cart/validate` exige media type exacto `application/json`, límite 10 KB por `Content-Length` y bytes UTF-8 reales; responde 413/415. |
 | CSRF / redirecciones abiertas | Better Auth mantiene validación de Origin y `trustedOrigins`; no hay parámetros de redirección libres en la app. |
 | Clickjacking / sniffing / fuga entre orígenes | `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `nosniff`, `Referrer-Policy`, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, `X-DNS-Prefetch-Control: off`, `X-Permitted-Cross-Domain-Policies: none`; CSP incluye `base-uri`, `form-action` y `object-src` además de `frame-ancestors`. |
 | Fuerza bruta admin | Rate limit de aplicación + rate limit Better Auth; mensajes de error genéricos (“Email o contraseña incorrectos”). |
 | Fugas en errores/logs | Respuestas genéricas; sin `console.log` de cuerpos/datos personales; `poweredByHeader: false`. |
-| Dependencias | `pnpm audit --prod --audit-level=high`: sin vulnerabilidades conocidas al 2026-12-15. |
+| Dependencias | `pnpm audit --prod --audit-level=high`: sin vulnerabilidades conocidas al 2026-12-27. |
 | HSTS | Solo en producción de Vercel (`Strict-Transport-Security` con `includeSubDomains`). |
 
 ## 3. Verificación ejecutada
@@ -130,10 +136,10 @@ adicionales contra clickjacking, sniffing y fugas entre orígenes.
 pnpm format:check
 pnpm lint
 pnpm typecheck
-pnpm test                 # 62 tests
-pnpm test:integration     # 49 tests, incluidos payloads SQL e intents
+pnpm test                 # 85 tests (2026-12-27)
+pnpm test:integration     # 54 tests, incluidos payloads SQL, intents e isotipos
 pnpm build
-CI=1 pnpm test:e2e        # 42 tests en producción, incluido e2e/security.spec.ts
+CI=1 pnpm test:e2e        # 66 tests en producción, incluido e2e/security.spec.ts
 pnpm test:lighthouse      # 4 URLs y presupuesto JS
 pnpm audit --prod --audit-level=high
 ```

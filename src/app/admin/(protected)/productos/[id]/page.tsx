@@ -26,6 +26,7 @@ import {
   deleteVariantAction,
   moveImageAction,
   publishProductAction,
+  researchPerfumeAction,
   setPrimaryImageAction,
   unpublishProductAction,
   updateImageAction,
@@ -115,6 +116,7 @@ export default async function EditProductPage({
                   },
                 ]}
                 submitLabel="Guardar cambios"
+                researchAction={researchPerfumeAction}
               />
             </div>
           </div>
