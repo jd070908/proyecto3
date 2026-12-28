@@ -40,7 +40,7 @@ También se probó **Club de Nuit Intense Man / Armaf** (`Amaderada Especiada`,
 - **Unitarios:** `src/lib/admin/fragrantica.test.ts` (5): parseo de
   descripción/familia/género/notas, detección de concentración, selección de
   hit correcto frente a homónimos, extracción de config Algolia/fallo y mapeo de
-  familias. Total unitarios: 85.
+  familias. Total unitarios: 86.
 - **Componente:** `src/components/admin/entity-form.test.tsx` (2): aplica
   campos devueltos por la acción, muestra fuente, valida nombre/marca antes de
   llamar y renderiza input file.
@@ -50,7 +50,7 @@ También se probó **Club de Nuit Intense Man / Armaf** (`Amaderada Especiada`,
 - **Verificación manual local (no CI):** flujo UI real con `Khamrah`/`Lattafa`
   y consulta real con `Club de Nuit Intense Man`/`Armaf`; resultados aplicados
   al formulario y enlace fuente.
-- **Gates:** format, lint, typecheck, build, `pnpm test` (85),
+- **Gates:** format, lint, typecheck, build, `pnpm test` (86),
   `pnpm test:integration` (54), `CI=1 pnpm test:e2e` (66), `CI=1 pnpm test:a11y`
   (9), `CI=1 pnpm test:design` (11), `pnpm test:lighthouse` (JS 178.4 / 176.1 /
   174.4 / 170.6 KB; performance 95/98/100/99; LCP 2819/2357/1463/927 ms; CLS 0)

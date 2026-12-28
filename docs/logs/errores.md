@@ -836,6 +836,26 @@
   `fetchPriority="high"` si es el LCP; revisar la auditoría
   `lcp-discovery-insight` antes de ampliar el presupuesto.
 
+### ERR-051 — `encType` manual en `<form action={serverAction}>` (React 19)
+- **Fecha:** 2026-12-28
+- **Fase:** Admin — subida de imágenes e isotipos
+- **Estado:** corregido
+- **Patrón:** `ImageUploadForm` y `EntityForm` especificaban
+  `encType="multipart/form-data"` en un `<form>` cuyo `action` es una función
+  (Server Action).
+- **Síntoma:** consola del navegador en `/admin/productos/[id]`:
+  “Cannot specify an encType or method for a form that specifies a function as
+  the action. React provides those automatically. They will get overridden.”
+- **Causa raíz:** desde React 19, cuando `action` recibe una función, React
+  controla automáticamente `method`, `encType` y el envío; declarar `encType` a
+  mano provoca el error de consola y React lo ignora/sobrescribe.
+- **Fix:** se eliminó `encType` de `ImageUploadForm` y de `EntityForm`; el envío
+  multipart de archivos lo sigue gestionando React al usar una Server Action.
+  Se añadieron tests de componente que vigilan el aviso de React (86 unitarios).
+- **Prevención:** en formularios con `action={formAction}` no declarar `method`
+  ni `encType`; para inspección de errores de consola usar `console.error` en
+  tests de componente o e2e.
+
 ## Checklist antes de cada commit
 
 - [ ] No hay secretos ni `.env` en el diff.

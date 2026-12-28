@@ -88,7 +88,9 @@
 - `EmptyState` / `ErrorState`: mensajes y acciones.
 - `EntityForm`: aplicación de campos devueltos por la investigación de
   Fragrantica, mensaje/fuente accesible, validación previa de nombre/marca y
-  campo `file` para isotipo.
+  campo `file` para isotipo; no declara `encType`/`method` con Server Action.
+- `ImageUploadForm`: no declara `encType`/`method` con Server Action (evita el
+  aviso de React 19; ERR-051).
 
 Se usa **Testing Library** con consultas por rol/texto, no por clases CSS.
 

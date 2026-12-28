@@ -44,7 +44,7 @@ nombre de la marca.
 - **E2E:** `e2e/admin-crud.spec.ts` crea una marca con PNG 800×800, verifica
   redirección, preview `/api/brand-logo/<uuid>`, respuesta 200 `image/webp`
   inmutable, WebP 512×512 con alfa y limpieza del fixture. Total e2e: 66.
-- **Gates:** `pnpm test` (85), `pnpm test:integration` (54),
+- **Gates:** `pnpm test` (86), `pnpm test:integration` (54),
   `CI=1 pnpm test:e2e` (66), `CI=1 pnpm test:a11y` (9),
   `CI=1 pnpm test:design` (11), `pnpm test:lighthouse` (4 URLs; JS 178.4 /
   176.1 / 174.4 / 170.6 KB, todos ≤ 180 KB; performance 95/98/100/99; LCP

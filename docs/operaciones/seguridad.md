@@ -136,7 +136,7 @@ adicionales contra clickjacking, sniffing y fugas entre orígenes.
 pnpm format:check
 pnpm lint
 pnpm typecheck
-pnpm test                 # 85 tests (2026-12-27)
+pnpm test                 # 86 tests (2026-12-28)
 pnpm test:integration     # 54 tests, incluidos payloads SQL, intents e isotipos
 pnpm build
 CI=1 pnpm test:e2e        # 66 tests en producción, incluido e2e/security.spec.ts

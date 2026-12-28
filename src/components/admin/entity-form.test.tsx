@@ -101,6 +101,7 @@ describe("EntityForm", () => {
 
   it("pide nombre y marca antes de investigar y soporta campos file", async () => {
     const user = userEvent.setup();
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     const researchAction: ResearchAction = vi.fn(async () => ({
       ok: true,
       fields: {},
@@ -138,5 +139,11 @@ describe("EntityForm", () => {
     const fileInput = container.querySelector('input[type="file"]');
     expect(fileInput).not.toBeNull();
     expect(fileInput).toHaveAttribute("accept", "image/png,image/webp");
+    expect(
+      errorSpy.mock.calls.some((call) =>
+        String(call[0]).includes("Cannot specify an encType or method"),
+      ),
+    ).toBe(false);
+    errorSpy.mockRestore();
   });
 });

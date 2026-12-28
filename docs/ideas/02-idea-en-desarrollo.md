@@ -1290,6 +1290,28 @@
 
 ---
 
+### 2026-12-28 — Eliminación de `encType` manual en formularios con Server Actions
+
+**Hecho**
+
+- Se quitó `encType="multipart/form-data"` de `ImageUploadForm`
+  (`/admin/productos/[id]`) y de `EntityForm` (marcas con isotipo), porque React
+  19 lo gestiona automáticamente cuando `action` es una función y emitía un
+  error en consola (ERR-051). Los envíos de archivos siguen siendo multipart.
+- Tests de componente nuevos/ajustados para verificar que React no emite el
+  aviso al renderizar ambos formularios (86 unitarios).
+
+**Verificación**
+
+- `pnpm test` (86), `pnpm build`, `CI=1 pnpm test:e2e` (66) y gates de
+  formato/lint/typecheck; sin cambios visuales.
+
+**Pendientes**
+
+- Sin cambios respecto al bloque anterior (Q-31 y resto del plan).
+
+---
+
 ## Registro de cambios de alcance
 
 | Fecha | Cambio | Motivo | Impacto |
