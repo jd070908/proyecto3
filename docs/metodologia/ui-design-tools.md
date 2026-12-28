@@ -302,3 +302,51 @@ necesario volver a modelar una pantalla completa en Stitch.
   transformaciones únicas y ≥4 sombreados distintos. Gates verdes tras el
   cambio: 66 unitarios, 52 integración, 61 e2e, 9 axe, 11 diseño y Lighthouse
   175.9 / 179.1 / 177.4 / 173.6 KB.
+
+## 9. Quinta iteración — refinamientos de home, carrito y filtros (2026-12-27)
+
+- **Instrucción del desarrollador:** eliminar todo lo relacionado a modelos 3D
+  para ahorrar recursos; quitar el buscador inline de la home (dejar el del
+  tope); hacer cuadrados los recuadros principales de fragancias; usar un solo
+  fondo parallax con el estilo topográfico actual; compactar la sidebar y
+  reemplazar el rango de precio por un slider de presupuesto estilizado desde
+  cero; añadir “Agregar al carrito” en los productos de la home con selector
+  animado y `aria-live`; sumar animaciones limpias y minimalistas.
+- **Requisitos:** `docs/00-discovery/requisitos-home-refinamientos.md`
+  (`HR-01` a `HR-08`); feature en `docs/features/ui-home-refinements.md`.
+- **Stitch/Nano Banana:** ajustes puntuales sobre la identidad y componentes ya
+  aprobados; no se generó una pantalla nueva de Stitch ni se usó Nano Banana
+  (Q-30 diferida).
+- **Decisiones aplicadas:**
+  - **Retiro 3D:** se eliminó `PerfumeUnfold`, su render en la ficha, el CSS de
+    frasco/capas y el test correspondiente; la ficha respira sin ese bloque.
+  - **Buscador único:** la sección `Buscar fragancias` de la home se retiró;
+    queda el botón/diálogo del header.
+  - **Cuadrados:** hero (`HeroProductStage`) y `ProductCard` usan `aspect-square`
+    (incluido skeleton del catálogo).
+  - **Parallax único:** `HeroParallaxBackground` agrupa degradado base,
+    topografía, mesh y marca de agua; `background-attachment: fixed` +
+    `--hero-parallax` calculado con rAF al hacer scroll; `prefers-reduced-motion`
+    lo desactiva. Se eliminaron los tintes por producto de `HeroProductStage`.
+  - **Sidebar y slider:** sidebar más compacta (`max-w-[22.5rem]`, paddings
+    reducidos, Tipo/Género en 2 columnas). El rango de precio es un
+    `input[type=range]` con `--p` para el riel degradado de 6 px, thumb blanco de
+    24 px con halo que crece al arrastrar y burbuja con `Intl.NumberFormat` que
+    sigue al thumb y escala a 1.12 al arrastrar. El rango nace de
+    `priceRange` en `GET /api/catalog/filters`.
+  - **Agregar desde home:** `AddToCartButton` con resorte de ancho 450 ms
+    `cubic-bezier(.3,1.35,.5,1)`, texto saliendo con blur, selector `− 1 +` y
+    números que suben/bajan 300 ms; `aria-live` anuncia el total. `ProductCard`
+    recibe `action` solo en home; la variante por defecto es la activa más
+    económica.
+  - **Presupuesto JS:** `Logo` y migas “Inicio” usan `prefetch={false}` para no
+    descargar el chunk de home en otras rutas; el JS quedó en **177.6 / 175.2 /
+    173.5 / 169.7 KB**.
+- **Revisión de calidad:** capturas locales revisadas en desktop 1440 px y móvil
+  390 px (home, tarjeta con stepper, sidebar normal y arrastrando, ficha sin
+  3D); sin gradientes violetas ni sombras difusas; axe y Lighthouse verdes.
+- **Verificación:** `pnpm test` (68), `pnpm test:integration` (52),
+  `CI=1 pnpm test:e2e` (62), `CI=1 pnpm test:a11y` (9), `pnpm test:design` (11),
+  `pnpm test:lighthouse` (JS 177.6 / 175.2 / 173.5 / 169.7 KB; performance
+  97/99/100/100; LCP 2.66/2.18/1.44/0.91 s; CLS 0) y `pnpm audit --prod
+  --audit-level=high` sin vulnerabilidades.

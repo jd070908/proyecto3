@@ -71,7 +71,7 @@ test.describe("calidad de diseño y requisitos visuales", () => {
     expect(overflow).toBe(false);
   });
 
-  test("hero creativo con degradado, topografía dorada, productos y sellos", async ({
+  test("hero con fondo parallax único, productos cuadrados, topografía y sellos", async ({
     page,
   }) => {
     await page.goto("/");
@@ -95,34 +95,57 @@ test.describe("calidad de diseño y requisitos visuales", () => {
     await expect(page.getByText(/El aroma es el mensaje/i)).toHaveCount(0);
     const stage = page.getByTestId("hero-product-stage");
     await expect(stage).toBeVisible();
-    expect(await stage.locator('[data-testid^="hero-slide-"]').count()).toBeGreaterThan(
-      0,
-    );
+    const slides = stage.locator('[data-testid^="hero-slide-"]');
+    expect(await slides.count()).toBeGreaterThan(0);
     await expect(page.getByRole("button", { name: "Siguiente fragancia" })).toBeVisible();
     await expect(page.getByTestId("hero-brand-watermark")).toBeVisible();
 
-    const backdrop = page.getByTestId("hero-backdrop");
-    const backgroundImage = await backdrop.evaluate(
-      (element) => window.getComputedStyle(element).backgroundImage,
-    );
-    expect(backgroundImage).toContain("linear-gradient");
-    expect(backgroundImage).toContain("rgb(8, 8, 8)");
-    expect(backgroundImage).toContain("rgb(58, 51, 42)");
-    expect(backgroundImage).not.toMatch(/139, 92, 246|124, 58, 237|168, 85, 247/i);
+    const slideBox = await slides.first().boundingBox();
+    expect(slideBox).not.toBeNull();
+    if (slideBox) {
+      expect(Math.abs(slideBox.width - slideBox.height)).toBeLessThanOrEqual(2);
+    }
 
-    const searchComesAfterHero = await page.evaluate(() => {
-      const heroSection = document.querySelector('section[aria-labelledby="hero-title"]');
-      const searchForm = document.querySelector(
-        'section[aria-label="Buscar fragancias"] form[aria-label="Buscar fragancias"]',
-      );
-      return Boolean(
-        heroSection &&
-        searchForm &&
-        heroSection.compareDocumentPosition(searchForm) &
-          Node.DOCUMENT_POSITION_FOLLOWING,
-      );
+    const cardImageBox = await page
+      .getByTestId("product-card-image")
+      .filter({ visible: true })
+      .first()
+      .boundingBox();
+    expect(cardImageBox).not.toBeNull();
+    if (cardImageBox) {
+      expect(Math.abs(cardImageBox.width - cardImageBox.height)).toBeLessThanOrEqual(2);
+    }
+
+    const backdrop = page.getByTestId("hero-backdrop");
+    const backdropStyles = await backdrop.evaluate((element) => {
+      const styles = window.getComputedStyle(element);
+      return {
+        backgroundImage: styles.backgroundImage,
+        backgroundAttachment: styles.backgroundAttachment,
+      };
     });
-    expect(searchComesAfterHero).toBe(true);
+    expect(backdropStyles.backgroundImage).toContain("linear-gradient");
+    expect(backdropStyles.backgroundImage).toContain("rgb(8, 8, 8)");
+    expect(backdropStyles.backgroundImage).toContain("rgb(58, 51, 42)");
+    expect(backdropStyles.backgroundImage).not.toMatch(
+      /139, 92, 246|124, 58, 237|168, 85, 247/i,
+    );
+    expect(backdropStyles.backgroundAttachment).toBe("fixed");
+    await expect(page.getByTestId("hero-parallax")).toBeVisible();
+
+    await expect(page.locator('section[aria-label="Buscar fragancias"]')).toHaveCount(0);
+    await expect(page.getByTestId("header-search-trigger")).toBeVisible();
+
+    await page.evaluate(() => window.scrollTo(0, 280));
+    await expect
+      .poll(() =>
+        page
+          .getByTestId("hero-parallax")
+          .evaluate((element) =>
+            Number(element.style.getPropertyValue("--hero-parallax") || "0"),
+          ),
+      )
+      .toBeGreaterThan(0);
   });
 
   test("tokens editoriales, tipografía, sombras y anti-plantilla", async ({ page }) => {
@@ -187,8 +210,37 @@ test.describe("calidad de diseño y requisitos visuales", () => {
     await trigger.click();
     const sidebar = page.getByRole("dialog", { name: "Categorías y filtros" });
     await expect(sidebar).toBeVisible();
-    await expect(sidebar.getByLabel("Precio mínimo (USD)")).toBeVisible();
-    await expect(sidebar.getByLabel("Precio máximo (USD)")).toBeVisible();
+    const slider = sidebar.getByRole("slider", { name: "Presupuesto máximo (USD)" });
+    await expect(slider).toBeVisible();
+    const sliderWrapper = sidebar.locator(".budget-slider");
+    await expect(sliderWrapper).toHaveAttribute("style", /--p:\s*\d+(\.\d+)?%/);
+
+    const bubble = sidebar.locator(".budget-bubble");
+    await expect(bubble).toBeVisible();
+    await expect(bubble).toContainText(/\d/);
+    const sliderBox = await slider.boundingBox();
+    const bubbleBox = await bubble.boundingBox();
+    expect(sliderBox && bubbleBox).toBeTruthy();
+    if (sliderBox && bubbleBox) {
+      expect(bubbleBox.y + bubbleBox.height).toBeLessThanOrEqual(sliderBox.y + 2);
+      await page.mouse.move(
+        sliderBox.x + sliderBox.width / 2,
+        sliderBox.y + sliderBox.height / 2,
+      );
+      await page.mouse.down();
+      await expect(sliderWrapper).toHaveAttribute("data-dragging", "true");
+      await expect
+        .poll(async () => {
+          const transform = await bubble.evaluate(
+            (element) => window.getComputedStyle(element).transform,
+          );
+          const match = /matrix\(([^,]+),/.exec(transform);
+          return match ? Number(match[1]) : 1;
+        })
+        .toBeGreaterThan(1.05);
+      await page.mouse.up();
+      await expect(sliderWrapper).toHaveAttribute("data-dragging", "false");
+    }
 
     const animation = await sidebar.evaluate((element) => {
       const style = window.getComputedStyle(element);
@@ -286,56 +338,68 @@ test.describe("calidad de diseño y requisitos visuales", () => {
     await expect(contacto).toHaveAttribute("aria-current", "page");
   });
 
-  test("la ficha incluye despliegue 3D con especificaciones y giro al pasar el cursor", async ({
+  test("botón Agregar de la home: resorte, selector, animación de número y aria-live", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/perfumes/lattafa-khamrah");
+    await page.goto("/");
 
-    await expect(
-      page.getByRole("heading", { name: "Despliegue de la fragancia" }),
-    ).toBeVisible();
-    const stage = page.getByTestId("perfume-3d-stage");
-    await stage.scrollIntoViewIfNeeded();
-    await expect(stage).toBeVisible();
-    await expect(
-      page.getByRole("term").filter({ hasText: "Presentaciones" }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("term").filter({ hasText: "Notas de salida" }),
-    ).toBeVisible();
+    const card = page
+      .getByTestId("recent-products")
+      .getByTestId("product-card")
+      .filter({ visible: true })
+      .first();
+    const shell = card.getByTestId("add-to-cart");
+    await expect(shell).toHaveAttribute("data-mode", "button");
 
-    const bottle = page.locator(".product-3d-bottle");
-    await expect(bottle).toHaveAttribute("data-layer-count", "9");
-    const layers = page.getByTestId("perfume-3d-layer");
-    await expect(layers).toHaveCount(9);
-    const layerStyles = await layers.evaluateAll((elements) =>
-      elements.map((element) => {
-        const style = window.getComputedStyle(element);
-        return {
-          transform: style.transform,
-          background: style.backgroundImage,
-          borderColor: style.borderTopColor,
-        };
-      }),
-    );
-    expect(new Set(layerStyles.map((layer) => layer.transform)).size).toBe(9);
-    expect(
-      new Set(layerStyles.map((layer) => layer.background)).size,
-    ).toBeGreaterThanOrEqual(4);
-    expect(
-      new Set(layerStyles.map((layer) => layer.borderColor)).size,
-    ).toBeGreaterThanOrEqual(4);
+    const transition = await shell.evaluate((element) => {
+      const styles = window.getComputedStyle(element);
+      return {
+        property: styles.transitionProperty,
+        duration: styles.transitionDuration,
+        timing: styles.transitionTimingFunction,
+      };
+    });
+    expect(transition.property).toContain("width");
+    expect(transition.duration).toContain("0.45s");
+    expect(transition.timing).toContain("cubic-bezier(0.3, 1.35, 0.5, 1)");
 
-    const before = await bottle.evaluate(
-      (element) => window.getComputedStyle(element).transform,
-    );
-    await stage.hover();
+    const trigger = shell.locator(".add-to-cart-trigger");
+    await expect(trigger).toHaveText("Agregar");
+    await trigger.click();
+    await expect(shell).toHaveAttribute("data-mode", "stepper");
+    await expect(shell.getByTestId("add-to-cart-minus")).toBeEnabled();
     await expect
-      .poll(() =>
-        bottle.evaluate((element) => window.getComputedStyle(element).transform),
-      )
-      .not.toBe(before);
+      .poll(() => trigger.evaluate((element) => window.getComputedStyle(element).opacity))
+      .toBe("0");
+    const triggerFilter = await trigger.evaluate(
+      (element) => window.getComputedStyle(element).filter,
+    );
+    expect(triggerFilter).toContain("blur");
+
+    const announcement = card.getByTestId("add-to-cart-announcement");
+    await expect(announcement).toHaveAttribute("aria-live", "polite");
+    await expect(announcement).toContainText("Total en el carrito: 1 unidad");
+
+    await shell.getByTestId("add-to-cart-plus").click();
+    await expect(shell).toHaveAttribute("data-quantity", "2");
+    await expect(shell.locator(".qty-in-up")).toHaveCount(1);
+    const plusAnimation = await shell.locator(".qty-in-up").evaluate((element) => {
+      const styles = window.getComputedStyle(element);
+      return { name: styles.animationName, duration: styles.animationDuration };
+    });
+    expect(plusAnimation.name).toBe("qty-in-up");
+    expect(plusAnimation.duration).toBe("0.3s");
+
+    await shell.getByTestId("add-to-cart-minus").click();
+    await expect(shell).toHaveAttribute("data-quantity", "1");
+    await expect(shell.locator(".qty-in-down")).toHaveCount(1);
+    const minusAnimation = await shell.locator(".qty-in-down").evaluate((element) => {
+      const styles = window.getComputedStyle(element);
+      return { name: styles.animationName, duration: styles.animationDuration };
+    });
+    expect(minusAnimation.name).toBe("qty-in-down");
+    expect(minusAnimation.duration).toBe("0.3s");
   });
 
   test("FAQ, contacto, legales y login mantienen identidad editorial y responsive", async ({

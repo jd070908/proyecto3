@@ -47,7 +47,8 @@
 | Lista de deseos local (RH-05) | `wishlist/storage.test.ts` | — | `e2e/wishlist.spec.ts` (tarjetas, ficha, persistencia, drawer) | axe drawer | sin JS extra fuera del provider |
 | Pipeline de calidad de diseño (RH-10/11) | — | — | `e2e/design-quality.spec.ts` (`pnpm test:design`) | estilos, foco, movimiento | tokens, sombras, animaciones, metadatos |
 | Páginas interiores y panel (RP-01..05) | — | — | `e2e/faq.spec.ts`, `e2e/legal.spec.ts`, `e2e/admin.spec.ts`, `e2e/design-quality.spec.ts` | axe FAQ/legales/login + diseño móvil | Lighthouse FAQ; sin JS nuevo |
-| Hero de productos, tipografía, marcas, nav activa y 3D (HM-01..10) | — | `listFeaturedCatalogProducts` (`catalog.integration.test.ts`: publicados, orden, límite, borradores) | `e2e/home.spec.ts`, `e2e/home-redesign.spec.ts`, `e2e/design-quality.spec.ts` (hero, logos, icono WhatsApp, nav activa, despliegue 3D con 9 capas), `e2e/product.spec.ts` | axe home/ficha; iconos con nombre accesible; 3D con foco | Lighthouse 4 URLs (JS ≤ 180 KB), LCP/CLS/TBT |
+| Hero de productos, tipografía, marcas y nav activa (HM-01..07, HM-09) | — | `listFeaturedCatalogProducts` (`catalog.integration.test.ts`: publicados, orden, límite, borradores) | `e2e/home.spec.ts`, `e2e/home-redesign.spec.ts`, `e2e/design-quality.spec.ts` (hero, logos, icono WhatsApp, nav activa), `e2e/product.spec.ts` | axe home/ficha; iconos con nombre accesible | Lighthouse 4 URLs (JS ≤ 180 KB), LCP/CLS/TBT |
+| Refinamientos home, carrito y filtros (HR-01..08) | `money.test.ts` (`formatBudgetUsd`) | `catalog.integration.test.ts` (`priceRange`, variante por defecto) | `e2e/home-redesign.spec.ts` (buscador único, slider, stepper de carrito + aria-live), `e2e/filters.spec.ts`, `e2e/design-quality.spec.ts` (cuadrados, parallax, slider/burbuja, animación Agregar), `e2e/api.spec.ts` | axe home; `aria-live`, foco, `prefers-reduced-motion` | Lighthouse 4 URLs; JS 177.6 / 175.2 / 173.5 / 169.7 KB |
 
 ## 3. Unit tests
 
@@ -108,8 +109,9 @@ Se usa **Testing Library** con consultas por rol/texto, no por clases CSS.
   marca, paginación 12 en 12 sin duplicados, recientes por `publishedAt` DESC,
   rango de precios inclusivo sobre variantes activas, conteo de disponibles por
   marca (excluye borradores, sin stock e inactivas), detalle sin stock exacto,
-  destacados publicados ordenados por `publishedAt` con límite, opciones de
-  filtros y entradas de sitemap.
+  destacados publicados ordenados por `publishedAt` con límite, variante activa
+  disponible más económica para agregar desde home, `priceRange` de opciones de
+  filtros, opciones de filtros y entradas de sitemap.
 - Carrito: precios recalculados desde DB, publicación/activo/precio > 0, stock
   cero y cantidad mayor al stock sin revelar cantidad exacta, variante
   inexistente, número inválido bloquea checkout y mensaje/URL canónicos.
@@ -187,14 +189,15 @@ Flujos cubiertos hoy:
 13. Lista de deseos: agregar desde tarjeta/ficha, persistencia, drawer, quitar,
     vaciar y axe del drawer.
 14. Calidad de diseño (`pnpm test:design`): logo centrado desktop/móvil, sin
-    overflow, hero/degradado/topografía, hero de productos con rotación y
-    controles, logos de marca cargados, WhatsApp como icono accesible, nav
-    activa con barra animada, despliegue 3D con 9 capas apiladas y giro al
-    hover, tokens/Bodoni Moda/DM Sans, sombras, radios rectos, ausencia de
-    morados, animación de sidebar, cierre por Escape con retorno de foco,
-    `prefers-reduced-motion`, metadata/footer/JSON-LD, páginas interiores en
-    390 px (FAQ/contacto/legal/login) y dashboard admin (módulos rectos, sin
-    sombras).
+    overflow, hero con un solo fondo parallax topográfico, productos cuadrados,
+    hero de productos con rotación y controles, logos de marca cargados,
+    WhatsApp como icono accesible, nav activa con barra animada, sidebar
+    compacta con slider de presupuesto/burbuja/halo, botón Agregar con resorte,
+    blur, animaciones de número y aria-live, tokens/Bodoni Moda/DM Sans,
+    sombras, radios rectos, ausencia de morados, animación de sidebar, cierre
+    por Escape con retorno de foco, `prefers-reduced-motion`,
+    metadata/footer/JSON-LD, páginas interiores en 390 px
+    (FAQ/contacto/legal/login) y dashboard admin (módulos rectos, sin sombras).
 15. Pendientes F6/F7: analytics configurada, CSP completa, ZAP y UAT/staging.
 
 ### 6.1 Pipeline de calidad de diseño (2026-12-15)
@@ -226,18 +229,20 @@ Cada iteración visual sigue este ciclo antes de considerarse terminada:
 
 `pnpm test:design` ejecuta `e2e/design-quality.spec.ts` y cubre: logo centrado
 y acciones del header en desktop/móvil sin overflow; 3 rayas del trigger;
-hero con degradado negro→marfil, topografía dorada, productos reales y sellos;
-hero de productos con rotación, marca de agua y controles; logos de marca
-cargados con `alt`; WhatsApp como icono accesible sin texto visible; barra
-activa animada en la navegación; despliegue 3D con especificaciones, 9 capas
-apiladas con sombreado distinto y giro; tokens/Bodoni Moda/DM Sans; tarjetas
-sin radios grandes ni `box-shadow`;
-ausencia de gradientes violetas; sidebar `dialog` oculta por defecto con
-animación 0.22 s, cierre por Escape y foco devuelto; `prefers-reduced-motion`
-(topografía y drawers sin animación); metadatos, canonical, JSON-LD, footer;
-páginas interiores (FAQ, contacto, legal, login admin) sin
-overflow/cambios de tipografía/sombras; dashboard admin; y enlace `@a11y`
-complementario en `e2e/wishlist.spec.ts`.
+hero con fondo parallax único (`background-attachment: fixed` y variable por
+scroll), topografía dorada, productos reales en marcos cuadrados y sellos;
+hero de productos con rotación, marca de agua y controles; tarjetas de producto
+cuadradas; logos de marca cargados con `alt`; WhatsApp como icono accesible sin
+texto visible; barra activa animada en la navegación; sidebar compacta con
+slider de presupuesto (riel con `--p`, burbuja formateada y halo/escala al
+arrastrar); botón Agregar con transición de resorte 450 ms, blur, animaciones
+de número 300 ms y `aria-live`; tokens/Bodoni Moda/DM Sans; tarjetas sin radios
+grandes ni `box-shadow`; ausencia de gradientes violetas; sidebar `dialog`
+oculta por defecto con animación 0.22 s, cierre por Escape y foco devuelto;
+`prefers-reduced-motion` (topografía y drawers sin animación); metadatos,
+canonical, JSON-LD, footer; páginas interiores (FAQ, contacto, legal, login
+admin) sin overflow/cambios de tipografía/sombras; dashboard admin; y enlace
+`@a11y` complementario en `e2e/wishlist.spec.ts`.
 
 ## 7. Accesibilidad
 
@@ -262,16 +267,17 @@ Presupuestos en Lighthouse CI (móvil, 4G simulada, `pnpm test:lighthouse`):
 | Accesibilidad / Best practices / SEO | — | score ≥ 0.95 / 0.9 / 0.9 |
 
 Se prueba home, catálogo, ficha y FAQ. La ficha es la más exigente (imagen LCP).
-Mediciones locales recientes (hero de productos, 2026-12-24): performance
-97/98/100/100; LCP 2.63 / 2.43 / 1.58 / 0.91 s; CLS 0; TBT 19 / 22 / 4 / 45 ms;
-JS 175.9 / 179.1 / 177.4 / 173.6 KB. El presupuesto de JS queda cerca del
-límite en `/catalogo`: cualquier componente cliente nuevo debe dividirse o
+Mediciones locales recientes (refinamientos de home, 2026-12-27): performance
+97/99/100/100; LCP 2.66 / 2.18 / 1.44 / 0.91 s; CLS 0; TBT 29 / 32 / 14 / 10 ms;
+JS 177.6 / 175.2 / 173.5 / 169.7 KB. El presupuesto de JS queda cerca del
+límite en home: cualquier componente cliente nuevo debe dividirse o
 justificarse; los overlays ocultos se importan al abrirse
-(`CategorySidebarMount`) y Umami usa `<script defer>` nativo en lugar de
-`next/script`. En Windows local puede usarse el Chromium headless de Playwright
-vía `CHROME_PATH`; en CI el job `lighthouse` lo resuelve automáticamente. El
-script `scripts/check-lighthouse-budgets.mjs` falla si el JS transferido supera
-180 KB.
+(`CategorySidebarMount`), Umami usa `<script defer>` nativo en lugar de
+`next/script` y los enlaces al logo/home usan `prefetch={false}` para no cargar
+chunks de home en otras rutas. En Windows local puede usarse el Chromium
+headless de Playwright vía `CHROME_PATH`; en CI el job `lighthouse` lo resuelve
+automáticamente. El script `scripts/check-lighthouse-budgets.mjs` falla si el
+JS transferido supera 180 KB.
 Los reportes quedan en `.lighthouseci/` (ignorado por Git) y se adjuntan como
 artefacto en CI.
 

@@ -19,6 +19,8 @@ export type CatalogProductCard = {
   priceFromCents: number | null;
   variantCount: number;
   inStock: boolean;
+  defaultVariantId: string | null;
+  defaultVariantSizeMl: number | null;
   primaryImage: {
     url: string;
     alt: string;
@@ -54,6 +56,11 @@ export type CatalogProductDetail = {
 export type CatalogFilterOption = {
   name: string;
   slug: string;
+};
+
+export type CatalogPriceRange = {
+  minCents: number | null;
+  maxCents: number | null;
 };
 
 export type BrandCatalogSummary = {

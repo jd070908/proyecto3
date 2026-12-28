@@ -13,11 +13,14 @@
   [preguntas abiertas](preguntas-abiertas.md),
   [herramientas de UI](../metodologia/ui-design-tools.md),
   [testing](../metodologia/testing.md), [patrones de diseño](../logs/patrones-diseno.md).
-- **Actualización 2026-12-24:** el titular “El aroma es el mensaje”, la
-  tipografía Fraunces + Manrope y los CTA de WhatsApp con texto fueron
-  reemplazados por la iteración documentada en
-  [requisitos-hero-3d-marca.md](requisitos-hero-3d-marca.md); el resto de
-  `RH-01` a `RH-11` sigue vigente.
+- **Actualización 2026-12-27:** el titular “El aroma es el mensaje”, la
+  tipografía Fraunces + Manrope, los CTA de WhatsApp con texto y el despliegue
+  3D fueron reemplazados/retirados por las iteraciones documentadas en
+  [requisitos-hero-3d-marca.md](requisitos-hero-3d-marca.md) y
+  [requisitos-home-refinamientos.md](requisitos-home-refinamientos.md); el
+  buscador inline de home se retiró (queda el del header), las imágenes
+  principales son cuadradas y el rango de precio es un slider de presupuesto.
+  El resto de `RH-01` a `RH-11` sigue vigente.
 
 ## 1. Resultado observable
 

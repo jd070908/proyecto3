@@ -178,6 +178,8 @@ describe("consultas públicas del catálogo", () => {
       priceFromCents: 4500,
       variantCount: 1,
       inStock: true,
+      defaultVariantId: expect.any(String),
+      defaultVariantSizeMl: 50,
       primaryImage: { url: "/img/products/placeholder.jpg" },
     });
     expect(page.items[0]).not.toHaveProperty("stock");
@@ -470,20 +472,27 @@ describe("consultas públicas del catálogo", () => {
     expect(await getCatalogProductBySlug(db, "no-existe")).toBeNull();
   });
 
-  it("lista solo marcas y familias con productos publicados", async () => {
+  it("lista solo marcas y familias con productos publicados y su rango de precio", async () => {
     await insertFixture({ name: "Oud Mood", slug: "oud-mood" });
+    await insertFixture({
+      name: "Khamrah",
+      slug: "khamrah",
+      variants: [{ sizeMl: 100, priceCents: 5500, stock: 2 }],
+    });
     await insertFixture({
       name: "Sauvage",
       slug: "sauvage",
       brandId: otherBrandId,
       familyId: otherFamilyId,
       status: "draft",
+      variants: [{ sizeMl: 100, priceCents: 9900, stock: 2 }],
     });
 
     const options = await listCatalogFilterOptions(db);
 
     expect(options.brands).toEqual([{ name: "Lattafa", slug: "lattafa" }]);
     expect(options.families).toEqual([{ name: "Oriental", slug: "oriental" }]);
+    expect(options.priceRange).toEqual({ minCents: 4500, maxCents: 5500 });
   });
 
   it("lista destacados publicados ordenados por publicación con límite", async () => {

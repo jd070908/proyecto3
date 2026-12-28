@@ -7,7 +7,11 @@ import {
   createTestProduct,
   uniqueSuffix,
 } from "./helpers/catalog-fixtures";
-import { openCategorySidebar, visibleCatalogFilterForm } from "./helpers/catalog-ui";
+import {
+  openCategorySidebar,
+  setBudgetSlider,
+  visibleCatalogFilterForm,
+} from "./helpers/catalog-ui";
 
 test.describe("filtros del catálogo", () => {
   test("combina marca, tipo y familia con AND y limpia los filtros", async ({ page }) => {
@@ -170,7 +174,9 @@ test.describe("filtros del catálogo", () => {
     }
   });
 
-  test("filtra por rango de precios desde la barra lateral oculta", async ({ page }) => {
+  test("filtra por presupuesto con el slider desde la barra lateral oculta", async ({
+    page,
+  }) => {
     const suffix = uniqueSuffix();
     const brand = await createTestBrand();
     const family = await createTestFamily();
@@ -199,24 +205,26 @@ test.describe("filtros del catálogo", () => {
 
       await openCategorySidebar(page);
       const form = visibleCatalogFilterForm(page);
-      await form.getByLabel("Precio mínimo (USD)").fill("40");
-      await form.getByLabel("Precio máximo (USD)").fill("70");
+      const slider = await setBudgetSlider(page, 70);
+      await expect(slider).toHaveValue("70");
+      await expect(form.locator(".budget-bubble")).toContainText("70");
+      await expect(slider).toHaveAttribute("aria-valuetext", /70/);
       await form.getByRole("button", { name: "Aplicar filtros" }).click();
 
-      await expect(page).toHaveURL(/precioMin=40/);
       await expect(page).toHaveURL(/precioMax=70/);
+      await expect(page).not.toHaveURL(/precioMin=/);
       await expect(
         page.getByTestId("catalog-count").filter({ visible: true }),
-      ).toContainText("1 perfume");
+      ).toContainText("2 perfumes");
       await expect(page.getByText(medio.name).filter({ visible: true })).toBeVisible();
-      await expect(page.getByText(barato.name).filter({ visible: true })).toHaveCount(0);
+      await expect(page.getByText(barato.name).filter({ visible: true })).toBeVisible();
       await expect(page.getByText(caro.name).filter({ visible: true })).toHaveCount(0);
 
       await openCategorySidebar(page);
-      const reopened = visibleCatalogFilterForm(page);
-      await expect(reopened.getByLabel("Precio mínimo (USD)")).toHaveValue("40");
-      await expect(reopened.getByLabel("Precio máximo (USD)")).toHaveValue("70");
-      await reopened.getByRole("link", { name: "Limpiar" }).click();
+      await expect(
+        page.getByRole("slider", { name: "Presupuesto máximo (USD)" }),
+      ).toHaveValue("70");
+      await visibleCatalogFilterForm(page).getByRole("link", { name: "Limpiar" }).click();
       await expect(page).toHaveURL(/\/catalogo$/);
     } finally {
       await cleanupCatalogFixtures({

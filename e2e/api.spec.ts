@@ -60,11 +60,16 @@ test.describe("API pública", () => {
       data: {
         brands: { name: string; slug: string }[];
         families: { name: string; slug: string }[];
+        priceRange: { minCents: number | null; maxCents: number | null };
       };
     };
     expect(body.ok).toBe(true);
     expect(Array.isArray(body.data.brands)).toBe(true);
     expect(Array.isArray(body.data.families)).toBe(true);
+    expect(body.data.priceRange).toEqual({
+      minCents: expect.any(Number),
+      maxCents: expect.any(Number),
+    });
     expect(JSON.stringify(body)).not.toMatch(/priceCents|stock|description/i);
   });
 

@@ -20,6 +20,7 @@ export function Logo({ className, size = "md", href = "/" }: LogoProps) {
   return (
     <Link
       href={href}
+      prefetch={false}
       className={cn(
         "group inline-flex flex-col items-center leading-none text-ivory",
         sizes[size],

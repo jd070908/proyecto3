@@ -5,7 +5,6 @@ import { Suspense } from "react";
 
 import { ProductGallery } from "@/components/catalog/product-gallery";
 import { ProductPurchasePanel } from "@/components/catalog/product-purchase-panel";
-import { PerfumeUnfold } from "@/components/product/perfume-unfold";
 import { JsonLd } from "@/components/seo/json-ld";
 import { WishlistToggle } from "@/components/wishlist/wishlist-toggle";
 import { Container } from "@/components/ui/container";
@@ -160,7 +159,7 @@ async function ProductDetail({ params }: ProductPageProps) {
             aria-label="Migas de pan"
             className="mb-8 flex flex-wrap items-center gap-2 text-[0.58rem] tracking-[0.22em] text-muted uppercase"
           >
-            <Link href="/" className="transition-colors hover:text-gold">
+            <Link href="/" prefetch={false} className="transition-colors hover:text-gold">
               Inicio
             </Link>
             <span aria-hidden>/</span>
@@ -272,8 +271,6 @@ async function ProductDetail({ params }: ProductPageProps) {
           </div>
         </Container>
       </section>
-
-      <PerfumeUnfold product={product} />
     </>
   );
 }

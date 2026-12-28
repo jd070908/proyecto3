@@ -77,17 +77,20 @@ Postgres real.
 | Entorno lógico de API | `resolveAppEnvironment` (`APP_ENV`/`VERCEL_ENV`/`NODE_ENV`) | Health y operación conscientes del entorno sin acoplar secretos |
 | Lista de deseos local | `src/lib/wishlist/storage.ts` + `WishlistProvider` (`localStorage` con snapshot mínimo, sin cuentas) | Guardar fragancias para después sin datos personales ni backend; carrito sigue validándose en servidor |
 | Sidebar de categorías global | `CategorySidebarProvider` + `<dialog>` nativo; opciones dinámicas por `GET /api/catalog/filters` (rate limit 60/60 s) | Oculta por defecto, accesible y refleja altas del admin sin congelar opciones en el layout |
-| Rango de precios en filtros | `minPriceCents`/`maxPriceCents` normalizados desde `precioMin`/`precioMax` (USD) + `EXISTS` sobre variantes activas | Dinero en centavos, inclusivo y combinable con disponibilidad |
+| Rango de precios en filtros | `minPriceCents`/`maxPriceCents` normalizados desde `precioMin`/`precioMax` (USD) + `EXISTS` sobre variantes activas; en la UI se filtran por slider de presupuesto (`precioMax`, rango derivado de `GET /api/catalog/filters`) | Dinero en centavos, inclusivo; el rango visible nace de los datos publicados |
 | Hero topográfico propio | SVG generado determinísticamente (`HeroTopography`) + degradado negro→marfil + fotos reales | Creatividad sin assets externos ni imágenes inventadas; animación lenta y `prefers-reduced-motion` |
 | Home con datos cacheados | `getCachedRecentCatalogProducts` y `getCachedBrandCatalogSummaries` con `cacheTag("catalog")` | Recién llegados y marcas vigentes tras mutaciones admin sin volver dinámica toda la home |
 | Pipeline de calidad de diseño | Requisitos `RH-*` + Stitch + rúbrica + `pnpm test:design` + gates completos | Evita diseños genéricos/copias y cuantifica hero, header, footer, metadatos, animaciones, sombras y JS |
 | Navegación estática fuera de env | `src/lib/navigation.ts` sin Zod; `siteConfig` lo compone en servidor | Evita arrastrar `env.ts`/Zod al bundle cliente y respeta el presupuesto de JS |
-| Hero de productos destacados | `HeroProductStage` cliente con datos de `getCachedFeaturedCatalogProducts` (fallback recientes), crossfade de fondos, controles accesibles y pausa hover/focus | Vitrina con fotos reales sin inventar contenido; rotación automática solo sin `prefers-reduced-motion` |
+| Hero de productos destacados | `HeroProductStage` cliente con datos de `getCachedFeaturedCatalogProducts` (fallback recientes), controles accesibles y pausa hover/focus; marcos cuadrados | Vitrina con fotos reales sin inventar contenido; rotación automática solo sin `prefers-reduced-motion` |
 | Tipografía Bodoni Moda + DM Sans | `next/font` en `layout.tsx`, variables `--font-bodoni`/`--font-dm-sans` | Reemplazo tipográfico global con contraste editorial y fallback de sistema |
 | WhatsApp como icono accesible | `WhatsAppLink` + `WhatsAppIcon` con `aria-label`, `title` y `size-*` | CTA compacto y consistente; conserva nombre accesible para tests y lectores de pantalla |
 | Logos de marca normalizados | `public/img/brands/<slug>.webp` + mapa `src/lib/catalog/brand-logos.ts`, fallback textual | Identidad de marca sin copiar assets de otros catálogos ni romper tarjetas sin logo |
 | Barra activa de navegación | `SiteNav` cliente con `aria-current="page"` y barra `scale-x` animada | Orienta la sección actual; hover/focus visible y `motion-reduce` |
-| Despliegue 3D por capas | `PerfumeUnfold` (Server Component) con 9 `bottle-layer` apiladas en `translateZ`, degradado/borde/sombra por capa, plano frontal para etiqueta/brillo y giro hover/focus | Aporte visual con sombreado acumulativo sin Three.js ni JS cliente; etiquetado como modelo ilustrativo |
+| Fondo parallax único del hero | `HeroParallaxBackground` agrupa degradado (`background-attachment: fixed`), `HeroTopography` y marca de agua; `--hero-parallax` por scroll con `requestAnimationFrame` | Un solo fondo coherente y topográfico; sin fondos por producto ni JS pesado |
+| Slider de presupuesto CSS | `input[type=range]` sin apariencia nativa; pista de 6 px con `linear-gradient` ligado a `--p`, thumb blanco 24 px con halo que crece al arrastrar y burbuja con `Intl.NumberFormat` | Control táctil/teclado accesible, rango real y estilo editorial sin librerías |
+| Botón Agregar con stepper | `AddToCartButton` cliente con `ProductCard` acción inyectada desde home; ancho con resorte `450ms cubic-bezier(.3,1.35,.5,1)`, blur de texto y números `±` 300 ms con `aria-live` | Añadir rápido desde home sin abrir drawer; estado de carrito único y feedback accesible |
+| Prefetch selectivo de home | `Logo` y migas “Inicio” con `prefetch={false}` | Evita descargar chunks de home en catálogo/ficha/FAQ y mantiene el presupuesto JS |
 | Overlay oculto con carga diferida | `CategorySidebarMount` importa `./category-sidebar` solo cuando `isOpen` | Mantiene el presupuesto de JS sin penalizar la apertura del panel |
 | Umami con script nativo diferido | `<script defer>` condicional en `layout.tsx` en vez de `next/script` | Evita runtime cliente de `next/script` cuando no hay analítica configurada |
 
@@ -109,14 +112,16 @@ inglés.
 - **Editorial, no dashboard:** tipografía grande, mucho aire, líneas finas
   doradas, fotografía protagonista.
 - **Home editorial con vitrina de productos:** logo centrado, hero con
-  carrusel de fragancias reales y fondos dinámicos, topografía dorada SVG,
-  banda de búsqueda marfil, Recién llegados en grilla 2/4 columnas, marcas con
-  logo oficial y conteo, footer completo sin disclaimer de placeholders.
+  carrusel de fragancias reales sobre un único fondo parallax topográfico,
+  marcos cuadrados, sin buscador inline (solo el botón del header), Recién
+  llegados con botón Agregar/stepper en grilla 2/4 columnas, marcas con logo
+  oficial y conteo, footer completo sin disclaimer de placeholders.
 - **Tipografía:** Bodoni Moda (display, con itálica) + DM Sans (texto);
   Fraunces/Manrope quedaron reemplazadas.
-- **Sidebar de categorías:** `<dialog>` nativo oculto por defecto, disparado por
-  3 rayas horizontales; filtros con labels reales, rango de precios y foco
-  devuelto al cerrar. No usar una sidebar fija que comprima el catálogo.
+- **Sidebar de categorías:** `<dialog>` nativo compacto y oculto por defecto,
+  disparado por 3 rayas horizontales; filtros con labels reales, slider de
+  presupuesto con burbuja, foco devuelto al cerrar. No usar una sidebar fija
+  que comprima el catálogo.
 - **Wishlist:** corazón discreto en tarjetas y botón con estado en ficha;
   drawer con estado vacío y sin datos personales.
 - **Páginas interiores editoriales:** FAQ/contacto/legales con grid asimétrico
@@ -125,17 +130,19 @@ inglés.
   de métricas serif y módulos de borde fino, sin sombras difusas.
 - **Grilla asimétrica:** el catálogo no es una grilla perfecta de 3 columnas
   iguales; alterna tamaños y deja respirar.
-- **Product card:** imagen, marca en versalitas, nombre en serif, tipo y familia
-  como metadatos, precio discreto, CTA al hover/focus.
+- **Product card:** imagen cuadrada, marca en versalitas, nombre en serif, tipo
+  y familia como metadatos, precio discreto y CTA al hover/focus; en home el pie
+  muestra el botón Agregar/stepper, en catálogo conserva “Ver ficha”.
 - **Filtros:** sidebar en desktop, hoja inferior en móvil; estado en URL.
 - **Carrito:** drawer lateral, no página intermedia; resumen siempre visible.
 - **CTA WhatsApp:** solo icono con nombre accesible en header, footer,
   interiores, hero y carrito; discreto en desktop y fijo y accesible en móvil.
-- **Ficha de producto:** resumen editorial + despliegue “Despliegue de la
-  fragancia” con frasco 3D CSS ilustrativo de 9 capas superpuestas que generan
-  el sombreado, especificaciones reales y CTA de WhatsApp con icono.
+- **Ficha de producto:** resumen editorial con galería, metadatos, notas y
+  compra; sin modelos 3D desde 2026-12-27 (los modelos 3D se retiraron para
+  ahorrar recursos).
 - **Estados:** vacío con acción, error con reintento, carga con skeleton estable.
-- **Motion:** 150–250 ms, `ease-out`, respeta `prefers-reduced-motion`.
+- **Motion:** 150–450 ms, curvas suaves/resorte puntual en stepper, respeta
+  `prefers-reduced-motion`.
 
 ## 4. Accesibilidad
 
