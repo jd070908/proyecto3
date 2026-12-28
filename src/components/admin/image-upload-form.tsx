@@ -26,12 +26,7 @@ export function ImageUploadForm({ action, productId }: ImageUploadFormProps) {
   const altErrors = state?.fieldErrors?.alt;
 
   return (
-    <form
-      action={formAction}
-      className="space-y-5"
-      encType="multipart/form-data"
-      data-testid="image-upload-form"
-    >
+    <form action={formAction} className="space-y-5" data-testid="image-upload-form">
       <input type="hidden" name="productId" value={productId} />
 
       {state && !state.ok && state.error ? (

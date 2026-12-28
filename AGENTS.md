@@ -452,7 +452,7 @@ Ramas remotas: `main`, `develop`, features y docs.
 - **Seguridad (2026-12-15):** auditoría en `docs/operaciones/seguridad.md` y
   ADR-0007; rate limit en health/cart/auth/intents/catalog-filters, cookies
   HttpOnly, módulos server-only, validación de URLs de imagen, headers extra y
-  tests de inyección SQL/secretos/cookies. Tests actuales: 85 unitarios, 54 de
+  tests de inyección SQL/secretos/cookies. Tests actuales: 86 unitarios, 54 de
   integración, 66 e2e, 9 axe y 11 de diseño en producción (más Lighthouse).
 - **F7 parcial (2026-12-15):** `.lighthouserc.json`,
   `scripts/check-lighthouse-budgets.mjs`, script `test:lighthouse`, job
@@ -534,7 +534,7 @@ Ramas remotas: `main`, `develop`, features y docs.
 - **Admin (2026-12-27):** isotipo de marca en Postgres y autocompletado de
   perfumes desde Fragrantica.es implementados y documentados en ADR-0009/0010,
   `docs/features/admin-isotipo-marca.md` y
-  `docs/features/admin-autocompletado-fragrantica.md`; gates verdes: 85
+  `docs/features/admin-autocompletado-fragrantica.md`; gates verdes: 86
   unitarios, 54 integración, 66 e2e, 9 axe, 11 diseño, Lighthouse 4 URLs (JS
   178.4 / 176.1 / 174.4 / 170.6 KB; performance 95/98/100/99; LCP
   2819/2357/1463/927 ms; TBT 63/58/21/99 ms; CLS 0) y audit. Pendiente Q-31

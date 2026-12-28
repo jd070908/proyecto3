@@ -274,15 +274,7 @@ export function EntityForm({
   }
 
   return (
-    <form
-      ref={formRef}
-      action={formAction}
-      className="space-y-6"
-      noValidate
-      encType={
-        fields.some((field) => field.type === "file") ? "multipart/form-data" : undefined
-      }
-    >
+    <form ref={formRef} action={formAction} className="space-y-6" noValidate>
       {state && !state.ok && state.error ? (
         <p
           role="alert"
