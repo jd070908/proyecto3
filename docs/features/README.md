@@ -15,7 +15,8 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | Plan funcional de pendientes | [plan-funcional.md](../00-discovery/plan-funcional.md) | Planificación (F4.1, Q-17, RF-39/2FA, Q-12, admin, UI/UX) |
 | UI — Home, búsqueda, categorías, precios y wishlist | [ui-home-rediseno.md](ui-home-rediseno.md) | Implementado (2026-12-15); requisitos en [requisitos-home-rediseno.md](../00-discovery/requisitos-home-rediseno.md) |
 | UI — Páginas interiores y panel admin | [ui-pages-polish.md](ui-pages-polish.md) | Implementado (2026-12-15); requisitos en [requisitos-paginas-interiores.md](../00-discovery/requisitos-paginas-interiores.md) |
-| UI — Hero de productos, tipografía, marcas y despliegue 3D | [ui-hero-3d-brand.md](ui-hero-3d-brand.md) | Implementado (2026-12-24); requisitos en [requisitos-hero-3d-marca.md](../00-discovery/requisitos-hero-3d-marca.md) |
+| UI — Hero de productos, tipografía, marcas y despliegue 3D | [ui-hero-3d-brand.md](ui-hero-3d-brand.md) | Implementado (2026-12-24); modelos 3D retirados el 2026-12-27 |
+| UI — Refinamientos de home, carrito y filtros | [ui-home-refinements.md](ui-home-refinements.md) | Implementado (2026-12-27); requisitos en [requisitos-home-refinamientos.md](../00-discovery/requisitos-home-refinamientos.md) |
 
 ## Trazabilidad de requisitos
 
@@ -62,7 +63,8 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | RF-39 | Gestión de administradores | — | ⚪ Futuro (Could) |
 | RH-01 a RH-11 | Rediseño de home y experiencia de catálogo (`src/app/page.tsx`, header, sidebar, wishlist, búsqueda, rango de precios, recién llegados, marcas) | `filters.test.ts`, `catalog.integration.test.ts`, `wishlist/storage.test.ts`, `e2e/home-redesign.spec.ts`, `e2e/design-quality.spec.ts`, `e2e/wishlist.spec.ts`, `e2e/filters.spec.ts`, `e2e/search.spec.ts` | ✅ Implementado 2026-12-15 |
 | RP-01 a RP-05 | Pulido editorial de FAQ, contacto, legales, login y panel admin | `e2e/design-quality.spec.ts`, `e2e/faq.spec.ts`, `e2e/legal.spec.ts`, `e2e/admin.spec.ts` | ✅ Implementado 2026-12-15 |
-| HM-01 a HM-10 | Hero de productos destacados, Bodoni Moda + DM Sans, WhatsApp con icono, logos de marca, footer sin disclaimer, logos SESGO, nav activa animada y despliegue 3D con specs y 9 capas | `catalog.integration.test.ts`, `e2e/home.spec.ts`, `e2e/home-redesign.spec.ts`, `e2e/product.spec.ts`, `e2e/design-quality.spec.ts`, `e2e/cart.spec.ts`, axe y Lighthouse | ✅ Implementado 2026-12-24 (capas 2026-12-27) |
+| HM-01 a HM-10 | Hero de productos destacados, Bodoni Moda + DM Sans, WhatsApp con icono, logos de marca, footer sin disclaimer, logos SESGO, nav activa animada y despliegue 3D con specs y 9 capas | `catalog.integration.test.ts`, `e2e/home.spec.ts`, `e2e/home-redesign.spec.ts`, `e2e/product.spec.ts`, `e2e/design-quality.spec.ts`, `e2e/cart.spec.ts`, axe y Lighthouse | ✅ Implementado 2026-12-24; HM-08/HM-10 (3D) retirados 2026-12-27 |
+| HR-01 a HR-08 | Retiro 3D, buscador solo en header, imágenes cuadradas, fondo parallax único, sidebar compacta, slider de presupuesto, carrito desde home con stepper animado y `aria-live` | `money.test.ts`, `catalog.integration.test.ts`, `e2e/home-redesign.spec.ts`, `e2e/filters.spec.ts`, `e2e/design-quality.spec.ts`, `e2e/api.spec.ts`, axe y Lighthouse | ✅ Implementado 2026-12-27 |
 
 ## Seguridad transversal (2026-12-15)
 

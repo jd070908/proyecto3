@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
+import { AddToCartButton } from "@/components/cart/add-to-cart-button";
 import { ProductCard } from "@/components/catalog/product-card";
+import { HeroParallaxBackground } from "@/components/home/hero-parallax-background";
 import { HeroProductStage } from "@/components/home/hero-product-stage";
-import { HeroTopography } from "@/components/home/hero-topography";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -83,80 +84,9 @@ export default async function HomePage() {
           SESGO PERFUM — Perfumería árabe y de diseñador
         </h1>
 
-        <div
-          aria-hidden
-          data-testid="hero-backdrop"
-          className="absolute inset-0 bg-[linear-gradient(112deg,#080808_0%,#080808_50%,#171410_74%,#3a332a_100%)]"
-        />
-        <div
-          aria-hidden
-          className="hero-topography-mask pointer-events-none absolute inset-y-0 right-0 w-full opacity-70 lg:w-[72%]"
-        >
-          <HeroTopography className="hero-topography-animate h-full w-full" />
-        </div>
-        <div
-          aria-hidden
-          className="pointer-events-none absolute top-1/2 left-1/2 hidden -translate-x-1/2 -translate-y-1/2 opacity-[0.055] mix-blend-screen sm:block"
-        >
-          <Image
-            src="/img/brand/sesgo-logo.jpg"
-            alt=""
-            width={720}
-            height={720}
-            data-testid="hero-brand-watermark"
-            className="h-auto w-[min(60vw,38rem)] object-contain"
-          />
-        </div>
+        <HeroParallaxBackground />
 
         <HeroProductStage products={heroProducts} whatsappUrl={whatsappUrl} />
-      </section>
-
-      <section
-        aria-label="Buscar fragancias"
-        className="border-b border-line bg-ivory text-ink"
-      >
-        <Container className="py-5 sm:py-6">
-          <form
-            action="/catalogo"
-            method="get"
-            role="search"
-            aria-label="Buscar fragancias"
-            className="mx-auto flex max-w-3xl border border-ink/25 bg-ivory transition-colors focus-within:border-ink"
-          >
-            <label htmlFor="home-search" className="sr-only">
-              Buscar fragancias por nombre o marca
-            </label>
-            <input
-              id="home-search"
-              name="q"
-              type="search"
-              maxLength={80}
-              placeholder="Busca tu fragancia por nombre o marca..."
-              className="min-w-0 flex-1 bg-transparent px-4 py-4 text-sm text-ink outline-none placeholder:text-ink/55 sm:text-base"
-            />
-            <button
-              type="submit"
-              aria-label="Buscar"
-              className="inline-flex w-14 shrink-0 items-center justify-center bg-ink text-ivory transition-colors hover:bg-gold hover:text-ink focus-visible:outline-ink"
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="size-5">
-                <circle
-                  cx="10.5"
-                  cy="10.5"
-                  r="6.5"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                />
-                <path
-                  d="m15.5 15.5 4.5 4.5"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </button>
-          </form>
-        </Container>
       </section>
 
       <section aria-labelledby="recent-title" className="border-b border-line">
@@ -201,7 +131,17 @@ export default async function HomePage() {
               className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 xl:grid-cols-4"
             >
               {recentProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  action={
+                    <AddToCartButton
+                      productName={product.name}
+                      variantId={product.defaultVariantId}
+                      sizeMl={product.defaultVariantSizeMl}
+                    />
+                  }
+                />
               ))}
             </div>
           )}

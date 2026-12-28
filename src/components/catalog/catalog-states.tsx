@@ -40,7 +40,7 @@ export function CatalogLoadingState() {
         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }, (_, index) => (
             <div key={index} className="border border-line bg-surface">
-              <div className="aspect-[4/5] bg-ink-soft" />
+              <div className="aspect-square bg-ink-soft" />
               <div className="space-y-3 p-5">
                 <div className="h-3 w-20 bg-line" />
                 <div className="h-7 w-3/4 bg-line" />

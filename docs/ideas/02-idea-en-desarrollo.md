@@ -1083,6 +1083,67 @@
 
 ---
 
+### 2026-12-27 — Refinamientos de home, carrito y filtros
+
+**Hecho**
+
+- **Requisitos nuevos:** `docs/00-discovery/requisitos-home-refinamientos.md`
+  (`HR-01` a `HR-08`) y feature `docs/features/ui-home-refinements.md`.
+  Se marcaron como retirados `HM-08` y `HM-10` (modelos 3D).
+- **Sin 3D:** se eliminó `src/components/product/perfume-unfold.tsx`, su render
+  en la ficha, todo el CSS `.product-3d-*`/`.bottle-*` y el test de diseño
+  correspondiente.
+- **Buscador:** se quitó la sección de búsqueda inline de la home; queda el
+  buscador del tope (`HeaderSearch`) con su diálogo.
+- **Cuadrados:** hero y tarjetas de producto usan `aspect-square`; el skeleton
+  del catálogo se alineó.
+- **Fondo parallax único:** nuevo `HeroParallaxBackground` con degradado,
+  topografía, mesh y marca de agua en un solo contenedor; `background-attachment:
+  fixed` y variable `--hero-parallax` por scroll con rAF. Se eliminaron los
+  tintes por producto; `prefers-reduced-motion` desactiva el movimiento.
+- **Sidebar compacta y slider:** layout más estrecho y denso (Tipo/Género en dos
+  columnas). `GET /api/catalog/filters` añade `priceRange` calculado en DB; el
+  rango de precio ahora es un slider de presupuesto con riel de 6 px degradado
+  por `--p`, thumb blanco de 24 px con halo que crece al arrastrar y burbuja
+  `Intl.NumberFormat` que sigue al thumb y escala a 1.12.
+- **Carrito desde home:** `CatalogProductCard` expone la variante disponible más
+  económica; `AddToCartButton` transforma “Agregar” en selector `− 1 +` con
+  resorte de ancho 450 ms `cubic-bezier(.3,1.35,.5,1)`, salida con blur, números
+  300 ms arriba/abajo y región `aria-live="polite"` con el total. `ProductCard`
+  recibe la acción solo en la home.
+- **Presupuesto JS:** `Logo` y migas “Inicio” usan `prefetch={false}` para no
+  descargar el chunk de home en catálogo/ficha/FAQ.
+
+**Errores corregidos**
+
+- ERR-044: `setState` síncrono en efecto en `AddToCartButton`; animación movida
+  a handlers con timeout en ref.
+- ERR-045: burbuja del slider solapada con el riel; se envolvió el track en
+  `.budget-control`.
+- ERR-046: prefetch del logo descargaba el chunk de home en otras rutas y subía
+  `/catalogo` a 180.7 KB; `prefetch={false}` dejó el JS en 177.6 / 175.2 / 173.5
+  / 169.7 KB.
+- ERR-047: locator por rol perdía el botón al pasar a `aria-hidden` en la
+  animación; se usa locator estructural para medir estilos transitorios.
+
+**Verificación**
+
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm build`.
+- `pnpm test` (68), `pnpm test:integration` (52), `CI=1 pnpm test:e2e` (62),
+  `CI=1 pnpm test:a11y` (9), `pnpm test:design` (11),
+  `pnpm test:lighthouse` (4 URLs; JS 177.6 / 175.2 / 173.5 / 169.7 KB;
+  performance 97/99/100/100; LCP 2.66/2.18/1.44/0.91 s; CLS 0; accesibilidad
+  100 en las 4) y `pnpm audit --prod --audit-level=high` sin vulnerabilidades.
+- Capturas locales revisadas: home desktop/móvil, tarjeta con stepper, sidebar
+  normal y arrastrando el slider, ficha sin bloque 3D.
+
+**Pendientes**
+
+- UAT visual en dispositivo móvil real; Q-30/Nano Banana sigue diferida; resto
+  del plan (F4.1, Q-20/Q-22, Q-15/Q-16, Q-10, staging/ZAP/release).
+
+---
+
 ## Registro de cambios de alcance
 
 | Fecha | Cambio | Motivo | Impacto |
@@ -1094,6 +1155,7 @@
 | 2026-12-14 | Rate limit del carrito con Upstash REST opcional + fallback en memoria | Evitar dependencia nueva y no romper local/preview sin credenciales | En producción/staging se debe configurar Upstash |
 | 2026-12-15 | Rediseño de home/catálogo con logo centrado, hero topográfico, búsqueda, sidebar de filtros oculta por defecto, rango de precios, wishlist local, recién llegados y marcas | Instrucción explícita del desarrollador y referencia visual de inspiración | Wishlist sin cuentas ni backend; assets generados con Nano Banana 3 quedan pendientes por facturación (Q-30) |
 | 2026-12-24 | Correcciones visuales: hero de productos sin titular, Bodoni Moda + DM Sans, WhatsApp icono, logos oficiales de marca, logos SESGO, nav activa animada y despliegue 3D ilustrativo en ficha | Instrucción explícita del desarrollador | Sin cambio de alcance funcional; se añaden assets de logo de marca y sección informativa 3D |
+| 2026-12-27 | Retiro de modelos 3D, buscador inline de home, imágenes cuadradas, fondo parallax único, sidebar compacta con slider de presupuesto y agregar al carrito desde home | Instrucción explícita del desarrollador | Sin cambio de alcance funcional; se añade `priceRange` público al endpoint de filtros y se reduce el JS inicial |
 
 ## Enlaces
 

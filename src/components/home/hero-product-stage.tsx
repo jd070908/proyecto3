@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 
 import { ProductImage } from "@/components/catalog/product-image";
 import { ButtonLink } from "@/components/ui/button";
@@ -29,27 +29,6 @@ type HeroProductStageProps = {
   products: HeroProduct[];
   whatsappUrl: string | null;
 };
-
-const tones = [
-  {
-    x: "74%",
-    y: "38%",
-    glow: "rgba(198, 161, 91, 0.24)",
-    mist: "rgba(244, 239, 230, 0.10)",
-  },
-  {
-    x: "58%",
-    y: "42%",
-    glow: "rgba(226, 198, 143, 0.22)",
-    mist: "rgba(198, 161, 91, 0.09)",
-  },
-  {
-    x: "80%",
-    y: "34%",
-    glow: "rgba(165, 126, 68, 0.28)",
-    mist: "rgba(244, 239, 230, 0.08)",
-  },
-];
 
 function slideOffset(index: number, activeIndex: number, total: number): -1 | 0 | 1 {
   if (index === activeIndex) return 0;
@@ -118,27 +97,6 @@ export function HeroProductStage({ products, whatsappUrl }: HeroProductStageProp
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
     >
-      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-        {products.map((product, index) => {
-          const tone = tones[index % tones.length];
-          return (
-            <div
-              key={product.id}
-              className={cn(
-                "absolute inset-0 transition-opacity duration-1000 ease-out motion-reduce:transition-none",
-                index === safeIndex ? "opacity-100" : "opacity-0",
-              )}
-              style={
-                {
-                  background: `radial-gradient(ellipse at ${tone.x} ${tone.y}, ${tone.glow}, transparent 56%), radial-gradient(ellipse at 22% 78%, ${tone.mist}, transparent 46%)`,
-                } satisfies CSSProperties
-              }
-            />
-          );
-        })}
-        <div className="hero-mesh absolute inset-0" />
-      </div>
-
       <div className="relative mx-auto grid max-w-[92rem] items-center gap-8 px-5 py-12 sm:px-8 lg:min-h-[calc(100svh-8rem)] lg:grid-cols-12 lg:gap-6 lg:px-12 lg:py-14">
         <div className="order-2 lg:order-1 lg:col-span-5">
           <p className="eyebrow">Selección destacada</p>
@@ -238,17 +196,17 @@ export function HeroProductStage({ products, whatsappUrl }: HeroProductStageProp
         <div className="order-1 lg:order-2 lg:col-span-7">
           <div
             data-testid="hero-product-stage"
-            className="relative mx-auto aspect-[4/5] w-full max-w-[38rem]"
+            className="relative mx-auto aspect-square w-full max-w-[34rem]"
             style={{ perspective: "1200px" }}
           >
             {products.map((product, index) => {
               const offset = slideOffset(index, safeIndex, total);
               const active = offset === 0;
               const transform = active
-                ? "translateX(-50%) translate3d(0, 0, 0) rotateY(0deg) scale(1)"
+                ? "translate(-50%, -50%) translate3d(0, 0, 0) rotateY(0deg) scale(1)"
                 : offset === 1
-                  ? "translateX(-50%) translate3d(44%, 5%, -140px) rotateY(-15deg) scale(0.74)"
-                  : "translateX(-50%) translate3d(-44%, 5%, -140px) rotateY(15deg) scale(0.74)";
+                  ? "translate(-50%, -50%) translate3d(42%, 4%, -140px) rotateY(-15deg) scale(0.72)"
+                  : "translate(-50%, -50%) translate3d(-42%, 4%, -140px) rotateY(15deg) scale(0.72)";
 
               return (
                 <Link
@@ -258,7 +216,7 @@ export function HeroProductStage({ products, whatsappUrl }: HeroProductStageProp
                   aria-hidden={active ? undefined : true}
                   data-testid={`hero-slide-${index}`}
                   className={cn(
-                    "hero-slide absolute top-[4%] left-1/2 h-[90%] w-[68%] border bg-ink/95 p-2 transition-all duration-700 ease-out motion-reduce:transition-none sm:p-2.5",
+                    "hero-slide absolute top-1/2 left-1/2 aspect-square w-[66%] border bg-ink/95 p-2 transition-all duration-700 ease-out motion-reduce:transition-none sm:p-2.5",
                     active
                       ? "z-20 border-gold/60 opacity-100"
                       : "z-10 border-gold/20 opacity-45 hover:border-gold/40 hover:opacity-70",

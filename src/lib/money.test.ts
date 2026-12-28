@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatSizeMl, formatUsd } from "@/lib/money";
+import { formatBudgetUsd, formatSizeMl, formatUsd } from "@/lib/money";
 
 describe("formatUsd", () => {
   it("formatea centavos como USD", () => {
@@ -12,6 +12,19 @@ describe("formatUsd", () => {
   it("rechaza valores inválidos", () => {
     expect(() => formatUsd(-1)).toThrow(RangeError);
     expect(() => formatUsd(Number.NaN)).toThrow(RangeError);
+  });
+});
+
+describe("formatBudgetUsd", () => {
+  it("formatea el presupuesto con Intl.NumberFormat en dólares enteros", () => {
+    expect(formatBudgetUsd(7000)).toMatch(/70$/);
+    expect(formatBudgetUsd(7000)).not.toContain(",00");
+    expect(formatBudgetUsd(0)).toMatch(/0$/);
+  });
+
+  it("rechaza valores inválidos", () => {
+    expect(() => formatBudgetUsd(-1)).toThrow(RangeError);
+    expect(() => formatBudgetUsd(Number.NaN)).toThrow(RangeError);
   });
 });
 

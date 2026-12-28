@@ -430,8 +430,8 @@ Ramas remotas: `main`, `develop`, features y docs.
 - **Seguridad (2026-12-15):** auditoría en `docs/operaciones/seguridad.md` y
   ADR-0007; rate limit en health/cart/auth/intents/catalog-filters, cookies
   HttpOnly, módulos server-only, validación de URLs de imagen, headers extra y
-  tests de inyección SQL/secretos/cookies. Tests actuales: 66 unitarios, 52 de
-  integración, 61 e2e, 9 axe y 11 de diseño en producción (más Lighthouse).
+  tests de inyección SQL/secretos/cookies. Tests actuales: 68 unitarios, 52 de
+  integración, 62 e2e, 9 axe y 11 de diseño en producción (más Lighthouse).
 - **F7 parcial (2026-12-15):** `.lighthouserc.json`,
   `scripts/check-lighthouse-budgets.mjs`, script `test:lighthouse`, job
   `lighthouse`, `pnpm audit` en CI y Dependabot semanal; runbooks `deploy.md`,
@@ -487,6 +487,22 @@ Ramas remotas: `main`, `develop`, features y docs.
   2.63/2.43/1.58/0.91 s; CLS 0), audit. Pendiente: UAT visual en móvil real y
   resto del plan (RF-39/Q-04, F4.1, Q-20/Q-22, Q-15/Q-16, Q-10,
   staging/ZAP/release).
+- **UI (2026-12-27):** quinta iteración de refinamientos: **modelos 3D
+  retirados** (`PerfumeUnfold`, CSS y test eliminados; `HM-08`/`HM-10`
+  retirados), buscador inline de home eliminado (queda el del header), marcos de
+  hero y `ProductCard` cuadrados, `HeroParallaxBackground` único con topografía
+  (`background-attachment: fixed` + `--hero-parallax` por scroll), sidebar
+  compacta con slider de presupuesto (`--p`, thumb blanco 24 px con halo,
+  burbuja `Intl.NumberFormat`; rango desde `priceRange` de
+  `GET /api/catalog/filters`) y `AddToCartButton` en home con morph a selector
+  `− 1 +`, resorte 450 ms, números 300 ms y `aria-live` del total. Requisitos
+  `HR-01..HR-08` en `docs/00-discovery/requisitos-home-refinamientos.md` y
+  feature `docs/features/ui-home-refinements.md`. `Logo` y migas usan
+  `prefetch={false}` para no cargar el chunk de home en otras rutas. Gates
+  verdes: 68 unitarios, 52 integración, 62 e2e, 9 axe, 11 diseño, Lighthouse
+  4 URLs (JS 177.6 / 175.2 / 173.5 / 169.7 KB; performance 97/99/100/100; LCP
+  2.66/2.18/1.44/0.91 s; CLS 0), audit. Pendientes: UAT móvil real y resto del
+  plan (F4.1, Q-20/Q-22, Q-15/Q-16, Q-10, staging/ZAP/release); Q-30 diferida.
 - **Q-12/Q-17 (2026-12-15):** filtros de género/disponibilidad y `order_intents`
   sin datos personales implementados con migración 0002; la pasada visual de UI
   ya fue iniciada con Stitch y queda pendiente de assets Nano Banana 3 (Q-30).

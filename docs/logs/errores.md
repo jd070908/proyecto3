@@ -703,6 +703,83 @@
   defer>` nativo cubre el caso; medir Lighthouse después de cada isla cliente
   nueva en lugar de aplicar lazy loading masivo sin medir.
 
+### ERR-044 — `AddToCartButton` con `setState` síncrono en efecto (lint de React)
+- **Fecha:** 2026-12-27
+- **Fase:** UI/UX — carrito desde home
+- **Estado:** corregido
+- **Patrón:** el número animado del stepper se disparaba con un `useEffect` que
+  observaba `quantity` y llamaba `setAnimation(null)` sincrónicamente cuando
+  volvía a 0.
+- **Síntoma:** `pnpm lint` falló con `react-hooks/set-state-in-effect` (“Calling
+  setState synchronously within an effect can trigger cascading renders”).
+- **Causa raíz:** la animación se modeló como sincronización de estado derivado
+  dentro de un efecto en lugar de como evento de las acciones del usuario.
+- **Fix:** la animación se inicia en `handleAdd`/`handleIncrement`/
+  `handleDecrement` con un helper que guarda el timeout en un ref y se limpia
+  en el cleanup de un efecto vacío; al volver a 0 se limpia el timeout y la
+  animación en el propio handler. `pnpm lint` y los tests de diseño/e2e pasan.
+- **Prevención:** para animaciones disparadas por interacción, actualizar el
+  estado en el handler y usar el efecto solo para limpiar recursos externos;
+  no derivar animaciones transitorias con `setState` síncrono en efectos.
+
+### ERR-045 — Burbuja del slider se superponía al riel por posición absoluta
+- **Fecha:** 2026-12-27
+- **Fase:** UI/UX — slider de presupuesto
+- **Estado:** corregido
+- **Patrón:** `.budget-bubble` se posicionaba con `bottom` respecto a
+  `.budget-slider`, que también incluía los labels de mínimo/máximo debajo del
+  `input[type=range]`; el bottom calculado caía dentro del riel.
+- **Síntoma:** `e2e/design-quality.spec.ts` falló: `bubbleBox.y + height`
+  (558.6) superaba `sliderBox.y + 2` (539.8), es decir, la burbuja se dibujaba
+  solapada sobre el track.
+- **Causa raíz:** el contenedor de referencia incluía nodos adicionales debajo
+  del input; la posición absoluta no se calculaba respecto al track.
+- **Fix:** se añadió `.budget-control` alrededor de burbuja + input con
+  `padding-top: 1.9rem`; la burbuja se ancla a ese contenedor con
+  `bottom: 1.65rem` y los labels quedan fuera. El test verifica que la burbuja
+  termina por encima del input y que el halo/burbuja crecen al arrastrar.
+- **Prevención:** para controles con labels/leyendas debajo, envolver el track en
+  un contenedor propio antes de posicionar tooltips/burbujas; testear geometría
+  con `boundingBox` en el test de diseño.
+
+### ERR-046 — Prefetch del logo descargaba el chunk de home en catálogo e inflaba el JS
+- **Fecha:** 2026-12-27
+- **Fase:** UI/UX — presupuesto JS
+- **Estado:** corregido
+- **Patrón:** el `Logo` del header/footer y la miga “Inicio” son `<Link>` a `/`;
+  Next prefetcheaba la home y sus islas cliente (`HeroParallaxBackground`,
+  `HeroProductStage`, `AddToCartButton`, `WishlistToggle`) en todas las rutas.
+- **Síntoma:** `pnpm test:lighthouse` falló en `/catalogo` con 180.7 KB > 180 KB
+  (el chunk `3x9nhqailwwmq.js` de 5.5 KB se descargaba también en ficha y FAQ).
+- **Causa raíz:** el prefetch automático de enlaces a `/` descargaba el chunk de
+  la home aunque el usuario estuviera en catálogo/ficha/FAQ; el presupuesto de
+  180 KB mide todo el JS transferido en la carga inicial.
+- **Fix:** `Logo` y la miga “Inicio” usan `prefetch={false}`. El JS pasó a
+  177.6 / 175.2 / 173.5 / 169.7 KB y `pnpm test:lighthouse` pasa.
+- **Prevención:** en rutas que comparten header/footer, evitar prefetch de la
+  home si su bundle de islas cliente es grande; medir Lighthouse tras añadir
+  islas a la home porque el coste se traslada a las rutas que enlazan a ella.
+
+### ERR-047 — Locator por rol perdía el botón Agregar al pasar a `aria-hidden`
+- **Fecha:** 2026-12-27
+- **Fase:** UI/UX — test de diseño
+- **Estado:** corregido
+- **Patrón:** el test guardaba `getByRole("button", { name: /al carrito$/ })` y
+  tras el clic el botón pasa a modo stepper con `aria-hidden="true"` y
+  `disabled`, por lo que el locator por rol dejaba de resolverlo al medir la
+  opacidad/desenfoque.
+- **Síntoma:** `e2e/design-quality.spec.ts` agotó el timeout esperando la
+  opacidad `0` del trigger.
+- **Causa raíz:** el locator semántico se reevalúa en cada llamada y el elemento
+  sale del árbol accesible durante la animación; el estilo visual sigue
+  existiendo en el DOM.
+- **Fix:** el test localiza el nodo visual con `.add-to-cart-trigger` para las
+  comprobaciones de transición/blur y mantiene las búsquedas por rol para las
+  acciones accesibles antes del cambio de modo.
+- **Prevención:** para estados transitorios que ocultan elementos del árbol
+  accesible, usar locators estructurales en aserciones de estilo y reservar los
+  locators por rol para el estado accesible esperado.
+
 ## Checklist antes de cada commit
 
 - [ ] No hay secretos ni `.env` en el diff.

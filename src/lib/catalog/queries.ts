@@ -14,6 +14,7 @@ import type {
   BrandCatalogSummary,
   CatalogFilterOption,
   CatalogPage,
+  CatalogPriceRange,
   CatalogProductCard,
   CatalogProductDetail,
 } from "./types";
@@ -55,7 +56,9 @@ async function loadCatalogCards(
   const [variantRows, imageRows] = await Promise.all([
     database
       .select({
+        id: productVariants.id,
         productId: productVariants.productId,
+        sizeMl: productVariants.sizeMl,
         priceCents: productVariants.priceCents,
         stock: productVariants.stock,
       })
@@ -80,10 +83,18 @@ async function loadCatalogCards(
       .orderBy(asc(productImages.position)),
   ]);
 
-  const variantsByProduct = new Map<string, { priceCents: number; stock: number }[]>();
+  const variantsByProduct = new Map<
+    string,
+    { id: string; sizeMl: number; priceCents: number; stock: number }[]
+  >();
   for (const variant of variantRows) {
     const list = variantsByProduct.get(variant.productId) ?? [];
-    list.push({ priceCents: variant.priceCents, stock: variant.stock });
+    list.push({
+      id: variant.id,
+      sizeMl: variant.sizeMl,
+      priceCents: variant.priceCents,
+      stock: variant.stock,
+    });
     variantsByProduct.set(variant.productId, list);
   }
 
@@ -99,12 +110,22 @@ async function loadCatalogCards(
     const variants = variantsByProduct.get(row.id) ?? [];
     const prices = variants.map((variant) => variant.priceCents);
     const image = primaryImageByProduct.get(row.id);
+    const defaultVariant = variants
+      .filter((variant) => variant.stock > 0)
+      .sort(
+        (left, right) =>
+          left.priceCents - right.priceCents ||
+          left.sizeMl - right.sizeMl ||
+          left.id.localeCompare(right.id),
+      )[0];
 
     return {
       ...row,
       priceFromCents: prices.length > 0 ? Math.min(...prices) : null,
       variantCount: variants.length,
       inStock: variants.some((variant) => variant.stock > 0),
+      defaultVariantId: defaultVariant?.id ?? null,
+      defaultVariantSizeMl: defaultVariant?.sizeMl ?? null,
       primaryImage: image ?? {
         url: PLACEHOLDER_IMAGE,
         alt: `Imagen de referencia de ${row.name}`,
@@ -343,8 +364,9 @@ export async function isPublishedProductSlug(
 export async function listCatalogFilterOptions(database: Database): Promise<{
   brands: CatalogFilterOption[];
   families: CatalogFilterOption[];
+  priceRange: CatalogPriceRange;
 }> {
-  const [brandOptions, familyOptions] = await Promise.all([
+  const [brandOptions, familyOptions, [priceRow]] = await Promise.all([
     database
       .select({ name: brands.name, slug: brands.slug })
       .from(brands)
@@ -366,9 +388,30 @@ export async function listCatalogFilterOptions(database: Database): Promise<{
       )
       .groupBy(olfactoryFamilies.id)
       .orderBy(asc(olfactoryFamilies.name)),
+    database
+      .select({
+        minCents: sql<number | null>`min(${productVariants.priceCents})::int`,
+        maxCents: sql<number | null>`max(${productVariants.priceCents})::int`,
+      })
+      .from(productVariants)
+      .innerJoin(products, eq(productVariants.productId, products.id))
+      .where(
+        and(
+          eq(products.status, "published"),
+          eq(productVariants.isActive, true),
+          gt(productVariants.priceCents, 0),
+        ),
+      ),
   ]);
 
-  return { brands: brandOptions, families: familyOptions };
+  return {
+    brands: brandOptions,
+    families: familyOptions,
+    priceRange: {
+      minCents: priceRow?.minCents ?? null,
+      maxCents: priceRow?.maxCents ?? null,
+    },
+  };
 }
 
 export async function listBrandCatalogSummaries(
