@@ -452,7 +452,7 @@ Ramas remotas: `main`, `develop`, features y docs.
 - **Seguridad (2026-12-15):** auditoría en `docs/operaciones/seguridad.md` y
   ADR-0007; rate limit en health/cart/auth/intents/catalog-filters, cookies
   HttpOnly, módulos server-only, validación de URLs de imagen, headers extra y
-  tests de inyección SQL/secretos/cookies. Tests actuales: 86 unitarios, 54 de
+  tests de inyección SQL/secretos/cookies. Tests actuales: 89 unitarios, 56 de
   integración, 68 e2e, 10 axe y 11 de diseño en producción (más Lighthouse).
 - **F7 parcial (2026-12-15):** `.lighthouserc.json`,
   `scripts/check-lighthouse-budgets.mjs`, script `test:lighthouse`, job
@@ -547,5 +547,13 @@ Ramas remotas: `main`, `develop`, features y docs.
   sitemap. Requisitos `DM-01..DM-06` y feature
   `docs/features/directorio-marcas.md`; sin JS cliente nuevo ni assets
   nuevos (Stitch/Nano Banana no requeridos; Q-30 diferida).
+- **Persistencia y transferencia a Neon (2026-12-28):** `pnpm db:export-catalog`
+  y `pnpm db:import-catalog` (`src/lib/catalog/transfer.ts` + scripts) exportan
+  e importan catálogo/imágenes/FAQs con validación Zod y transacción; el respaldo
+  actual está en `backups/` (ignorado por Git) y la conexión real a Neon/Vercel
+  queda pendiente de `PRODUCTION_DATABASE_URL`/credenciales del desarrollador
+  (procedimiento en `docs/operaciones/base-datos.md` y feature
+  `docs/features/persistencia-catalogo-neon.md`). No commitear `backups/` ni
+  `.env.production.local`.
 - **Preguntas abiertas:** ver `docs/00-discovery/preguntas-abiertas.md`.
 - **Regla de oro:** si no está documentado ni confirmado, no se asume.

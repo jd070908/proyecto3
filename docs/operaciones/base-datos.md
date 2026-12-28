@@ -86,6 +86,65 @@ Reglas:
 - No editar una migración ya aplicada en remoto; si hace falta corregir,
   agregar una nueva migración.
 
+## Transferencia del catálogo local a producción (Neon)
+
+La base local (`127.0.0.1/sesgo_perfum_dev`) no existe en Vercel: para que el
+despliegue no pierda datos, la app debe conectarse a un Postgres persistente
+(Neon) mediante `DATABASE_URL` en Production y el catálogo actual debe migrarse
+una vez. El procedimiento es:
+
+1. **Crear el proyecto/rama de producción en Neon** y copiar su connection
+   string (`postgresql://...neon.tech/...?sslmode=require`).
+2. **Guardar el destino fuera de Git:** crear `.env.production.local` (ignorado
+   por `.gitignore`) con:
+
+   ```dotenv
+   PRODUCTION_DATABASE_URL="postgresql://...neon.tech/...?...sslmode=require"
+   ```
+
+   No commitear este archivo; el script de importación no imprime la contraseña.
+3. **Aplicar migraciones a Neon** antes del primer build/despliegue y nunca con
+   `db:push`:
+
+   ```powershell
+   $env:DATABASE_URL = "<connection-string-de-neon>"
+   pnpm db:migrate
+   ```
+
+   En bash: `DATABASE_URL="<connection-string>" pnpm db:migrate`.
+4. **Exportar el catálogo local** a un JSON versionado en `backups/` (ignorado
+   por Git):
+
+   ```bash
+   pnpm db:export-catalog
+   pnpm db:export-catalog -- --output backups/catalogo-local.json
+   ```
+
+   Incluye marcas, familias, productos, variantes, imágenes (bytes subidos en
+   base64), logos de marca y FAQs. **No** incluye `user`, `account`, `session`,
+   `verification`, `audit_log` ni `order_intents`. El archivo contiene datos del
+   negocio: tratarlo como confidencial y no commitearlo.
+5. **Previsualizar e importar** en Neon (el script valida el JSON con Zod,
+   verifica consistencia de referencias/conteos y corre en una transacción):
+
+   ```bash
+   pnpm db:import-catalog -- --input backups/catalogo-local.json --dry-run
+   pnpm db:import-catalog -- --input backups/catalogo-local.json --replace
+   ```
+
+   `--replace` es obligatorio si el destino ya tiene catálogo/FAQs y solo
+   reemplaza las tablas de catálogo/FAQs; no toca usuarios, sesiones, auditoría
+   ni intents. `--allow-local-target` existe únicamente para pruebas locales
+   controladas (`sesgo_perfum_test`).
+6. **Crear el owner de producción** con `pnpm db:seed` cargando
+   `DATABASE_URL`, `SEED_ADMIN_EMAIL` y `SEED_ADMIN_PASSWORD` desde el entorno
+   seguro (no desde Git). El seed es idempotente y no pisa los productos/FAQ ya
+   importados; usar una contraseña distinta a la local.
+7. **Configurar `DATABASE_URL` de Neon en Vercel** (Production y, si aplica,
+   Preview/Staging con su propia rama) y ejecutar los smoke tests de
+   [deploy.md](deploy.md). Los datos quedan en Neon, no en el filesystem del
+   deploy.
+
 ## Autenticación
 
 - Better Auth con email + contraseña; registro público deshabilitado

@@ -11,6 +11,7 @@
 | --- | --- | --- |
 | PostgreSQL (catálogo, FAQ, usuarios admin, sesiones, auditoría) | Neon | PITR + backup lógico |
 | Imágenes locales demo | Repositorio (`public/img/`) | Git + deploy |
+| Imágenes reales y logos subidos | Postgres `bytea` (incluidos en `pnpm db:export-catalog`) | Respaldo JSON local en `backups/` (ignorado por Git) + backup de Neon |
 | Imágenes reales F4.1 | UploadThing | A confirmar con el proveedor |
 | Secretos | Vercel/proveedores | No se respaldan en el repo; ver [runbook-secretos](runbook-secretos.md) |
 
@@ -28,6 +29,17 @@
    - ejecutar smoke tests y confirmar `/api/health`.
 4. Si la restauración tarda, mantener la app en modo lectura/rollback según
    [deploy](deploy.md).
+
+### Respaldo portátil del catálogo (local → Neon)
+
+`pnpm db:export-catalog` genera `backups/catalogo-local-<timestamp>.json` con
+marcas, familias, productos, variantes, imágenes subidas (base64), logos y FAQs,
+sin usuarios, contraseñas, sesiones ni auditoría. El directorio `backups/` está
+ignorado por Git. Ese archivo permite reimportar el catálogo con
+`pnpm db:import-catalog` (ver
+[base-datos.md](base-datos.md#transferencia-del-catálogo-local-a-producción-neon))
+o conservarlo como respaldo previo al primer despliegue. No debe subirse al
+repo ni compartirse por canales inseguros.
 
 ## 3. Backup lógico semanal
 
