@@ -26,8 +26,15 @@
 
 ## 2. Funciones pendientes y plan
 
-### 2.1 F4.1 — Subida real de imágenes (UploadThing)
+### 2.1 F4.1 — Subida real de imágenes (implementada 2026-12-27)
 
+- **Estado:** **implementado 2026-12-27** con subida directa de JPG en el admin,
+  validación real, compresión con `sharp@0.35.6` y almacenamiento en Postgres
+  (`product_images.data bytea` + `/api/media/[id]`), sin depender de
+  `UPLOADTHING_TOKEN`; ver
+  [f4-1-subida-imagenes-jpg.md](../features/f4-1-subida-imagenes-jpg.md) y
+  [ADR-0008](../adr/0008-upload-jpg-postgres.md). UploadThing/CDN queda como
+  evolución opcional si se aporta token. El plan original se conserva abajo.
 - **Requisito:** RF-26, RF-27; activos en `docs/00-discovery/activos-imagenes.md`.
 - **Prioridad:** Must, bloqueada por `UPLOADTHING_TOKEN`, fotos reales y
   configuración de hosts.
@@ -238,9 +245,11 @@
 - **Q-30 (nueva):** Nano Banana 3 es solo paid tier; la API key actual responde
   429 con cuota free tier 0. Queda pendiente habilitar facturación o diferir
   assets generados.
-- **F4.1:** confirmar si se permite agregar `sharp` para re-encode o si se
-  resuelve con transformación del proveedor; confirmar `UPLOADTHING_TOKEN` y
-  fotos reales.
+- **F4.1 (resuelta 2026-12-27):** se autorizó y agregó `sharp@0.35.6` para
+  re-encode/compresión; la subida JPG quedó implementada con almacenamiento en
+  Postgres (`bytea`) y servido por `/api/media/[id]` (ADR-0008).
+  `UPLOADTHING_TOKEN` y fotos reales del negocio quedan como evolución
+  opcional/CDN, no como bloqueo de la función.
 - **Q-17/Q-12/RF-39:** confirmar alcance/prioridad antes de implementar; el
   plan no crea tablas ni endpoints por suposición.
 

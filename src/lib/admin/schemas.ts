@@ -202,6 +202,11 @@ export const imageSchema = z.object({
   isPrimary: z.boolean(),
 });
 
+export const imageUploadMetaSchema = imageSchema.pick({
+  alt: true,
+  isPrimary: true,
+});
+
 export type BrandInput = z.infer<typeof brandSchema>;
 export type FamilyInput = z.infer<typeof familySchema>;
 export type FaqInput = z.infer<typeof faqSchema>;

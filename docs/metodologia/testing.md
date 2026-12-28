@@ -33,7 +33,7 @@
 | CRUD perfumes | `schemas.test.ts` | `admin.integration.test.ts` | `e2e/admin-crud.spec.ts` | axe panel | — |
 | Marcas/familias | `schemas.test.ts` | FK restrict + unicidad | `e2e/admin-crud.spec.ts` | axe panel | — |
 | FAQ | `schemas.test.ts` | CRUD + auditoría + `faq.integration.test.ts` | `e2e/admin-crud.spec.ts`, `e2e/faq.spec.ts` | axe panel/FAQ | — |
-| Imágenes | `schemas.test.ts` | orden/principal/borrado (metadatos) | `e2e/admin-crud.spec.ts` | — | subida real F4.1 |
+| Imágenes | `schemas.test.ts`, `image-upload.test.ts` (validación/compresión JPG) | orden/principal/borrado + `bytea`/auditoría `image.upload` (`admin.integration.test.ts`) | `e2e/admin-crud.spec.ts` (subida JPG, compresión, URL manual y archivo falso) | axe panel | `/api/media/[id]` JPEG 1600×2000 y caché inmutable |
 | Publicar/archivar | `schemas.test.ts` | invariantes + `updateTag` vía acción | `e2e/admin-crud.spec.ts`, `e2e/seo.spec.ts` | — | — |
 | 404 de producto | — | — | `e2e/product.spec.ts` (status HTTP real) | — | — |
 | Carrito | `storage.test.ts` | `validate.integration.test.ts` | `e2e/cart.spec.ts` | axe drawer | — |
@@ -104,7 +104,9 @@ Se usa **Testing Library** con consultas por rol/texto, no por clases CSS.
 - Bloqueo optimista: versiones viejas → conflicto.
 - Borrado de marca/familia con productos → restringido.
 - Imágenes: única principal, orden transaccional, borrado de última imagen en
-  publicado vs borrador.
+  publicado vs borrador; subida JPG guardada en `product_images.data` (`bytea`)
+  con URL `/api/media/[id]`, `mime_type`, `storage_key` y auditoría
+  `image.upload` sin binario.
 - Catálogo público: solo publicados, filtros AND, búsqueda sin acentos/por
   marca, paginación 12 en 12 sin duplicados, recientes por `publishedAt` DESC,
   rango de precios inclusivo sobre variantes activas, conteo de disponibles por
@@ -156,8 +158,9 @@ Configuración:
   servidor; Playwright inicia el webServer con `NEXT_PUBLIC_WHATSAPP_PHONE` de
   prueba (`584249732967`) y producción usa el número real. Si se corre contra un
   server ya levantado, el enlace depende de su entorno.
-- Sin llamadas reales a UploadThing en CI: F4 usa placeholders/metadatos; F4.1
-  definirá adapter fake o storage local si aplica.
+- Sin llamadas reales a UploadThing en CI: F4 usa placeholders/metadatos; la
+  subida F4.1 (2026-12-27) se prueba con JPG generado por sharp y almacenado en
+  Postgres (`bytea`), servido por `/api/media/[id]`, sin servicios externos.
 - Capturas y video solo en fallos; Chromium obligatorio (Firefox/WebKit smoke
   pendiente para F7).
 
@@ -198,7 +201,11 @@ Flujos cubiertos hoy:
     por Escape con retorno de foco, `prefers-reduced-motion`,
     metadata/footer/JSON-LD, páginas interiores en 390 px
     (FAQ/contacto/legal/login) y dashboard admin (módulos rectos, sin sombras).
-15. Pendientes F6/F7: analytics configurada, CSP completa, ZAP y UAT/staging.
+16. Subida JPG en admin: login, producto de prueba, formulario “Subir foto JPG”,
+    compresión 2400×3000 → 1600×2000, tarjeta con miniatura/JPG subido/principal,
+    `GET /api/media/[id]` con `Content-Type: image/jpeg` y caché inmutable,
+    render público con `next/image` y rechazo de archivo con MIME falso.
+17. Pendientes F6/F7: analytics configurada, CSP completa, ZAP y UAT/staging.
 
 ### 6.1 Pipeline de calidad de diseño (2026-12-15)
 

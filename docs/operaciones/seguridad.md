@@ -115,6 +115,7 @@ adicionales contra clickjacking, sniffing y fugas entre orígenes.
 | XSS en UI React | Sin `dangerouslySetInnerHTML` salvo JSON-LD serializado; textos escapados por React. |
 | Inyección HTML en 404 del proxy | El HTML de 404 es estático y no refleja el slug; test e2e con `<script>`. |
 | URL de imagen maliciosa | `imageSchema` y `logoUrl` rechazan `javascript:`, `http://`, `//host`, barras invertidas, controles y credenciales embebidas; solo `/ruta` o `https://` sin usuario/contraseña. |
+| Subida de imágenes admin | Solo admin activo; rate limit 20/min por actor+IP; límite 5 MB y body de Server Action 6 MB; se valida MIME JPG, firma mágica `ff d8 ff` y decodificación real con sharp; se rechazan SVG/PNG/WebP/MIME falso/corruptos; re-encode elimina EXIF y guarda bytes en Postgres; `/api/media/[id]` sirve con `nosniff` y caché inmutable (ADR-0008). |
 | Content-Type / tamaño de body | `cart/validate` exige media type exacto `application/json`, límite 10 KB por `Content-Length` y bytes UTF-8 reales; responde 413/415. |
 | CSRF / redirecciones abiertas | Better Auth mantiene validación de Origin y `trustedOrigins`; no hay parámetros de redirección libres en la app. |
 | Clickjacking / sniffing / fuga entre orígenes | `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `nosniff`, `Referrer-Policy`, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, `X-DNS-Prefetch-Control: off`, `X-Permitted-Cross-Domain-Policies: none`; CSP incluye `base-uri`, `form-action` y `object-src` además de `frame-ancestors`. |

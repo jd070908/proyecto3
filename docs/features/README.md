@@ -17,6 +17,7 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | UI — Páginas interiores y panel admin | [ui-pages-polish.md](ui-pages-polish.md) | Implementado (2026-12-15); requisitos en [requisitos-paginas-interiores.md](../00-discovery/requisitos-paginas-interiores.md) |
 | UI — Hero de productos, tipografía, marcas y despliegue 3D | [ui-hero-3d-brand.md](ui-hero-3d-brand.md) | Implementado (2026-12-24); modelos 3D retirados el 2026-12-27 |
 | UI — Refinamientos de home, carrito y filtros | [ui-home-refinements.md](ui-home-refinements.md) | Implementado (2026-12-27); requisitos en [requisitos-home-refinamientos.md](../00-discovery/requisitos-home-refinamientos.md) |
+| F4.1 — Subida directa de fotos JPG en admin | [f4-1-subida-imagenes-jpg.md](f4-1-subida-imagenes-jpg.md) | Implementado (2026-12-27); requisitos en [requisitos-subida-imagenes-jpg.md](../00-discovery/requisitos-subida-imagenes-jpg.md); ADR-0008 |
 
 ## Trazabilidad de requisitos
 
@@ -47,7 +48,7 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | RF-23 | Schemas Zod y errores por campo | `schemas.test.ts`, `admin.integration.test.ts` | ✅ |
 | RF-24 | CRUD de marcas | `admin.integration.test.ts`, `e2e/admin-crud.spec.ts` | ✅ |
 | RF-25 | CRUD de familias | `admin.integration.test.ts`, `e2e/admin-crud.spec.ts` | ✅ |
-| RF-26 | Subida real de imágenes | — | ⚪ F4.1 (UploadThing) |
+| RF-26 | Subida real de imágenes JPG en admin con compresión | `image-upload.test.ts`, `admin.integration.test.ts`, `e2e/admin-crud.spec.ts` | ✅ Implementado 2026-12-27 (Postgres bytea + sharp; ver ADR-0008) |
 | RF-27 | Variantes e imágenes: orden y principal | `admin.integration.test.ts`, `e2e/admin-crud.spec.ts` | ✅ (metadatos) |
 | RF-28 | Publicar/despublicar/archivar + invalidación | `admin.integration.test.ts`, `e2e/admin-crud.spec.ts`, `e2e/seo.spec.ts` | ✅ |
 | RF-29 | CRUD de FAQ en admin + FAQ pública | `admin.integration.test.ts`, `e2e/admin-crud.spec.ts`, `e2e/faq.spec.ts` | ✅ |
@@ -88,7 +89,7 @@ Auditoría y controles verificados en `docs/operaciones/seguridad.md` y
 | F0–F2 | ✅ Completadas | Descubrimiento, fundaciones, datos/auth |
 | F3 | ✅ Completada | CRUD admin, auditoría y tests |
 | F4 | ✅ Completada | Catálogo público, filtros, búsqueda, ficha, SEO y 404 |
-| F4.1 | ⚪ Pendiente | Subida real de imágenes y configuración de UploadThing/hosts |
+| F4.1 | ✅ Implementado (2026-12-27) | Subida directa de fotos JPG en el admin, validación real y compresión con sharp; bytes en Postgres (`bytea`) y servido por `/api/media/[id]` (ADR-0008). UploadThing/CDN queda como evolución opcional si se aporta token |
 | F5 | ✅ Completada | Carrito, validación server-side, WhatsApp, `/api/health` y rate limit multi-entorno |
 | F6 | ✅ Funcional | Legales informativos, FAQ pública + JSON-LD, contacto con número demo, pagos (Pago Móvil, Binance y Divisa), headers/HSTS y Umami condicional; restan configuraciones no bloqueantes (Q-15/Q-16/Q-20/Q-22, Umami/Sentry y CSP con nonce) |
 | F7 | 🟡 Parcial | Lighthouse CI + presupuesto JS + `pnpm audit` en CI y runbooks de deploy/backups/incidentes/monitoreo; faltan staging, ZAP, UAT, credenciales/dominio (Q-10), CSP con nonce, Sentry, Upstash productivo y release |

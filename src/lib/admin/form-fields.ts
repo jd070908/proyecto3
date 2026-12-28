@@ -317,7 +317,9 @@ export function variantFields(variant?: ProductVariant): FieldDef[] {
   ];
 }
 
-export function imageFields(image?: ProductImage): FieldDef[] {
+export function imageFields(
+  image?: Pick<ProductImage, "id" | "url" | "alt" | "isPrimary">,
+): FieldDef[] {
   return [
     {
       name: "url",
@@ -326,7 +328,7 @@ export function imageFields(image?: ProductImage): FieldDef[] {
       defaultValue: image?.url ?? "/img/products/placeholder.jpg",
       required: true,
       span: 2,
-      hint: "Ruta interna o URL https://. La subida real llega en F4.",
+      hint: "Ruta interna o URL https:// (opción avanzada).",
     },
     {
       name: "alt",

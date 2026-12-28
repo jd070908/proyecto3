@@ -441,6 +441,26 @@ export async function listBrandCatalogSummaries(
     .orderBy(desc(availableCountSql), asc(brands.name));
 }
 
+export async function getUploadedImageById(
+  database: Database,
+  imageId: string,
+): Promise<{ data: Buffer; mimeType: string | null } | null> {
+  const [image] = await database
+    .select({
+      data: productImages.data,
+      mimeType: productImages.mimeType,
+    })
+    .from(productImages)
+    .where(eq(productImages.id, imageId))
+    .limit(1);
+
+  if (!image?.data) {
+    return null;
+  }
+
+  return { data: image.data, mimeType: image.mimeType };
+}
+
 export async function listPublishedProductSlugs(database: Database): Promise<string[]> {
   const rows = await database
     .select({ slug: products.slug })

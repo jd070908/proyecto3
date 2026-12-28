@@ -1,6 +1,8 @@
 import { sql } from "drizzle-orm";
 import {
   boolean,
+  check,
+  customType,
   index,
   integer,
   pgTable,
@@ -11,6 +13,12 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { products } from "./products";
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType() {
+    return "bytea";
+  },
+});
 
 export const productImages = pgTable(
   "product_images",
@@ -24,6 +32,8 @@ export const productImages = pgTable(
     alt: text("alt").notNull(),
     position: integer("position").notNull().default(0),
     isPrimary: boolean("is_primary").notNull().default(false),
+    mimeType: text("mime_type"),
+    data: bytea("data"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
@@ -33,6 +43,14 @@ export const productImages = pgTable(
       .on(table.productId)
       .where(sql`${table.isPrimary} = true`),
     index("images_product_position_idx").on(table.productId, table.position),
+    check(
+      "product_images_mime_type_check",
+      sql`${table.mimeType} is null or ${table.mimeType} = 'image/jpeg'`,
+    ),
+    check(
+      "product_images_upload_data_check",
+      sql`(${table.data} is null) = (${table.mimeType} is null)`,
+    ),
   ],
 );
 

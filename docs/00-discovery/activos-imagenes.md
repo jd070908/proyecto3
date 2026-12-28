@@ -37,8 +37,13 @@ public/img/
     └── <tipo>-<slug>.jpg
 ```
 
-En producción, las fotos que sube el admin **no** van al repo: se guardan en
-UploadThing (o R2) y la base solo conserva `storage_key` + `url` + `alt`.
+En producción, las fotos que sube el admin **no** van al repo. Desde 2026-12-27
+la subida directa de JPG en el admin guarda el JPEG optimizado en
+`product_images.data` (`bytea`) con `mime_type='image/jpeg'`, `storage_key`
+lógico `products/<slug>/<uuid>.jpg` y `url=/api/media/<uuid>`; ver
+[ADR-0008](../adr/0008-upload-jpg-postgres.md) y
+[f4-1-subida-imagenes-jpg.md](../features/f4-1-subida-imagenes-jpg.md).
+UploadThing/R2 queda como CDN externo opcional si se aporta token.
 
 **Logos de marca (2026-12-24):** `public/img/brands/{afnan,armaf,lattafa}.webp`
 provienen de las tiendas oficiales de cada marca, se normalizaron a WebP
@@ -97,7 +102,7 @@ Mientras no haya fotos reales:
 | F1 | Logo procesado (`public/img/brand/sesgo-logo.jpg`), favicon, OG default, hero placeholder |
 | F3 | Placeholder de producto (`public/img/products/placeholder.jpg`), validación de `alt` y metadatos de imagen |
 | F4 | Render de imágenes en catálogo y ficha con `next/image`; URLs externas `unoptimized` hasta F4.1 |
-| F4.1 | Subida real a UploadThing, hosts permitidos en `next.config.ts` y fotos reales aportadas por el cliente |
+| F4.1 | Subida directa de JPG en el admin con validación, re-encode/compresión `sharp` y almacenamiento Postgres + `/api/media/[id]` (2026-12-27); UploadThing/CDN opcional pendiente de token |
 | F5 | Íconos de carrito/WhatsApp (SVG propios) |
 | F6 | Texturas/ilustraciones legales y FAQ (opcionales) |
 | F7 | OG por producto, auditoría de peso y LCP |
@@ -113,7 +118,10 @@ Mientras no haya fotos reales:
 ## 8. Reglas técnicas
 
 - `next/image` obligatorio en producto salvo URLs externas sin configurar, que
-  se sirven con `unoptimized` hasta F4.1.
+  se sirven con `unoptimized` hasta configurar hosts/CDN.
+- Subida directa JPG en admin (2026-12-27): acepta JPEG hasta 5 MB, valida
+  firma mágica/decodificación real, elimina EXIF, redimensiona a 1600×2000 y
+  comprime con `sharp`; guarda bytes en Postgres y sirve por `/api/media/[id]`.
 - `sizes` correcto según grilla para evitar descargas gigantes en móvil.
 - `preload` solo en la imagen LCP de la ficha (el antiguo `priority` está
   deprecado en Next 16).

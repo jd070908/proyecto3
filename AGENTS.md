@@ -55,19 +55,19 @@ pedir una decisión. Nunca “arreglar” una regla en silencio.
 
 ### Stack aprobado
 
-| Capa          | Tecnología                                                |
-| ------------- | --------------------------------------------------------- |
-| Framework     | Next.js 16.5.1 (App Router, Turbopack, `cacheComponents`) |
-| UI            | React 19.3.1, TypeScript, Tailwind CSS 4                  |
-| Base de datos | PostgreSQL 16 (local) / Neon (producción)                 |
-| ORM           | Drizzle ORM + drizzle-kit                                 |
-| Auth          | Better Auth (email + contraseña)                          |
-| Deploy        | Vercel                                                    |
-| Imágenes      | UploadThing (F3/F4)                                       |
-| Rate limit    | Upstash Redis (F5)                                        |
-| Analítica     | Umami sin cookies (F6)                                    |
-| Errores       | Sentry (F6/F7)                                            |
-| Tests         | Vitest, Testing Library, Playwright, axe, Lighthouse CI   |
+| Capa          | Tecnología                                                            |
+| ------------- | --------------------------------------------------------------------- |
+| Framework     | Next.js 16.5.1 (App Router, Turbopack, `cacheComponents`)             |
+| UI            | React 19.3.1, TypeScript, Tailwind CSS 4                              |
+| Base de datos | PostgreSQL 16 (local) / Neon (producción)                             |
+| ORM           | Drizzle ORM + drizzle-kit                                             |
+| Auth          | Better Auth (email + contraseña)                                      |
+| Deploy        | Vercel                                                                |
+| Imágenes      | Postgres `bytea` + `sharp` (F4.1, ADR-0008); UploadThing/CDN opcional |
+| Rate limit    | Upstash Redis (F5)                                                    |
+| Analítica     | Umami sin cookies (F6)                                                |
+| Errores       | Sentry (F6/F7)                                                        |
+| Tests         | Vitest, Testing Library, Playwright, axe, Lighthouse CI               |
 
 **No agregar dependencias nuevas sin justificarlo en el PR.** Antes de instalar,
 verificar que no exista una solución con lo que ya está en el proyecto.
@@ -407,9 +407,17 @@ Ramas remotas: `main`, `develop`, features y docs.
 
 - **Fases:** F0–F5 completas; F6 funcional completada (legales informativos,
   FAQ pública, contacto, pagos, headers/HSTS y Umami condicional); F7 parcial
-  (Lighthouse CI, audit y runbooks operativos); pendientes: horario, courier,
-  Umami/Sentry reales, Upstash productivo, CSP nonce, staging/ZAP/UAT,
-  F4.1 y release.
+  (Lighthouse CI, audit y runbooks operativos); F4.1 implementada el 2026-12-27
+  con subida JPG directa en admin, `sharp` y Postgres `bytea`; pendientes:
+  horario, courier, Umami/Sentry reales, Upstash productivo, CSP nonce,
+  staging/ZAP/UAT, UploadThing/CDN opcional y release.
+- **F4.1 entregado (2026-12-27):** formulario `ImageUploadForm` en
+  `/admin/productos/[id]` (JPG/JPEG, alt, principal), validación MIME + firma
+  mágica + decodificación real, compresión/redimensión a 1600×2000 con
+  `sharp@0.35.6`, almacenamiento `product_images.data bytea`/`mime_type`
+  (migración 0003), servido `GET /api/media/[id]` y auditoría `image.upload`;
+  rate limit 20/min, body Server Action 6 MB. Ver ADR-0008 y
+  `docs/features/f4-1-subida-imagenes-jpg.md`.
 - **F5 entregado:** carrito persistente con `localStorage`, validación en
   `POST /api/cart/validate`, checkout `wa.me`, `GET /api/health` y rate limit
   con Upstash opcional + fallback en memoria.
@@ -423,15 +431,16 @@ Ramas remotas: `main`, `develop`, features y docs.
   `docs/00-discovery/catalogo-demo.md`. Precios/stock son de demo.
 - **Pendiente del desarrollador:** horario (Q-20), courier/costos/retiro
   (Q-22), tienda física y analítica (Q-15/Q-16), intents (Q-17), dominio
-  (Q-10), `UPLOADTHING_TOKEN` (F4.1), Umami/Sentry reales, Upstash en
+  (Q-10), UploadThing/CDN opcional (`UPLOADTHING_TOKEN`; F4.1 ya operativa con
+  Postgres + sharp), Umami/Sentry reales, Upstash en
   producción/staging, CSP completa con nonce, facturación Gemini API para Nano
   Banana 3 (Q-30, diferida: por instrucción se usa Stitch y no Nano Banana) y
   confirmar Q-12/Q-13/Q-14/Q-18/Q-19/Q-28.
 - **Seguridad (2026-12-15):** auditoría en `docs/operaciones/seguridad.md` y
   ADR-0007; rate limit en health/cart/auth/intents/catalog-filters, cookies
   HttpOnly, módulos server-only, validación de URLs de imagen, headers extra y
-  tests de inyección SQL/secretos/cookies. Tests actuales: 68 unitarios, 52 de
-  integración, 62 e2e, 9 axe y 11 de diseño en producción (más Lighthouse).
+  tests de inyección SQL/secretos/cookies. Tests actuales: 73 unitarios, 53 de
+  integración, 64 e2e, 9 axe y 11 de diseño en producción (más Lighthouse).
 - **F7 parcial (2026-12-15):** `.lighthouserc.json`,
   `scripts/check-lighthouse-budgets.mjs`, script `test:lighthouse`, job
   `lighthouse`, `pnpm audit` en CI y Dependabot semanal; runbooks `deploy.md`,
@@ -505,7 +514,7 @@ Ramas remotas: `main`, `develop`, features y docs.
   verdes: 68 unitarios, 52 integración, 62 e2e, 9 axe, 11 diseño, Lighthouse
   4 URLs (JS 177.6 / 175.2 / 173.5 / 169.7 KB; performance 95/98/100/100; LCP
   2.80/2.25/1.44/0.92 s; CLS 0), audit. Pendientes: UAT móvil real y resto del
-  plan (F4.1, Q-20/Q-22, Q-15/Q-16, Q-10, staging/ZAP/release); Q-30 diferida.
+  plan (Q-20/Q-22, Q-15/Q-16, Q-10, staging/ZAP/release); Q-30 diferida.
 - **Q-12/Q-17 (2026-12-15):** filtros de género/disponibilidad y `order_intents`
   sin datos personales implementados con migración 0002; la pasada visual de UI
   ya fue iniciada con Stitch y queda pendiente de assets Nano Banana 3 (Q-30).
