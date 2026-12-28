@@ -856,6 +856,44 @@
   ni `encType`; para inspección de errores de consola usar `console.error` en
   tests de componente o e2e.
 
+### ERR-052 — Build de Vercel falla con “Entorno público inválido” por URL local
+- **Fecha:** 2026-12-28
+- **Fase:** F7 — primer deploy en Vercel
+- **Estado:** corregido (código) + configuración pendiente en Vercel
+- **Patrón:** `src/lib/env.ts` validaba `NEXT_PUBLIC_SITE_URL` con default
+  `http://localhost:3000`; en Vercel faltaba la variable (o se copió el valor
+  local) y `VERCEL_ENV=production` hizo fallar el build en la evaluación de
+  `site-footer.tsx`/`_not-found` con “Entorno público inválido”.
+- **Síntoma:** `Build error occurred` / `Failed to collect page data for
+  /_not-found` y stack `src/lib/env.ts:71` → `src/lib/site.ts:1` →
+  `site-footer.tsx:6`.
+- **Causa raíz:** `NEXT_PUBLIC_SITE_URL` no estaba definida en el proyecto de
+  Vercel (usaba el default localhost) y el build exige https/no-localhost en
+  Production; además faltan otras variables de entorno del proyecto en Vercel.
+- **Fix:** `resolvePublicSiteUrl` (`src/lib/env-url.ts`) usa
+  `NEXT_PUBLIC_SITE_URL` explícita y, si falta, deriva
+  `https://$VERCEL_PROJECT_PRODUCTION_URL` (o `VERCEL_URL` en preview);
+  `resolveAuthBaseUrl` hace lo mismo para `BETTER_AUTH_URL`. Se añadieron tests
+  unitarios y documentación de variables obligatorias (`DATABASE_URL`,
+  `BETTER_AUTH_SECRET`) y recomendadas en Vercel Production.
+- **Prevención:** no copiar `.env.local` a Vercel Production; cargar
+  `DATABASE_URL` de Neon y `BETTER_AUTH_SECRET` como mínimo; usar valores
+  `https://` o dejar que Vercel derive la URL del proyecto. Ver deploy.md.
+
+### ERR-053 — Warning de Vercel por `engines.node: ">=24"` sin pin de major
+- **Fecha:** 2026-12-28
+- **Fase:** F7 — build de Vercel
+- **Estado:** corregido
+- **Patrón:** `package.json` declaraba `"engines": { "node": ">=24" }`, rango
+  abierto que Vercel advierte porque podría saltar automáticamente a Node 25+.
+- **Síntoma:** `Warning: Detected "engines": { "node": ">=24" } in your
+  package.json that will automatically upgrade when a new major Node.js Version
+  is released.`
+- **Causa raíz:** rango semver abierto; Vercel recomienda fijar un major.
+- **Fix:** `engines.node` pasó a `"24.x"`; sin cambios de APIs ni dependencias.
+- **Prevención:** fijar siempre el major LTS en `engines.node` (p. ej. `24.x`)
+  y revisar el warning en builds de Vercel antes de release.
+
 ## Checklist antes de cada commit
 
 - [ ] No hay secretos ni `.env` en el diff.

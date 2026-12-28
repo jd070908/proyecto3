@@ -2,6 +2,8 @@ import "server-only";
 
 import { z } from "zod";
 
+import { resolveAuthBaseUrl } from "./env-url";
+
 /**
  * Variables exclusivas del servidor. Nunca importar este módulo desde un
  * Client Component: contiene secretos y debe fallar si falta configuración.
@@ -49,7 +51,10 @@ const serverEnvSchema = z
     }
   });
 
-const parsed = serverEnvSchema.safeParse(process.env);
+const parsed = serverEnvSchema.safeParse({
+  ...process.env,
+  BETTER_AUTH_URL: resolveAuthBaseUrl(process.env),
+});
 
 if (!parsed.success) {
   throw new Error(

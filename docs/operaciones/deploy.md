@@ -20,15 +20,22 @@
   Nunca usar la base local ni `db:push` en producción.
 - [ ] Variables de entorno cargadas en Vercel para Production (ver
   [entornos](../../metodologia/entornos.md)):
-  `DATABASE_URL` (connection string de Neon), `BETTER_AUTH_SECRET`,
-  `BETTER_AUTH_URL`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_WHATSAPP_PHONE`,
-  `APP_ENV=production`.
-  Recomendados/requeridos: `UPSTASH_REDIS_REST_URL`,
-  `UPSTASH_REDIS_REST_TOKEN`, `UPLOADTHING_TOKEN` (F4.1), `SENTRY_DSN`,
-  `NEXT_PUBLIC_UMAMI_WEBSITE_ID`, `NEXT_PUBLIC_UMAMI_SRC`.
-- [ ] `BETTER_AUTH_URL` y `NEXT_PUBLIC_SITE_URL` usan `https://` y el dominio
-  real; el build falla si apuntan a `http://` o `localhost` con
-  `VERCEL_ENV=production`.
+  - **Obligatorias:** `DATABASE_URL` (connection string pooled de la rama
+    `production` de Neon) y `BETTER_AUTH_SECRET` (≥ 32 caracteres aleatorios,
+    distinto por entorno).
+  - **Recomendadas:** `NEXT_PUBLIC_WHATSAPP_PHONE` (solo dígitos, 10–15, p. ej.
+    `584249732967`), `NEXT_PUBLIC_SITE_URL` y `BETTER_AUTH_URL`
+    (`https://<dominio-real>`), `APP_ENV=production` (opcional: se infiere de
+    `VERCEL_ENV`). Si faltan `NEXT_PUBLIC_SITE_URL`/`BETTER_AUTH_URL`, el build
+    las deriva de `VERCEL_PROJECT_PRODUCTION_URL`/`VERCEL_URL` con `https://`.
+  - **Opcionales:** `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`,
+    `UPLOADTHING_TOKEN`, `SENTRY_DSN`, `NEXT_PUBLIC_UMAMI_WEBSITE_ID`,
+    `NEXT_PUBLIC_UMAMI_SRC`.
+  - No copiar valores locales (`http://localhost:3000`) a Production.
+- [ ] `NEXT_PUBLIC_SITE_URL` y `BETTER_AUTH_URL`, si están definidas en
+  Production, usan `https://` y el dominio real; con
+  `VERCEL_ENV=production` el build falla si apuntan a `http://` o `localhost`.
+  El warning de Node se evita con `engines.node = "24.x"` en `package.json`.
 - [ ] Backup/PITR verificado según [backups](backups.md).
 - [ ] Tag anotado previsto: `vX.Y.Z` y changelog listo.
 

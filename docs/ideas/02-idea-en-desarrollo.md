@@ -1436,6 +1436,46 @@ completo, FAQs y owner/admin.
 
 ---
 
+### 2026-12-28 — Corrección de build en Vercel: URL derivada y Node 24.x
+
+**Contexto**
+
+El primer deploy en Vercel falló con `Entorno público inválido` en
+`src/lib/env.ts:71` → `src/lib/site.ts:1` → `site-footer.tsx:6` sobre
+`/_not-found`, y mostró el warning de `engines.node: ">=24"` por posible salto
+automático de major.
+
+**Hecho**
+
+- **URL de Vercel:** `src/lib/env-url.ts` resuelve `NEXT_PUBLIC_SITE_URL` con
+  prioridad explícita y, si falta, `https://$VERCEL_PROJECT_PRODUCTION_URL` (o
+  `VERCEL_URL` en preview). `resolveAuthBaseUrl` reutiliza esa URL para
+  `BETTER_AUTH_URL` cuando falta, manteniendo la validación https/no-localhost.
+- **Warning Node:** `package.json` fija `"engines": { "node": "24.x" }`.
+- **Pruebas:** `src/lib/env-url.test.ts` (8 tests nuevos) cubre prioridad,
+  producción/preview, sanitización de protocolo y fallback de auth.
+- **Documentación:** `deploy.md` lista variables obligatorias/recomendadas de
+  Vercel y aclara no copiar `http://localhost`; `.env.example` documenta el
+  fallback; `errores.md` registra ERR-052 y ERR-053.
+
+**Verificación**
+
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (97),
+  `pnpm test:integration` (56), `pnpm build` local contra Neon.
+- Simulación de build con `VERCEL_ENV=production`, sin `NEXT_PUBLIC_SITE_URL`
+  ni `BETTER_AUTH_URL` explícitas y con `VERCEL_PROJECT_PRODUCTION_URL` de
+  prueba para validar el fallback.
+
+**Pendientes**
+
+- Cargar en Vercel Production `DATABASE_URL` (Neon pooled) y
+  `BETTER_AUTH_SECRET` (≥ 32 caracteres); opcionalmente
+  `NEXT_PUBLIC_WHATSAPP_PHONE` y el dominio personalizado en
+  `NEXT_PUBLIC_SITE_URL`/`BETTER_AUTH_URL`. No hay credenciales de Vercel en
+  este entorno para hacerlo por CLI.
+
+---
+
 ## Registro de cambios de alcance
 
 | Fecha | Cambio | Motivo | Impacto |
