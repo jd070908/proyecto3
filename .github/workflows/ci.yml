@@ -1,0 +1,172 @@
+﻿name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - develop
+      - main
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DATABASE_URL: postgresql://sesgo_app:sesgo_app@127.0.0.1:5432/sesgo_perfum
+  # En CI la base es descartable: el test de integración puede usar la misma.
+  TEST_DATABASE_URL: postgresql://sesgo_app:sesgo_app@127.0.0.1:5432/sesgo_perfum
+  BETTER_AUTH_SECRET: ci-only-secret-with-at-least-32-characters
+  BETTER_AUTH_URL: http://localhost:3000
+  NEXT_PUBLIC_SITE_URL: http://localhost:3000
+  # Número de prueba para e2e/CI; producción usa el número real del deploy.
+  NEXT_PUBLIC_WHATSAPP_PHONE: "584249732967"
+
+jobs:
+  quality:
+    name: Lint, tipos, tests y build
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sesgo_app
+          POSTGRES_PASSWORD: sesgo_app
+          POSTGRES_DB: sesgo_perfum
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sesgo_app -d sesgo_perfum"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.29.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm test:integration
+      - run: pnpm audit --prod --audit-level=high
+      - run: pnpm db:migrate
+      - run: pnpm build
+
+  lighthouse:
+    name: Lighthouse CI y presupuestos
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.29.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm db:migrate
+      - run: pnpm db:seed
+      - run: pnpm build
+
+      - name: Resolver Chromium headless
+        run: |
+          CHROME_PATH="$(find "$HOME/.cache/ms-playwright" -type f -name "chrome-headless-shell" | head -n 1)"
+          if [ -z "$CHROME_PATH" ]; then
+            CHROME_PATH="$(find "$HOME/.cache/ms-playwright" -type f -name "chrome" | head -n 1)"
+          fi
+          echo "CHROME_PATH=$CHROME_PATH" >> "$GITHUB_ENV"
+
+      - run: pnpm test:lighthouse
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-report
+          path: .lighthouseci/
+          retention-days: 7
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sesgo_app
+          POSTGRES_PASSWORD: sesgo_app
+          POSTGRES_DB: sesgo_perfum
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sesgo_app -d sesgo_perfum"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+  e2e:
+    name: Playwright y accesibilidad
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.29.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm db:migrate
+      - run: pnpm db:seed
+      - run: pnpm build
+      - run: pnpm test:e2e
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sesgo_app
+          POSTGRES_PASSWORD: sesgo_app
+          POSTGRES_DB: sesgo_perfum
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sesgo_app -d sesgo_perfum"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+  secrets:
+    name: Escaneo de secretos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

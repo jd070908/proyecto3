@@ -1,0 +1,15 @@
+# Normaliza finales de línea a LF en todos los entornos (Windows incluido).
+# Evita que `prettier --check` falle por CRLF después de un checkout.
+* text=auto eol=lf
+
+# Binarios: nunca convertir.
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
+*.zip binary
