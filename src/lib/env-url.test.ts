@@ -42,6 +42,32 @@ describe("resolvePublicSiteUrl", () => {
       }),
     ).toBe("https://sesgo-perfum.vercel.app");
   });
+
+  it("ignora un localhost copiado por error a Vercel y usa el dominio de Vercel", () => {
+    expect(
+      resolvePublicSiteUrl({
+        VERCEL_ENV: "production",
+        VERCEL_PROJECT_PRODUCTION_URL: "sesgo-perfum.vercel.app",
+        NEXT_PUBLIC_SITE_URL: "http://localhost:3000",
+      }),
+    ).toBe("https://sesgo-perfum.vercel.app");
+  });
+
+  it("mantiene localhost cuando no hay dominio de Vercel (desarrollo local)", () => {
+    expect(resolvePublicSiteUrl({ NEXT_PUBLIC_SITE_URL: "http://localhost:3000" })).toBe(
+      "http://localhost:3000",
+    );
+  });
+
+  it("sigue devolviendo una URL explícita no local en Vercel (la valida Zod)", () => {
+    expect(
+      resolvePublicSiteUrl({
+        VERCEL_ENV: "production",
+        VERCEL_PROJECT_PRODUCTION_URL: "sesgo-perfum.vercel.app",
+        NEXT_PUBLIC_SITE_URL: "http://example.com",
+      }),
+    ).toBe("http://example.com");
+  });
 });
 
 describe("resolveAuthBaseUrl", () => {
@@ -67,5 +93,15 @@ describe("resolveAuthBaseUrl", () => {
       "https://sesgoperfum.com",
     );
     expect(resolveAuthBaseUrl({})).toBeUndefined();
+  });
+
+  it("ignora BETTER_AUTH_URL localhost en Vercel y usa la URL pública https", () => {
+    expect(
+      resolveAuthBaseUrl({
+        VERCEL_ENV: "production",
+        VERCEL_PROJECT_PRODUCTION_URL: "sesgo-perfum.vercel.app",
+        BETTER_AUTH_URL: "http://localhost:3000",
+      }),
+    ).toBe("https://sesgo-perfum.vercel.app");
   });
 });
