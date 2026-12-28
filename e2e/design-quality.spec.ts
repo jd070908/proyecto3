@@ -71,7 +71,7 @@ test.describe("calidad de diseño y requisitos visuales", () => {
     expect(overflow).toBe(false);
   });
 
-  test("hero con fondo parallax único, productos cuadrados, topografía y sellos", async ({
+  test("fondo parallax vertical en toda la home, ventanas topográficas y hero", async ({
     page,
   }) => {
     await page.goto("/");
@@ -116,7 +116,7 @@ test.describe("calidad de diseño y requisitos visuales", () => {
       expect(Math.abs(cardImageBox.width - cardImageBox.height)).toBeLessThanOrEqual(2);
     }
 
-    const backdrop = page.getByTestId("hero-backdrop");
+    const backdrop = page.getByTestId("home-backdrop");
     const backdropStyles = await backdrop.evaluate((element) => {
       const styles = window.getComputedStyle(element);
       return {
@@ -131,7 +131,35 @@ test.describe("calidad de diseño y requisitos visuales", () => {
       /139, 92, 246|124, 58, 237|168, 85, 247/i,
     );
     expect(backdropStyles.backgroundAttachment).toBe("fixed");
-    await expect(page.getByTestId("hero-parallax")).toBeVisible();
+    const parallax = page.getByTestId("home-parallax");
+    await expect(parallax).toBeVisible();
+
+    const homeBox = await page.getByTestId("home-page").boundingBox();
+    const parallaxBox = await parallax.boundingBox();
+    expect(homeBox && parallaxBox).toBeTruthy();
+    if (homeBox && parallaxBox) {
+      expect(Math.abs(parallaxBox.height - homeBox.height)).toBeLessThanOrEqual(2);
+    }
+
+    const windows = page.getByTestId("topography-window");
+    await expect(windows).toHaveCount(4);
+    for (let index = 0; index < 4; index += 1) {
+      const window = windows.nth(index);
+      await expect(window).toBeVisible();
+      expect(
+        await window.locator(".topography-window-pattern svg path").count(),
+      ).toBeGreaterThanOrEqual(20);
+    }
+
+    const sections = page.locator('[data-testid="home-page"] section');
+    const sectionBorders = await sections.evaluateAll((elements) =>
+      elements.map((element) => window.getComputedStyle(element).borderBottomWidth),
+    );
+    expect(sectionBorders.every((width) => width === "0px")).toBe(true);
+    const adviceBackground = await page
+      .locator('section[aria-labelledby="advice-title"]')
+      .evaluate((element) => window.getComputedStyle(element).backgroundColor);
+    expect(adviceBackground).not.toBe("rgb(244, 239, 230)");
 
     await expect(page.locator('section[aria-label="Buscar fragancias"]')).toHaveCount(0);
     await expect(page.getByTestId("header-search-trigger")).toBeVisible();
@@ -139,11 +167,9 @@ test.describe("calidad de diseño y requisitos visuales", () => {
     await page.evaluate(() => window.scrollTo(0, 280));
     await expect
       .poll(() =>
-        page
-          .getByTestId("hero-parallax")
-          .evaluate((element) =>
-            Number(element.style.getPropertyValue("--hero-parallax") || "0"),
-          ),
+        parallax.evaluate((element) =>
+          Number(element.style.getPropertyValue("--home-parallax") || "0"),
+        ),
       )
       .toBeGreaterThan(0);
   });

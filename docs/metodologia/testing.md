@@ -48,7 +48,7 @@
 | Pipeline de calidad de diseño (RH-10/11) | — | — | `e2e/design-quality.spec.ts` (`pnpm test:design`) | estilos, foco, movimiento | tokens, sombras, animaciones, metadatos |
 | Páginas interiores y panel (RP-01..05) | — | — | `e2e/faq.spec.ts`, `e2e/legal.spec.ts`, `e2e/admin.spec.ts`, `e2e/design-quality.spec.ts` | axe FAQ/legales/login + diseño móvil | Lighthouse FAQ; sin JS nuevo |
 | Hero de productos, tipografía, marcas y nav activa (HM-01..07, HM-09) | — | `listFeaturedCatalogProducts` (`catalog.integration.test.ts`: publicados, orden, límite, borradores) | `e2e/home.spec.ts`, `e2e/home-redesign.spec.ts`, `e2e/design-quality.spec.ts` (hero, logos, icono WhatsApp, nav activa), `e2e/product.spec.ts` | axe home/ficha; iconos con nombre accesible | Lighthouse 4 URLs (JS ≤ 180 KB), LCP/CLS/TBT |
-| Refinamientos home, carrito y filtros (HR-01..08) | `money.test.ts` (`formatBudgetUsd`) | `catalog.integration.test.ts` (`priceRange`, variante por defecto) | `e2e/home-redesign.spec.ts` (buscador único, slider, stepper de carrito + aria-live), `e2e/filters.spec.ts`, `e2e/design-quality.spec.ts` (cuadrados, parallax, slider/burbuja, animación Agregar), `e2e/api.spec.ts` | axe home; `aria-live`, foco, `prefers-reduced-motion` | Lighthouse 4 URLs; JS 177.6 / 175.2 / 173.5 / 169.7 KB |
+| Refinamientos home, carrito y filtros (HR-01..09) | `money.test.ts` (`formatBudgetUsd`) | `catalog.integration.test.ts` (`priceRange`, variante por defecto) | `e2e/home-redesign.spec.ts` (buscador único, slider, stepper de carrito + aria-live), `e2e/filters.spec.ts`, `e2e/design-quality.spec.ts` (fondo parallax de página completa, ventanas topográficas sin cortes, cuadrados, slider/burbuja, animación Agregar), `e2e/api.spec.ts` | axe home; `aria-live`, foco, `prefers-reduced-motion` | Lighthouse 4 URLs; JS 177.6 / 175.2 / 173.5 / 169.7 KB; performance 95/98/100/100 |
 
 ## 3. Unit tests
 
@@ -229,8 +229,10 @@ Cada iteración visual sigue este ciclo antes de considerarse terminada:
 
 `pnpm test:design` ejecuta `e2e/design-quality.spec.ts` y cubre: logo centrado
 y acciones del header en desktop/móvil sin overflow; 3 rayas del trigger;
-hero con fondo parallax único (`background-attachment: fixed` y variable por
-scroll), topografía dorada, productos reales en marcos cuadrados y sellos;
+hero con fondo parallax vertical de página completa (`background-attachment:
+fixed`, `--home-parallax` y altura igual a la home), topografía dorada,
+productos reales en marcos cuadrados y sellos; 4 ventanas enmarcadas con
+topografía sutil, sin `border-b` de sección ni banda marfil de asesoría;
 hero de productos con rotación, marca de agua y controles; tarjetas de producto
 cuadradas; logos de marca cargados con `alt`; WhatsApp como icono accesible sin
 texto visible; barra activa animada en la navegación; sidebar compacta con
@@ -267,11 +269,12 @@ Presupuestos en Lighthouse CI (móvil, 4G simulada, `pnpm test:lighthouse`):
 | Accesibilidad / Best practices / SEO | — | score ≥ 0.95 / 0.9 / 0.9 |
 
 Se prueba home, catálogo, ficha y FAQ. La ficha es la más exigente (imagen LCP).
-Mediciones locales recientes (refinamientos de home, 2026-12-27): performance
-97/99/100/100; LCP 2.66 / 2.18 / 1.44 / 0.91 s; CLS 0; TBT 29 / 32 / 14 / 10 ms;
-JS 177.6 / 175.2 / 173.5 / 169.7 KB. El presupuesto de JS queda cerca del
-límite en home: cualquier componente cliente nuevo debe dividirse o
-justificarse; los overlays ocultos se importan al abrirse
+Mediciones locales recientes (fondo parallax de página completa y ventanas
+topográficas, 2026-12-27): performance 95/98/100/100; LCP 2.80 / 2.25 / 1.44 /
+0.92 s; CLS 0; TBT 101 / 72 / 14 / 10 ms; JS 177.6 / 175.2 / 173.5 / 169.7 KB.
+El presupuesto de JS queda cerca del límite en home: cualquier componente
+cliente nuevo debe dividirse o justificarse; los overlays ocultos se importan al
+abrirse
 (`CategorySidebarMount`), Umami usa `<script defer>` nativo en lugar de
 `next/script` y los enlaces al logo/home usan `prefetch={false}` para no cargar
 chunks de home en otras rutas. En Windows local puede usarse el Chromium

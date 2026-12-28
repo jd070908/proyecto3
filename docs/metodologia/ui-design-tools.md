@@ -313,7 +313,7 @@ necesario volver a modelar una pantalla completa en Stitch.
   cero; añadir “Agregar al carrito” en los productos de la home con selector
   animado y `aria-live`; sumar animaciones limpias y minimalistas.
 - **Requisitos:** `docs/00-discovery/requisitos-home-refinamientos.md`
-  (`HR-01` a `HR-08`); feature en `docs/features/ui-home-refinements.md`.
+  (`HR-01` a `HR-09`); feature en `docs/features/ui-home-refinements.md`.
 - **Stitch/Nano Banana:** ajustes puntuales sobre la identidad y componentes ya
   aprobados; no se generó una pantalla nueva de Stitch ni se usó Nano Banana
   (Q-30 diferida).
@@ -342,6 +342,18 @@ necesario volver a modelar una pantalla completa en Stitch.
   - **Presupuesto JS:** `Logo` y migas “Inicio” usan `prefetch={false}` para no
     descargar el chunk de home en otras rutas; el JS quedó en **177.6 / 175.2 /
     173.5 / 169.7 KB**.
+- **Ajuste posterior (2026-12-27) — fondo vertical y ventanas topográficas:** a
+  pedido del desarrollador, `HomeParallaxBackground` pasó a cubrir toda la
+  altura de la home con topografía principal del hero, una topografía
+  secundaria inferior, mesh y marca de agua en el área del hero; `--home-parallax`
+  se calcula sobre la altura total. Se retiraron los `border-b` de sección y la
+  banda marfil de asesoría; Recién llegados, Marcas, Manifiesto y Asesoría van
+  dentro de `TopographyWindow` (4 ventanas) con patrones SVG sutiles, gradientes
+  únicos, máscaras de desvanecido y esquinas doradas. `HeroTopography` admite
+  `testId`/`gradientId` para evitar IDs duplicados. Verificación: design 11,
+  e2e 62, a11y 9, unit 68, integración 52 y Lighthouse 4 URLs con JS sin cambios
+  (177.6 / 175.2 / 173.5 / 169.7 KB), performance 95/98/100/100, LCP
+  2.80/2.25/1.44/0.92 s, CLS 0.
 - **Revisión de calidad:** capturas locales revisadas en desktop 1440 px y móvil
   390 px (home, tarjeta con stepper, sidebar normal y arrastrando, ficha sin
   3D); sin gradientes violetas ni sombras difusas; axe y Lighthouse verdes.

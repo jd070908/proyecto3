@@ -1144,6 +1144,47 @@
 
 ---
 
+### 2026-12-27 — Fondo parallax de página completa y ventanas topográficas
+
+**Hecho**
+
+- **Requisito:** se añadió `HR-09` en
+  `docs/00-discovery/requisitos-home-refinamientos.md`.
+- **Fondo continuo:** `HomeParallaxBackground` (antes `HeroParallaxBackground`)
+  es ahora un fondo absoluto que cubre toda la altura de `home-page` con
+  degradado base fijo, topografía principal en el área del hero, topografía
+  secundaria inferior, mesh y marca de agua; `--home-parallax` se calcula sobre
+  la altura total de la home.
+- **Sin cortes:** se eliminaron los `border-b` de las secciones y la banda
+  `bg-ivory` de Asesoría; todas las secciones posteriores al hero viven dentro
+  de `TopographyWindow` (Recién llegados, Marcas, Manifiesto y Asesoría) con
+  patrón SVG sutil, gradientes únicos, máscaras de desvanecido y esquinas
+  doradas. Asesoría pasa a fondo oscuro con botón dorado.
+- **Topografía reutilizable:** `HeroTopography` acepta `testId`/`gradientId`
+  para que las ventanas no dupliquen IDs ni el testid principal.
+- **Tests de diseño:** el test de hero verifica que el fondo parallax mida lo
+  mismo que la home, existan 4 ventanas con topografía, las secciones no tengan
+  `border-b`, Asesoría no use fondo marfil y la variable de parallax cambie al
+  hacer scroll.
+
+**Verificación**
+
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm build`,
+  `pnpm test` (68), `pnpm test:integration` (52), `pnpm test:design` (11),
+  `CI=1 pnpm test:a11y` (9), `CI=1 pnpm test:e2e` (62),
+  `pnpm test:lighthouse` (JS 177.6 / 175.2 / 173.5 / 169.7 KB; performance
+  95/98/100/100; LCP 2.80/2.25/1.44/0.92 s; CLS 0; TBT 101/72/14/10 ms) y
+  `pnpm audit --prod --audit-level=high` sin vulnerabilidades.
+- Capturas locales revisadas en desktop 1440 px y móvil 390 px: fondo continuo
+  detrás de todas las ventanas, sin cortes horizontales entre secciones.
+
+**Pendientes**
+
+- UAT visual en dispositivo móvil real; Q-30/Nano Banana diferida; resto del
+  plan sin cambios.
+
+---
+
 ## Registro de cambios de alcance
 
 | Fecha | Cambio | Motivo | Impacto |
@@ -1155,7 +1196,7 @@
 | 2026-12-14 | Rate limit del carrito con Upstash REST opcional + fallback en memoria | Evitar dependencia nueva y no romper local/preview sin credenciales | En producción/staging se debe configurar Upstash |
 | 2026-12-15 | Rediseño de home/catálogo con logo centrado, hero topográfico, búsqueda, sidebar de filtros oculta por defecto, rango de precios, wishlist local, recién llegados y marcas | Instrucción explícita del desarrollador y referencia visual de inspiración | Wishlist sin cuentas ni backend; assets generados con Nano Banana 3 quedan pendientes por facturación (Q-30) |
 | 2026-12-24 | Correcciones visuales: hero de productos sin titular, Bodoni Moda + DM Sans, WhatsApp icono, logos oficiales de marca, logos SESGO, nav activa animada y despliegue 3D ilustrativo en ficha | Instrucción explícita del desarrollador | Sin cambio de alcance funcional; se añaden assets de logo de marca y sección informativa 3D |
-| 2026-12-27 | Retiro de modelos 3D, buscador inline de home, imágenes cuadradas, fondo parallax único, sidebar compacta con slider de presupuesto y agregar al carrito desde home | Instrucción explícita del desarrollador | Sin cambio de alcance funcional; se añade `priceRange` público al endpoint de filtros y se reduce el JS inicial |
+| 2026-12-27 | Retiro de modelos 3D, buscador inline de home, imágenes cuadradas, fondo parallax vertical de página completa con ventanas topográficas, sidebar compacta con slider de presupuesto y agregar al carrito desde home | Instrucción explícita del desarrollador | Sin cambio de alcance funcional; se añade `priceRange` público al endpoint de filtros y se reduce el JS inicial |
 
 ## Enlaces
 

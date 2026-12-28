@@ -206,12 +206,12 @@ dialog[open].drawer-panel {
   animation: hero-copy-in 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.hero-parallax {
-  --hero-parallax: 0;
+.home-parallax {
+  --home-parallax: 0;
   background-color: var(--ink);
 }
 
-.hero-backdrop {
+.home-backdrop {
   background-image: linear-gradient(
     112deg,
     #080808 0%,
@@ -223,16 +223,272 @@ dialog[open].drawer-panel {
   background-size: cover;
 }
 
-.hero-parallax-topography {
-  transform: translate3d(0, calc(var(--hero-parallax) * 56px), 0) scale(1.04);
+.home-parallax-layer {
+  position: absolute;
+  pointer-events: none;
+}
+
+.home-parallax-hero-topography {
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: clamp(38rem, 92svh, 56rem);
+  opacity: 0.7;
+  transform: translate3d(0, calc(var(--home-parallax) * 120px), 0) scale(1.04);
+  transform-origin: top right;
+  transition: transform 90ms linear;
+  will-change: transform;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    black 32%,
+    black 86%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    black 32%,
+    black 86%,
+    transparent 100%
+  );
+}
+
+.home-parallax-secondary-topography {
+  top: 62%;
+  right: -12%;
+  width: 78%;
+  height: min(46rem, 88svh);
+  opacity: 0.16;
+  transform: scaleX(-1) translate3d(0, calc(var(--home-parallax) * -140px), 0);
+  transition: transform 90ms linear;
+  will-change: transform;
+  -webkit-mask-image: linear-gradient(
+    110deg,
+    transparent 0%,
+    black 38%,
+    black 78%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    110deg,
+    transparent 0%,
+    black 38%,
+    black 78%,
+    transparent 100%
+  );
+}
+
+.home-parallax-watermark {
+  top: 0;
+  left: 0;
+  right: 0;
+  display: none;
+  height: min(100svh, 58rem);
+  align-items: center;
+  justify-content: center;
+  mix-blend-mode: screen;
+  transform: translate3d(0, calc(var(--home-parallax) * -80px), 0);
   transition: transform 90ms linear;
   will-change: transform;
 }
 
-.hero-parallax-watermark {
-  transform: translate3d(0, calc(var(--hero-parallax) * -32px), 0);
-  transition: transform 90ms linear;
-  will-change: transform;
+.topography-window {
+  border: 1px solid rgb(198 161 91 / 0.24);
+  background: linear-gradient(
+    145deg,
+    rgb(8 8 8 / 0.82),
+    rgb(21 20 18 / 0.68) 52%,
+    rgb(8 8 8 / 0.82)
+  );
+}
+
+.topography-window::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 100% 0%,
+    rgb(198 161 91 / 0.07),
+    transparent 45%
+  );
+}
+
+.topography-window-pattern {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.16;
+}
+
+.topography-window[data-window="recent"] .topography-window-pattern {
+  top: -32%;
+  right: -10%;
+  width: 72%;
+  height: 175%;
+  opacity: 0.16;
+  transform: rotate(-5deg);
+  -webkit-mask-image: linear-gradient(
+    125deg,
+    transparent 0%,
+    black 34%,
+    black 78%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    125deg,
+    transparent 0%,
+    black 34%,
+    black 78%,
+    transparent 100%
+  );
+}
+
+.topography-window[data-window="brands"] .topography-window-pattern {
+  bottom: -40%;
+  left: -12%;
+  width: 78%;
+  height: 175%;
+  opacity: 0.14;
+  transform: scaleX(-1) rotate(4deg);
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    black 35%,
+    black 80%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    black 35%,
+    black 80%,
+    transparent 100%
+  );
+}
+
+.topography-window[data-window="manifesto"] .topography-window-pattern {
+  top: -45%;
+  right: -4%;
+  width: 58%;
+  height: 190%;
+  opacity: 0.13;
+  transform: rotate(3deg);
+  -webkit-mask-image: linear-gradient(
+    110deg,
+    transparent 0%,
+    black 38%,
+    black 84%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    110deg,
+    transparent 0%,
+    black 38%,
+    black 84%,
+    transparent 100%
+  );
+}
+
+.topography-window[data-window="advice"] .topography-window-pattern {
+  bottom: -45%;
+  left: -15%;
+  width: 70%;
+  height: 190%;
+  opacity: 0.16;
+  transform: rotate(-3deg);
+  -webkit-mask-image: linear-gradient(
+    95deg,
+    transparent 0%,
+    black 32%,
+    black 78%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    95deg,
+    transparent 0%,
+    black 32%,
+    black 78%,
+    transparent 100%
+  );
+}
+
+.topography-window-corner {
+  position: absolute;
+  z-index: 2;
+  width: 0.85rem;
+  height: 0.85rem;
+  pointer-events: none;
+  border-color: rgb(198 161 91 / 0.6);
+}
+
+.topography-window-corner-tl {
+  top: 0;
+  left: 0;
+  border-top: 1px solid;
+  border-left: 1px solid;
+}
+
+.topography-window-corner-br {
+  right: 0;
+  bottom: 0;
+  border-right: 1px solid;
+  border-bottom: 1px solid;
+}
+
+@media (min-width: 640px) {
+  .home-parallax-watermark {
+    display: flex;
+  }
+}
+
+@media (min-width: 1024px) {
+  .home-parallax-hero-topography {
+    width: 72%;
+  }
+}
+
+@media (max-width: 639px) {
+  .topography-window-pattern {
+    opacity: 0.1;
+  }
+
+  .topography-window[data-window="recent"] .topography-window-pattern {
+    top: -12%;
+    right: -28%;
+    width: 118%;
+    height: 125%;
+  }
+
+  .topography-window[data-window="brands"] .topography-window-pattern {
+    bottom: -18%;
+    left: -28%;
+    width: 118%;
+    height: 125%;
+  }
+
+  .topography-window[data-window="manifesto"] .topography-window-pattern {
+    top: -20%;
+    right: -18%;
+    width: 88%;
+    height: 140%;
+  }
+
+  .topography-window[data-window="advice"] .topography-window-pattern {
+    bottom: -20%;
+    left: -26%;
+    width: 108%;
+    height: 140%;
+  }
+
+  .home-parallax-secondary-topography {
+    top: 66%;
+    right: -30%;
+    width: 120%;
+    height: min(34rem, 72svh);
+  }
 }
 
 .budget-slider {
@@ -613,8 +869,9 @@ dialog[open].drawer-panel {
   .hero-topography-animate,
   .hero-mesh,
   .hero-copy-in,
-  .hero-parallax-topography,
-  .hero-parallax-watermark,
+  .home-parallax-hero-topography,
+  .home-parallax-secondary-topography,
+  .home-parallax-watermark,
   .budget-slider-skeleton,
   .qty-out-up,
   .qty-in-up,
@@ -624,12 +881,13 @@ dialog[open].drawer-panel {
     transform: none !important;
   }
 
-  .hero-backdrop {
+  .home-backdrop {
     background-attachment: scroll;
   }
 
-  .hero-parallax-topography,
-  .hero-parallax-watermark,
+  .home-parallax-hero-topography,
+  .home-parallax-secondary-topography,
+  .home-parallax-watermark,
   .budget-bubble,
   .add-to-cart,
   .add-to-cart-trigger,
