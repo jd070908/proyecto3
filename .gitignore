@@ -58,3 +58,4 @@ temp/
 
 # Originales de catálogo aportados por el negocio (copias optimizadas en public/img/)
 /IMG/
+.neon

@@ -547,13 +547,16 @@ Ramas remotas: `main`, `develop`, features y docs.
   sitemap. Requisitos `DM-01..DM-06` y feature
   `docs/features/directorio-marcas.md`; sin JS cliente nuevo ni assets
   nuevos (Stitch/Nano Banana no requeridos; Q-30 diferida).
-- **Persistencia y transferencia a Neon (2026-12-28):** `pnpm db:export-catalog`
-  y `pnpm db:import-catalog` (`src/lib/catalog/transfer.ts` + scripts) exportan
-  e importan catálogo/imágenes/FAQs con validación Zod y transacción; el respaldo
-  actual está en `backups/` (ignorado por Git) y la conexión real a Neon/Vercel
-  queda pendiente de `PRODUCTION_DATABASE_URL`/credenciales del desarrollador
-  (procedimiento en `docs/operaciones/base-datos.md` y feature
-  `docs/features/persistencia-catalogo-neon.md`). No commitear `backups/` ni
-  `.env.production.local`.
+- **Neon (2026-12-28):** `neon init --agent opencode` vinculó el proyecto
+  `old-waterfall-01745349` (org `org-orange-unit-12754086`, rama `production`):
+  `neon.ts`, `@neon/config`, `@neon/env`, `.neon` ignorado y `.env.local` con
+  `DATABASE_URL` pooled/`DATABASE_URL_UNPOOLED` (ignorado por Git). Se aplicaron
+  5 migraciones y se importó el catálogo actual con `pnpm db:import-catalog`
+  (4 marcas, 6 familias, 10 productos, 28 variantes, 14 imágenes, 10 FAQs); el
+  owner se crea con `pnpm db:create-owner` (`src/db/seed.ts --owner-only`).
+  `pnpm build` ya consulta Neon. Falta cargar `DATABASE_URL` en variables
+  Production de Vercel y smoke tests; para dev/e2e local crear rama `dev`/`test`
+  con `neon checkout dev --create` (`.env.local` apunta a `production`). No
+  commitear `.env.local`, `.neon`, `backups/` ni `.env.production.local`.
 - **Preguntas abiertas:** ver `docs/00-discovery/preguntas-abiertas.md`.
 - **Regla de oro:** si no está documentado ni confirmado, no se asume.

@@ -48,8 +48,8 @@
    - **Primera vez con catálogo local:** exportar el catálogo (`pnpm
      db:export-catalog`), revisar con `pnpm db:import-catalog -- --input
      backups/<archivo>.json --dry-run` y confirmar con `--replace` sobre la base
-     Neon recién migrada; luego crear el owner con `pnpm db:seed` usando las
-     variables de producción. El detalle está en
+     Neon recién migrada; luego crear el owner con `pnpm db:create-owner` usando
+     las variables de producción. El detalle está en
      [base-datos.md](base-datos.md#transferencia-del-catálogo-local-a-producción-neon).
 3. **Deploy de app:** merge de `release/x.y.z` a `main` y tag `vX.Y.Z`; Vercel
    construye desde `main` con las variables de Production. El build ejecuta

@@ -136,10 +136,11 @@ una vez. El procedimiento es:
    reemplaza las tablas de catálogo/FAQs; no toca usuarios, sesiones, auditoría
    ni intents. `--allow-local-target` existe únicamente para pruebas locales
    controladas (`sesgo_perfum_test`).
-6. **Crear el owner de producción** con `pnpm db:seed` cargando
+6. **Crear el owner de producción** con `pnpm db:create-owner` cargando
    `DATABASE_URL`, `SEED_ADMIN_EMAIL` y `SEED_ADMIN_PASSWORD` desde el entorno
-   seguro (no desde Git). El seed es idempotente y no pisa los productos/FAQ ya
-   importados; usar una contraseña distinta a la local.
+   seguro (no desde Git). Este comando ejecuta solo `seedOwner` (no vuelve a
+   insertar el catálogo demo ni toca el catálogo importado); es idempotente por
+   email y conviene usar una contraseña distinta a la local.
 7. **Configurar `DATABASE_URL` de Neon en Vercel** (Production y, si aplica,
    Preview/Staging con su propia rama) y ejecutar los smoke tests de
    [deploy.md](deploy.md). Los datos quedan en Neon, no en el filesystem del
