@@ -112,12 +112,24 @@ test.describe("SEO del catálogo", () => {
         .getAttribute("content");
       expect(filteredRobots).toContain("noindex");
 
+      // Directorio de marcas: canonical e indexación
+      await page.goto("/marcas");
+      const brandsCanonical = await page
+        .locator('link[rel="canonical"]')
+        .getAttribute("href");
+      expect(brandsCanonical).toMatch(/\/marcas$/);
+      const brandsRobots = await page
+        .locator('meta[name="robots"]')
+        .getAttribute("content");
+      expect(brandsRobots ?? "").not.toContain("noindex");
+
       // Sitemap: solo publicados; robots bloquea admin y api
       const sitemapResponse = await request.get("/sitemap.xml");
       expect(sitemapResponse.ok()).toBe(true);
       const sitemap = await sitemapResponse.text();
       expect(sitemap).toContain(`/perfumes/${draft.slug}`);
       expect(sitemap).toContain("/catalogo");
+      expect(sitemap).toContain("/marcas");
       expect(sitemap).not.toContain(`/perfumes/${otherDraft.slug}`);
 
       const robotsResponse = await request.get("/robots.txt");

@@ -20,6 +20,7 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | F4.1 — Subida directa de fotos JPG en admin | [f4-1-subida-imagenes-jpg.md](f4-1-subida-imagenes-jpg.md) | Implementado (2026-12-27); requisitos en [requisitos-subida-imagenes-jpg.md](../00-discovery/requisitos-subida-imagenes-jpg.md); ADR-0008 |
 | Admin — Isotipo de marca con subida directa | [admin-isotipo-marca.md](admin-isotipo-marca.md) | Implementado (2026-12-27); requisitos en [requisitos-isotipo-marca.md](../00-discovery/requisitos-isotipo-marca.md); ADR-0009 |
 | Admin — Autocompletado de perfumes desde Fragrantica.es | [admin-autocompletado-fragrantica.md](admin-autocompletado-fragrantica.md) | Implementado (2026-12-27); requisitos en [requisitos-autocompletado-fragrantica.md](../00-discovery/requisitos-autocompletado-fragrantica.md); ADR-0010 |
+| Directorio público de marcas (`/marcas`) | [directorio-marcas.md](directorio-marcas.md) | Implementado (2026-12-28); requisitos en [requisitos-directorio-marcas.md](../00-discovery/requisitos-directorio-marcas.md) |
 
 ## Trazabilidad de requisitos
 
@@ -70,6 +71,7 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | HR-01 a HR-09 | Retiro 3D, buscador solo en header, imágenes cuadradas, fondo parallax vertical de página completa con ventanas topográficas, sidebar compacta, slider de presupuesto, carrito desde home con stepper animado y `aria-live` | `money.test.ts`, `catalog.integration.test.ts`, `e2e/home-redesign.spec.ts`, `e2e/filters.spec.ts`, `e2e/design-quality.spec.ts`, `e2e/api.spec.ts`, axe y Lighthouse | ✅ Implementado 2026-12-27 |
 | IM-01 a IM-07 | Isotipo de marca: subida PNG/WebP/JPG ≤ 2 MB, normalización sharp a WebP ≤ 512×512 con alfa, `brands.logo_data`/`logo_mime_type`, `/api/brand-logo/[id]`, preview admin y home con fallback estático | `brand-logo-upload.test.ts`, `admin.integration.test.ts`, `catalog.integration.test.ts`, `e2e/admin-crud.spec.ts`, axe y Lighthouse | ✅ Implementado 2026-12-27 (ADR-0009) |
 | AF-01 a AF-07 | Autocompletado de perfumes desde Fragrantica.es: búsqueda Algolia + ficha, notas/familia/género/descripción, mapeo a familias, botón en `EntityForm`, rate limit 15/min y fuente enlazada | `fragrantica.test.ts`, `entity-form.test.tsx`, `e2e/admin-crud.spec.ts` | ✅ Implementado 2026-12-27 (ADR-0010; verificación real en Vercel pendiente Q-31) |
+| DM-01 a DM-06 | Directorio `/marcas`: botón de home redirige allí, tarjetas con isotipo (BD o fallback estático), conteo discreto de perfumes publicados (`productCount`), enlaces a `/catalogo?marca=`, canonical/sitemap y estado vacío | `catalog.integration.test.ts`, `e2e/marcas.spec.ts`, `e2e/home-redesign.spec.ts`, `e2e/seo.spec.ts`, axe | ✅ Implementado 2026-12-28 |
 
 ## Seguridad transversal (2026-12-15)
 

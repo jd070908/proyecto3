@@ -576,11 +576,18 @@ describe("consultas públicas del catálogo", () => {
     const summaries = await listBrandCatalogSummaries(db);
 
     expect(summaries).toEqual([
-      { name: "Lattafa", slug: "lattafa", availableCount: 2, logoUrl: null },
+      {
+        name: "Lattafa",
+        slug: "lattafa",
+        availableCount: 2,
+        productCount: 3,
+        logoUrl: null,
+      },
       {
         name: "Dior",
         slug: "dior",
         availableCount: 1,
+        productCount: 2,
         logoUrl: `/api/brand-logo/${otherBrandId}`,
       },
     ]);

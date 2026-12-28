@@ -1,8 +1,8 @@
 # Idea en desarrollo — bitácora
 
 - **Etapa:** 2 de 3 — mientras se construye
-- **Actualizado:** 2026-12-27
-- **Fase actual:** Admin evolucionado con isotipo de marca subido a Postgres y autocompletado de perfumes desde Fragrantica.es; UI/UX rediseñada con Google Stitch y F4.1 operativa con subida JPG/WebP; Nano Banana diferido por instrucción del desarrollador (Q-30); F7 parcial
+- **Actualizado:** 2026-12-28
+- **Fase actual:** Directorio público `/marcas` con isotipos y conteo discreto de perfumes; admin con isotipo de marca en Postgres y autocompletado desde Fragrantica.es; UI/UX rediseñada con Google Stitch y F4.1 operativa con subida JPG/WebP; Nano Banana diferido por instrucción del desarrollador (Q-30); F7 parcial
 
 > Este archivo se actualiza en cada PR. Registra qué se hizo, qué se decidió,
 > qué se bloqueó y qué sigue. No reemplaza a los requisitos ni a los ADRs.
@@ -1312,6 +1312,46 @@
 
 ---
 
+### 2026-12-28 — Directorio público de marcas (`/marcas`)
+
+**Hecho**
+
+- **Requisitos y feature:** `docs/00-discovery/requisitos-directorio-marcas.md`
+  (`DM-01..DM-06`) y `docs/features/directorio-marcas.md`.
+- **Home:** “Explorar todas las marcas” ahora enlaza a `/marcas` en lugar de
+  `/catalogo`; se conserva la sección de marcas de la home con sus contadores.
+- **Página `/marcas`:** Server Component cacheado (`getCachedBrandCatalogSummaries`)
+  con encabezado editorial, resumen `N marcas · M perfumes`, panel
+  `TopographyWindow variant="brands"` y grilla 1/2/3/4 columnas. Cada tarjeta
+  muestra el isotipo (`brand.logoUrl` o `getBrandLogoUrl(slug)`; fallback al
+  nombre en Bodoni), un texto pequeño y discreto `N perfumes` en
+  `brand-directory-count`, y enlaza a `/catalogo?marca=<slug>`.
+- **Datos:** `BrandCatalogSummary` añade `productCount` (productos publicados
+  distintos) en `listBrandCatalogSummaries`; `availableCount` se mantiene para
+  la home. La consulta sigue invalidándose con la etiqueta `catalog`.
+- **SEO:** metadata, canonical `/marcas`, Open Graph, `index/follow` y entrada en
+  `sitemap.xml`; enlace de regreso a home con `prefetch={false}`.
+- **UI:** sin pantalla nueva de Stitch ni assets con Nano Banana (Q-30
+  diferida); se reutilizan tokens, tipografías, `TopographyWindow` y tarjetas de
+  marca aprobadas.
+
+**Verificación**
+
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (86),
+  `pnpm test:integration` (54), `pnpm build` (`/marcas` estática con revalidate
+  1h), `CI=1 pnpm test:e2e` (68), `CI=1 pnpm test:a11y` (10),
+  `CI=1 pnpm test:design` (11) y `pnpm audit --prod --audit-level=high`.
+- E2E nuevo `e2e/marcas.spec.ts`: clic desde home, tarjetas con isotipo cargado,
+  conteo `N perfumes`, enlace al catálogo filtrado y axe sin violaciones
+  críticas/serias; `e2e/seo.spec.ts` valida canonical y sitemap de `/marcas`.
+
+**Pendientes**
+
+- Sin cambios respecto al bloque anterior (Q-31 y resto del plan); añadir
+  `/marcas` a la navegación principal/footer queda como decisión futura.
+
+---
+
 ## Registro de cambios de alcance
 
 | Fecha | Cambio | Motivo | Impacto |
@@ -1326,6 +1366,7 @@
 | 2026-12-27 | Retiro de modelos 3D, buscador inline de home, imágenes cuadradas, fondo parallax vertical de página completa con ventanas topográficas, sidebar compacta con slider de presupuesto y agregar al carrito desde home | Instrucción explícita del desarrollador | Sin cambio de alcance funcional; se añade `priceRange` público al endpoint de filtros y se reduce el JS inicial |
 | 2026-12-27 | F4.1: subida directa de fotos JPG en admin con compresión sharp y almacenamiento en Postgres (`bytea`) en lugar de esperar `UPLOADTHING_TOKEN` | Instrucción explícita del desarrollador | UploadThing/CDN queda como evolución opcional (ADR-0008); se agrega `sharp` directo (ya presente vía Next) y migración 0003 |
 | 2026-12-27 | Admin: subida de isotipo de marca (PNG/WebP/JPG ≤ 2 MB → WebP ≤ 512×512 en Postgres) y autocompletado de perfumes desde Fragrantica.es | Instrucción explícita del desarrollador | Nueva migración 0004 y ruta `/api/brand-logo/[id]`; el admin investiga datos desde Fragrantica.es (ADR-0009 y ADR-0010); sin dependencias nuevas; Vercel/Fragrantica queda por verificar (Q-31) |
+| 2026-12-28 | Directorio público `/marcas` con isotipos y conteo discreto de perfumes; el botón “Explorar todas las marcas” de la home deja de apuntar al catálogo general | Instrucción explícita del desarrollador | Nueva ruta pública `/marcas` y campo `productCount` en el resumen de marcas; sin cambios de esquema ni nuevas dependencias |
 
 ## Enlaces
 
