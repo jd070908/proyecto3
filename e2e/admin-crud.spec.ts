@@ -1,4 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
+import sharp from "sharp";
+
+import {
+  cleanupCatalogFixtures,
+  createTestBrand,
+  createTestFamily,
+  createTestProduct,
+} from "./helpers/catalog-fixtures";
 
 const email = "e2e-owner@sesgo.test";
 const password = "e2e-password-12345";
@@ -138,8 +146,8 @@ test.describe("CRUD del catálogo", () => {
     await expect(page.getByText("Variante agregada.")).toBeVisible();
     await expect(page.getByText("100 ml")).toBeVisible();
 
-    // Imagen adicional y cambio de principal
-    const addImage = page.locator("details", { hasText: "Agregar imagen" });
+    // Imagen adicional por URL (opción avanzada) y cambio de principal
+    const addImage = page.locator("details", { hasText: "Agregar por URL (avanzado)" });
     await addImage.locator("summary").click();
     await addImage
       .getByLabel("URL de la imagen")
@@ -147,7 +155,7 @@ test.describe("CRUD del catálogo", () => {
     await addImage
       .getByLabel("Texto alternativo")
       .fill("Vista lateral del perfume de prueba");
-    await addImage.getByRole("button", { name: "Agregar imagen" }).click();
+    await addImage.getByRole("button", { name: "Agregar por URL" }).click();
     await expect(page.getByText("Imagen agregada.")).toBeVisible();
     await expect(page.getByTestId("image-card")).toHaveCount(2);
 
@@ -268,6 +276,113 @@ test.describe("CRUD del catálogo", () => {
     await expect(
       page.getByRole("rowheader", { name: `¿Pregunta editada ${faq.id}?` }),
     ).toHaveCount(0);
+  });
+
+  test("sube una foto JPG desde el admin, la redimensiona/comprime y la sirve", async ({
+    page,
+    request,
+  }) => {
+    test.setTimeout(120_000);
+    const brand = await createTestBrand();
+    const family = await createTestFamily();
+    const product = await createTestProduct({ brand, family });
+
+    try {
+      await login(page);
+      await page.goto(`/admin/productos/${product.id}`);
+      await expect(
+        page.getByRole("heading", { level: 1, name: product.name }),
+      ).toBeVisible();
+
+      const uploadDetails = page.locator("details", { hasText: "Subir foto JPG" });
+      await uploadDetails.locator("summary").click();
+      const uploadForm = page.getByTestId("image-upload-form");
+
+      const bigJpg = await sharp({
+        create: {
+          width: 2400,
+          height: 3000,
+          channels: 3,
+          background: { r: 190, g: 150, b: 80 },
+        },
+      })
+        .jpeg({ quality: 95 })
+        .toBuffer();
+
+      await uploadForm.getByLabel("Foto JPG").setInputFiles({
+        name: "perfume-e2e.jpg",
+        mimeType: "image/jpeg",
+        buffer: bigJpg,
+      });
+      await uploadForm
+        .getByLabel("Texto alternativo")
+        .fill("Frasco de prueba subido en JPG");
+      await uploadForm.getByLabel("Usar como imagen principal").check();
+      await uploadForm.getByRole("button", { name: "Subir foto JPG" }).click();
+
+      await expect(uploadForm.getByRole("status")).toContainText("Imagen JPG optimizada");
+      await expect(uploadForm.getByRole("status")).toContainText("1600×2000");
+      await expect(page.getByTestId("image-card")).toHaveCount(2);
+
+      const uploadedCard = page
+        .getByTestId("image-card")
+        .filter({ hasText: "/api/media/" });
+      await expect(uploadedCard).toHaveCount(1);
+      await expect(uploadedCard).toContainText("JPG subido");
+      await expect(uploadedCard).toContainText("Principal");
+      await expect(uploadedCard).toContainText("Frasco de prueba subido en JPG");
+      const mediaUrl = (
+        (await uploadedCard.locator("p.break-all").textContent()) ?? ""
+      ).trim();
+      expect(mediaUrl).toMatch(/^\/api\/media\/[0-9a-f-]{36}$/);
+
+      const mediaResponse = await request.get(mediaUrl);
+      expect(mediaResponse.status()).toBe(200);
+      expect(mediaResponse.headers()["content-type"]).toContain("image/jpeg");
+      expect(mediaResponse.headers()["cache-control"]).toContain("immutable");
+      const servedBytes = await mediaResponse.body();
+      const servedMetadata = await sharp(servedBytes).metadata();
+      expect(servedMetadata.width).toBe(1600);
+      expect(servedMetadata.height).toBe(2000);
+
+      await page.goto(`/perfumes/${product.slug}`);
+      const publicImage = page
+        .getByTestId("product-gallery")
+        .locator("img")
+        .filter({ visible: true })
+        .first();
+      await expect(publicImage).toBeVisible();
+      const publicSrc = (await publicImage.getAttribute("src")) ?? "";
+      expect(decodeURIComponent(publicSrc)).toContain(mediaUrl);
+      await expect
+        .poll(() =>
+          publicImage.evaluate((image) => {
+            const img = image as HTMLImageElement;
+            return img.complete && img.naturalWidth > 0;
+          }),
+        )
+        .toBe(true);
+
+      await page.goto(`/admin/productos/${product.id}`);
+      const invalidDetails = page.locator("details", { hasText: "Subir foto JPG" });
+      await invalidDetails.locator("summary").click();
+      const invalidForm = page.getByTestId("image-upload-form");
+      await invalidForm.getByLabel("Foto JPG").setInputFiles({
+        name: "falsa.jpg",
+        mimeType: "image/jpeg",
+        buffer: Buffer.from("esto no es un jpg"),
+      });
+      await invalidForm.getByLabel("Texto alternativo").fill("Archivo falso de prueba");
+      await invalidForm.getByRole("button", { name: "Subir foto JPG" }).click();
+      await expect(invalidForm.getByRole("alert")).toContainText("no es un JPG válido");
+      await expect(page.getByTestId("image-card")).toHaveCount(2);
+    } finally {
+      await cleanupCatalogFixtures({
+        productIds: [product.id],
+        brandIds: [brand.id],
+        familyIds: [family.id],
+      });
+    }
   });
 });
 

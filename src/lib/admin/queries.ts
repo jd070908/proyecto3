@@ -54,7 +54,17 @@ export async function getAdminProductDetail(database: Database, productId: strin
       .where(eq(productVariants.productId, productId))
       .orderBy(asc(productVariants.sizeMl)),
     database
-      .select()
+      .select({
+        id: productImages.id,
+        productId: productImages.productId,
+        storageKey: productImages.storageKey,
+        url: productImages.url,
+        alt: productImages.alt,
+        position: productImages.position,
+        isPrimary: productImages.isPrimary,
+        mimeType: productImages.mimeType,
+        createdAt: productImages.createdAt,
+      })
       .from(productImages)
       .where(eq(productImages.productId, productId))
       .orderBy(asc(productImages.position)),

@@ -1185,6 +1185,53 @@
 
 ---
 
+### 2026-12-27 — Subida directa de fotos JPG en el admin (F4.1)
+
+**Hecho**
+
+- **Requisitos y ADR:** `docs/00-discovery/requisitos-subida-imagenes-jpg.md`
+  (`SU-01..SU-07`), feature `docs/features/f4-1-subida-imagenes-jpg.md` y
+  ADR-0008. Se agregó `sharp@0.35.6` como dependencia directa (ya estaba vía
+  Next) para validar/re-encodear/comprimir imágenes en servidor.
+- **Esquema:** migración `0003_tiny_dracula.sql`: `product_images.mime_type`
+  (`text`) y `product_images.data` (`bytea`), con checks de MIME JPEG y de
+  consistencia `data`/`mime_type`.
+- **Procesamiento:** `src/lib/admin/image-upload.ts` acepta solo JPG/JPEG,
+  valida MIME + firma mágica + decodificación real con sharp, rechaza SVG/MIME
+  falso/corruptos/mayores a 5 MB, elimina EXIF, redimensiona a máximo 1600×2000
+  y comprime con mozjpeg (calidad 80 si >350 KB o dimensiones; 88 si no).
+- **Persistencia y servido:** `createUploadedImage` guarda bytes en Postgres,
+  `storage_key` lógico `products/<slug>/<uuid>.jpg` y `url=/api/media/<uuid>`;
+  `GET /api/media/[id]` sirve JPEG con caché inmutable y `nosniff`.
+- **Admin:** `ImageUploadForm` en `/admin/productos/[id]` con archivo, alt,
+  imagen principal, estados de carga/éxito/error; la URL manual pasa a
+  “Agregar por URL (avanzado)”; la tarjeta de imagen muestra miniatura y marca
+  “JPG subido”. Rate limit de 20/min por actor+IP y
+  `experimental.serverActions.bodySizeLimit: "6mb"`.
+- **Auditoría:** nueva acción `image.upload` con metadatos (sin binario).
+
+**Verificación**
+
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm build`.
+- `pnpm test` (**73**, +5 de `image-upload`), `pnpm test:integration` (**53**,
+  +1 de persistencia bytea/auditoría), `CI=1 pnpm test:e2e` (**64**, +2:
+  subida/compresión/servido/render público y 404 de `/api/media`),
+  `CI=1 pnpm test:a11y` (9),
+  `pnpm test:design` (11), `pnpm test:lighthouse` (JS 177.6 / 175.2 / 173.5 /
+  169.7 KB; performance 95/98/100/100; LCP 2.80/2.25/1.44/0.92 s; CLS 0) y
+  `pnpm audit --prod --audit-level=high` sin vulnerabilidades.
+- E2E de subida verifica JPG 2400×3000 → 1600×2000, respuesta JPEG por
+  `/api/media/<uuid>`, render público con `next/image` y rechazo de archivo
+  falso.
+
+**Pendientes**
+
+- UploadThing/CDN externo sigue opcional si se aporta `UPLOADTHING_TOKEN`
+  (ADR-0008); PNG/WebP no se aceptan en esta iteración por pedido explícito.
+- UAT móvil real y resto del plan sin cambios; Q-30/Nano Banana diferida.
+
+---
+
 ## Registro de cambios de alcance
 
 | Fecha | Cambio | Motivo | Impacto |
@@ -1197,6 +1244,7 @@
 | 2026-12-15 | Rediseño de home/catálogo con logo centrado, hero topográfico, búsqueda, sidebar de filtros oculta por defecto, rango de precios, wishlist local, recién llegados y marcas | Instrucción explícita del desarrollador y referencia visual de inspiración | Wishlist sin cuentas ni backend; assets generados con Nano Banana 3 quedan pendientes por facturación (Q-30) |
 | 2026-12-24 | Correcciones visuales: hero de productos sin titular, Bodoni Moda + DM Sans, WhatsApp icono, logos oficiales de marca, logos SESGO, nav activa animada y despliegue 3D ilustrativo en ficha | Instrucción explícita del desarrollador | Sin cambio de alcance funcional; se añaden assets de logo de marca y sección informativa 3D |
 | 2026-12-27 | Retiro de modelos 3D, buscador inline de home, imágenes cuadradas, fondo parallax vertical de página completa con ventanas topográficas, sidebar compacta con slider de presupuesto y agregar al carrito desde home | Instrucción explícita del desarrollador | Sin cambio de alcance funcional; se añade `priceRange` público al endpoint de filtros y se reduce el JS inicial |
+| 2026-12-27 | F4.1: subida directa de fotos JPG en admin con compresión sharp y almacenamiento en Postgres (`bytea`) en lugar de esperar `UPLOADTHING_TOKEN` | Instrucción explícita del desarrollador | UploadThing/CDN queda como evolución opcional (ADR-0008); se agrega `sharp` directo (ya presente vía Next) y migración 0003 |
 
 ## Enlaces
 

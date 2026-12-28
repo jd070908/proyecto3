@@ -59,7 +59,8 @@ retirar productos.
 ## No objetivos de F4
 
 - Carrito, validación de precios en checkout y mensaje de WhatsApp (F5).
-- Subida real de imágenes a UploadThing (F4.1, requiere credenciales).
+- Subida real de imágenes a UploadThing como CDN externo (la subida directa JPG
+  quedó implementada el 2026-12-27 con Postgres bytea + sharp; ver ADR-0008).
 - Cuentas de cliente, pagos online, favoritos o reseñas.
 - Páginas públicas de marca/familia como rutas propias; los filtros usan
   `/catalogo?marca=…` y `/catalogo?familia=…`.

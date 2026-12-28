@@ -73,6 +73,15 @@ test.describe("API pública", () => {
     expect(JSON.stringify(body)).not.toMatch(/priceCents|stock|description/i);
   });
 
+  test("media devuelve 404 para UUID inválido o inexistente", async ({ request }) => {
+    const invalid = await request.get("/api/media/no-es-un-uuid");
+    expect(invalid.status()).toBe(404);
+    expect(invalid.headers()["cache-control"]).toContain("no-store");
+
+    const missing = await request.get("/api/media/00000000-0000-4000-8000-000000000000");
+    expect(missing.status()).toBe(404);
+  });
+
   test("cart/validate valida contrato, método y errores sin filtrar detalles", async ({
     request,
   }) => {

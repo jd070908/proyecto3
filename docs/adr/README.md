@@ -13,6 +13,7 @@ el enlace.
 | [0005](0005-ajustes-arquitectura-f3-f4.md) | Ajustes de arquitectura tras F3 y F4 | aceptado | 2026-12-14 |
 | [0006](0006-api-entornos-y-validacion-carrito.md) | API pública, entornos y validación de carrito | aceptado | 2026-12-14 |
 | [0007](0007-endurecimiento-seguridad.md) | Endurecimiento de seguridad en API, auth, cookies y acceso a datos | aceptado | 2026-12-15 |
+| [0008](0008-upload-jpg-postgres.md) | Subida directa de JPG en admin con compresión sharp y almacenamiento en Postgres | aceptado | 2026-12-27 |
 
 ## Plantilla
 

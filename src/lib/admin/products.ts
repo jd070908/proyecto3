@@ -101,7 +101,15 @@ async function loadImageForUpdate(tx: Transaction, imageId: string) {
   const product = await loadProductForUpdate(tx, preview.productId);
 
   const [image] = await tx
-    .select()
+    .select({
+      id: productImages.id,
+      productId: productImages.productId,
+      storageKey: productImages.storageKey,
+      url: productImages.url,
+      alt: productImages.alt,
+      position: productImages.position,
+      isPrimary: productImages.isPrimary,
+    })
     .from(productImages)
     .where(eq(productImages.id, imageId))
     .for("update");
@@ -721,6 +729,95 @@ export async function createImage(
             alt: input.alt,
             isPrimary: shouldBePrimary,
             position: nextPosition,
+          },
+        },
+      });
+
+      return { id: image.id };
+    });
+
+    return { ok: true, data };
+  } catch (error) {
+    return toMutationError(error);
+  }
+}
+
+export async function createUploadedImage(
+  database: Database,
+  actorId: string,
+  productId: string,
+  input: {
+    alt: string;
+    isPrimary: boolean;
+    data: Buffer;
+    mimeType: "image/jpeg";
+  },
+): Promise<MutationResult<{ id: string }>> {
+  try {
+    const data = await database.transaction(async (tx) => {
+      const product = await loadProductForUpdate(tx, productId);
+      const imageId = randomUUID();
+      const storageKey = `products/${product.slug}/${imageId}.jpg`;
+      const url = `/api/media/${imageId}`;
+
+      const [agg] = await tx
+        .select({
+          total: sql<number>`count(*)::int`,
+          maxPosition: sql<number | null>`max(${productImages.position})`,
+        })
+        .from(productImages)
+        .where(eq(productImages.productId, productId));
+
+      const total = agg?.total ?? 0;
+      const nextPosition = (agg?.maxPosition ?? -1) + 1;
+      const shouldBePrimary = input.isPrimary || total === 0;
+
+      if (shouldBePrimary) {
+        await tx
+          .update(productImages)
+          .set({ isPrimary: false })
+          .where(
+            and(
+              eq(productImages.productId, productId),
+              eq(productImages.isPrimary, true),
+            ),
+          );
+      }
+
+      const [image] = await tx
+        .insert(productImages)
+        .values({
+          id: imageId,
+          productId,
+          storageKey,
+          url,
+          alt: input.alt,
+          position: nextPosition,
+          isPrimary: shouldBePrimary,
+          mimeType: input.mimeType,
+          data: input.data,
+        })
+        .returning({ id: productImages.id });
+
+      if (!image) {
+        throw new DomainError("validation", "No se pudo guardar la imagen.");
+      }
+
+      await recordAudit(tx, {
+        actorId,
+        action: "image.upload",
+        entity: "image",
+        entityId: image.id,
+        diff: {
+          productId,
+          after: {
+            url,
+            alt: input.alt,
+            isPrimary: shouldBePrimary,
+            position: nextPosition,
+            mimeType: input.mimeType,
+            bytes: input.data.length,
+            storageKey,
           },
         },
       });

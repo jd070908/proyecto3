@@ -24,3 +24,8 @@ export const CATALOG_FILTERS_RATE_LIMIT: RateLimitRule = {
   windowMs: 60_000,
   max: 60,
 };
+
+export const ADMIN_IMAGE_UPLOAD_RATE_LIMIT: RateLimitRule = {
+  windowMs: 60_000,
+  max: 20,
+};

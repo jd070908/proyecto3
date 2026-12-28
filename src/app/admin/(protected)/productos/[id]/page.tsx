@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/admin/action-form";
 import { DeleteForm } from "@/components/admin/delete-form";
 import { EntityForm } from "@/components/admin/entity-form";
+import { ImageUploadForm } from "@/components/admin/image-upload-form";
+import { ProductImage } from "@/components/catalog/product-image";
 import { Container } from "@/components/ui/container";
 import { db } from "@/db/client";
 import { listBrandOptions } from "@/lib/admin/brands";
@@ -29,6 +31,7 @@ import {
   updateImageAction,
   updateProductAction,
   updateVariantAction,
+  uploadImageAction,
 } from "../actions";
 
 export const instant = false;
@@ -256,9 +259,10 @@ export default async function EditProductPage({
 
           <div className="border border-line bg-surface p-6 sm:p-8">
             <h2 className="font-display text-2xl font-light text-ivory">Imágenes</h2>
-            <p className="mt-2 text-sm text-muted">
-              En F3 se guardan metadatos con placeholder. La subida real y la optimización
-              llegan en F4.
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+              Sube fotos JPG directamente desde tu dispositivo (máx. 5 MB). El servidor
+              valida el archivo y, si es necesario, lo redimensiona y comprime
+              automáticamente antes de guardarlo.
             </p>
 
             <div className="mt-6 space-y-3">
@@ -269,15 +273,23 @@ export default async function EditProductPage({
                   className="border border-line"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-4 p-4">
-                    <div className="min-w-0">
-                      <p className="text-[0.5rem] font-semibold tracking-[0.22em] text-muted uppercase">
-                        Posición {index + 1}
-                        {image.isPrimary ? (
-                          <span className="ml-3 text-gold">Principal</span>
-                        ) : null}
-                      </p>
-                      <p className="mt-2 text-sm break-all text-ivory">{image.url}</p>
-                      <p className="mt-1 text-xs text-muted">{image.alt}</p>
+                    <div className="flex min-w-0 items-start gap-4">
+                      <div className="relative size-20 shrink-0 overflow-hidden border border-line bg-ink-soft">
+                        <ProductImage src={image.url} alt={image.alt} sizes="80px" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[0.5rem] font-semibold tracking-[0.22em] text-muted uppercase">
+                          Posición {index + 1}
+                          {image.isPrimary ? (
+                            <span className="ml-3 text-gold">Principal</span>
+                          ) : null}
+                          {image.mimeType === "image/jpeg" ? (
+                            <span className="ml-3 text-gold">JPG subido</span>
+                          ) : null}
+                        </p>
+                        <p className="mt-2 text-sm break-all text-ivory">{image.url}</p>
+                        <p className="mt-1 text-xs text-muted">{image.alt}</p>
+                      </div>
                     </div>
                     <div className="flex flex-wrap items-start gap-2">
                       <ActionForm
@@ -347,9 +359,22 @@ export default async function EditProductPage({
 
             <details className="mt-6 border border-line bg-ink">
               <summary className="cursor-pointer list-none px-4 py-3 text-[0.55rem] font-semibold tracking-[0.24em] text-gold uppercase">
-                Agregar imagen
+                Subir foto JPG
               </summary>
               <div className="border-t border-line p-4">
+                <ImageUploadForm action={uploadImageAction} productId={product.id} />
+              </div>
+            </details>
+
+            <details className="mt-4 border border-line bg-ink">
+              <summary className="cursor-pointer list-none px-4 py-3 text-[0.55rem] font-semibold tracking-[0.24em] text-gold uppercase">
+                Agregar por URL (avanzado)
+              </summary>
+              <div className="border-t border-line p-4">
+                <p className="mb-4 text-xs leading-relaxed text-muted">
+                  Para assets locales de demo o URLs https:// existentes. Para fotos
+                  nuevas usa la subida JPG.
+                </p>
                 <EntityForm
                   action={createImageAction}
                   fields={[
@@ -361,7 +386,7 @@ export default async function EditProductPage({
                       defaultValue: product.id,
                     },
                   ]}
-                  submitLabel="Agregar imagen"
+                  submitLabel="Agregar por URL"
                 />
               </div>
             </details>

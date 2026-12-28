@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { db } from "@/db/client";
@@ -8,10 +9,12 @@ import { readCheckbox, readId, readString, readVersion } from "@/lib/admin/actio
 import { toActionError, toFieldFormState } from "@/lib/admin/errors";
 import type { AdminFormState } from "@/lib/admin/form-types";
 import { requireAdminUser } from "@/lib/admin/guard";
+import { formatUploadSuccessMessage, processJpgUpload } from "@/lib/admin/image-upload";
 import {
   archiveProduct,
   createImage,
   createProduct,
+  createUploadedImage,
   createVariant,
   deleteImage,
   deleteProduct,
@@ -24,7 +27,15 @@ import {
   updateProduct,
   updateVariant,
 } from "@/lib/admin/products";
-import { imageSchema, productSchema, slugify, variantSchema } from "@/lib/admin/schemas";
+import {
+  imageSchema,
+  imageUploadMetaSchema,
+  productSchema,
+  slugify,
+  variantSchema,
+} from "@/lib/admin/schemas";
+import { consumeRateLimit, extractClientIp } from "@/lib/api/rate-limit";
+import { ADMIN_IMAGE_UPLOAD_RATE_LIMIT } from "@/lib/api/rate-limit-rules";
 import { invalidatePublicCatalog } from "@/lib/catalog/invalidate";
 
 function readProductForm(formData: FormData) {
@@ -359,6 +370,73 @@ export async function createImageAction(
 
   revalidateProductPaths(productId);
   return { ok: true, message: "Imagen agregada." };
+}
+
+export async function uploadImageAction(
+  _previous: AdminFormState,
+  formData: FormData,
+): Promise<AdminFormState> {
+  const actor = await requireAdminUser();
+  const productId = readId(formData, "productId");
+
+  if (!productId) {
+    return invalidProductId();
+  }
+
+  const requestHeaders = await headers();
+  const rateLimit = await consumeRateLimit({
+    bucket: "admin-image-upload",
+    clientIp: `${actor.id}:${extractClientIp(requestHeaders)}`,
+    rule: ADMIN_IMAGE_UPLOAD_RATE_LIMIT,
+  });
+
+  if (!rateLimit.allowed) {
+    return {
+      ok: false,
+      error: `Demasiadas subidas seguidas. Espera ${rateLimit.retryAfterSeconds} s e intenta de nuevo.`,
+    };
+  }
+
+  const meta = imageUploadMetaSchema.safeParse({
+    alt: readString(formData, "alt"),
+    isPrimary: readCheckbox(formData, "isPrimary"),
+  });
+
+  if (!meta.success) {
+    return toFieldFormState(meta.error);
+  }
+
+  const file = formData.get("file");
+  if (!(file instanceof File)) {
+    return {
+      ok: false,
+      error: "Selecciona una foto JPG.",
+      fieldErrors: { file: ["Selecciona una foto JPG."] },
+    };
+  }
+
+  const processed = await processJpgUpload(file);
+  if (!processed.ok) {
+    return {
+      ok: false,
+      error: processed.error,
+      fieldErrors: { [processed.field]: [processed.error] },
+    };
+  }
+
+  const result = await createUploadedImage(db, actor.id, productId, {
+    alt: meta.data.alt,
+    isPrimary: meta.data.isPrimary,
+    data: processed.data.data,
+    mimeType: processed.data.mimeType,
+  });
+
+  if (!result.ok) {
+    return toActionError(result);
+  }
+
+  revalidateProductPaths(productId);
+  return { ok: true, message: formatUploadSuccessMessage(processed.data) };
 }
 
 export async function updateImageAction(

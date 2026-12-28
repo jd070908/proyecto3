@@ -15,6 +15,7 @@ import {
   archiveProduct,
   createImage,
   createProduct,
+  createUploadedImage,
   createVariant,
   deleteImage,
   deleteProduct,
@@ -712,6 +713,42 @@ describe("eliminación de productos", () => {
 });
 
 describe("gestión de imágenes", () => {
+  it("guarda una imagen JPG subida en la base con su URL interna y auditoría", async () => {
+    const created = await createProduct(db, actorId, {
+      product: productInput(),
+      variant: variantInput(),
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+
+    const jpgBytes = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0xff, 0xd9]);
+    const uploaded = await createUploadedImage(db, actorId, created.data.id, {
+      alt: "Oud Mood subido en JPG",
+      isPrimary: false,
+      data: jpgBytes,
+      mimeType: "image/jpeg",
+    });
+    expect(uploaded.ok).toBe(true);
+    if (!uploaded.ok) return;
+
+    const [row] = await db
+      .select()
+      .from(schema.productImages)
+      .where(eq(schema.productImages.id, uploaded.data.id));
+    expect(row).toMatchObject({
+      url: `/api/media/${uploaded.data.id}`,
+      storageKey: `products/lattafa-oud-mood/${uploaded.data.id}.jpg`,
+      alt: "Oud Mood subido en JPG",
+      position: 1,
+      isPrimary: false,
+      mimeType: "image/jpeg",
+    });
+    expect(row?.data?.equals(jpgBytes)).toBe(true);
+
+    const audits = await getAuditRows();
+    expect(audits.map((entry) => entry.action)).toContain("image.upload");
+  });
+
   it("crea, reordena, marca principal y elimina imágenes con auditoría", async () => {
     const created = await createProduct(db, actorId, {
       product: productInput(),
