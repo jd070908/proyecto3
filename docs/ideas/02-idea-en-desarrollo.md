@@ -1451,9 +1451,12 @@ automático de major.
   prioridad explícita y, si falta, `https://$VERCEL_PROJECT_PRODUCTION_URL` (o
   `VERCEL_URL` en preview). `resolveAuthBaseUrl` reutiliza esa URL para
   `BETTER_AUTH_URL` cuando falta, manteniendo la validación https/no-localhost.
+  Si el usuario copió `http://localhost:3000` desde `.env.local` a Vercel, esas
+  variables se ignoran en Vercel y se usa el dominio del proyecto.
 - **Warning Node:** `package.json` fija `"engines": { "node": "24.x" }`.
-- **Pruebas:** `src/lib/env-url.test.ts` (8 tests nuevos) cubre prioridad,
-  producción/preview, sanitización de protocolo y fallback de auth.
+- **Pruebas:** `src/lib/env-url.test.ts` (12 tests) cubre prioridad,
+  producción/preview, sanitización de protocolo, fallback de auth e ignorar
+  localhost copiado a Vercel.
 - **Documentación:** `deploy.md` lista variables obligatorias/recomendadas de
   Vercel y aclara no copiar `http://localhost`; `.env.example` documenta el
   fallback; `errores.md` registra ERR-052 y ERR-053.

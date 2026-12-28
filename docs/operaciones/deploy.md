@@ -31,11 +31,14 @@
   - **Opcionales:** `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`,
     `UPLOADTHING_TOKEN`, `SENTRY_DSN`, `NEXT_PUBLIC_UMAMI_WEBSITE_ID`,
     `NEXT_PUBLIC_UMAMI_SRC`.
-  - No copiar valores locales (`http://localhost:3000`) a Production.
+  - No copiar valores locales (`http://localhost:3000`) a Production. Si se
+    copian por error, en Vercel se ignoran automáticamente y se usa el dominio
+    `VERCEL_PROJECT_PRODUCTION_URL`/`VERCEL_URL` con `https://`.
 - [ ] `NEXT_PUBLIC_SITE_URL` y `BETTER_AUTH_URL`, si están definidas en
-  Production, usan `https://` y el dominio real; con
-  `VERCEL_ENV=production` el build falla si apuntan a `http://` o `localhost`.
-  El warning de Node se evita con `engines.node = "24.x"` en `package.json`.
+  Production con un dominio no local, usan `https://`; cualquier URL `http://`
+  no local o `localhost` sin dominio de Vercel disponible hace fallar el build
+  con `VERCEL_ENV=production`. El warning de Node se evita con
+  `engines.node = "24.x"` en `package.json`.
 - [ ] Backup/PITR verificado según [backups](backups.md).
 - [ ] Tag anotado previsto: `vX.Y.Z` y changelog listo.
 

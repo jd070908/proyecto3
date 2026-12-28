@@ -452,7 +452,7 @@ Ramas remotas: `main`, `develop`, features y docs.
 - **Seguridad (2026-12-15):** auditoría en `docs/operaciones/seguridad.md` y
   ADR-0007; rate limit en health/cart/auth/intents/catalog-filters, cookies
   HttpOnly, módulos server-only, validación de URLs de imagen, headers extra y
-  tests de inyección SQL/secretos/cookies. Tests actuales: 97 unitarios, 56 de
+  tests de inyección SQL/secretos/cookies. Tests actuales: 101 unitarios, 56 de
   integración, 68 e2e, 10 axe y 11 de diseño en producción (más Lighthouse).
 - **F7 parcial (2026-12-15):** `.lighthouserc.json`,
   `scripts/check-lighthouse-budgets.mjs`, script `test:lighthouse`, job
@@ -560,9 +560,10 @@ Ramas remotas: `main`, `develop`, features y docs.
   commitear `.env.local`, `.neon`, `backups/` ni `.env.production.local`.
 - **Vercel (2026-12-28):** `engines.node` fijado a `24.x` (sin warning de salto
   de major). `src/lib/env-url.ts` deriva `NEXT_PUBLIC_SITE_URL` y
-  `BETTER_AUTH_URL` de `VERCEL_PROJECT_PRODUCTION_URL`/`VERCEL_URL` si faltan,
-  manteniendo https/no-localhost en producción; en Vercel Production siguen
-  siendo obligatorias `DATABASE_URL` y `BETTER_AUTH_SECRET` (no hay acceso de
-  Vercel en este entorno para cargarlas). Ver `deploy.md` y ERR-052/ERR-053.
+  `BETTER_AUTH_URL` de `VERCEL_PROJECT_PRODUCTION_URL`/`VERCEL_URL` si faltan o
+  si se copió un `localhost` por error en Vercel, manteniendo https/no-localhost
+  en producción; en Vercel Production siguen siendo obligatorias `DATABASE_URL`
+  y `BETTER_AUTH_SECRET` (no hay acceso de Vercel en este entorno para
+  cargarlas). Ver `deploy.md` y ERR-052/ERR-053.
 - **Preguntas abiertas:** ver `docs/00-discovery/preguntas-abiertas.md`.
 - **Regla de oro:** si no está documentado ni confirmado, no se asume.

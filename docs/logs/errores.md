@@ -873,9 +873,11 @@
 - **Fix:** `resolvePublicSiteUrl` (`src/lib/env-url.ts`) usa
   `NEXT_PUBLIC_SITE_URL` explícita y, si falta, deriva
   `https://$VERCEL_PROJECT_PRODUCTION_URL` (o `VERCEL_URL` en preview);
-  `resolveAuthBaseUrl` hace lo mismo para `BETTER_AUTH_URL`. Se añadieron tests
-  unitarios y documentación de variables obligatorias (`DATABASE_URL`,
-  `BETTER_AUTH_SECRET`) y recomendadas en Vercel Production.
+  `resolveAuthBaseUrl` hace lo mismo para `BETTER_AUTH_URL`. Si en Vercel se
+  copió `http://localhost:3000` en alguna de esas variables, se ignora y se usa
+  el dominio del proyecto (los `http://` no locales siguen fallando en Zod). Se
+  añadieron tests unitarios y documentación de variables obligatorias
+  (`DATABASE_URL`, `BETTER_AUTH_SECRET`) y recomendadas en Vercel Production.
 - **Prevención:** no copiar `.env.local` a Vercel Production; cargar
   `DATABASE_URL` de Neon y `BETTER_AUTH_SECRET` como mínimo; usar valores
   `https://` o dejar que Vercel derive la URL del proyecto. Ver deploy.md.
