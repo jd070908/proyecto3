@@ -87,6 +87,16 @@ export function LegalOverview() {
                     className="size-12"
                   />
                 </div>
+                {siteConfig.contactEmail ? (
+                  <p className="mt-4 text-sm text-muted">
+                    <a
+                      href={`mailto:${siteConfig.contactEmail}`}
+                      className="break-all text-gold underline underline-offset-4 transition-colors hover:text-gold-soft"
+                    >
+                      {siteConfig.contactEmail}
+                    </a>
+                  </p>
+                ) : null}
               </div>
             </nav>
           </aside>

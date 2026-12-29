@@ -26,8 +26,9 @@
 - **`/faq` pública:** lee `faqs` publicadas ordenadas en cada request detrás de
   `<Suspense>`, con `<details>/<summary>` accesible, estados vacío/error/carga y
   JSON-LD `FAQPage`.
-- **`/contacto`:** número demo `04249732967` normalizado como `584249732967`,
-  bloque de pagos y horario marcado como pendiente (sin inventar).
+- **`/contacto`:** número de contacto `04227804040` normalizado como
+  `584227804040`, correo público `sesgostore@gmail.com`, bloque de pagos y
+  horario marcado como pendiente (sin inventar).
 - **Pagos:** constante `src/lib/payments.ts` (`Pago Móvil, Binance y Divisa`)
   usada en contacto, carrito, términos y FAQ del seed. No se publican cuentas,
   credenciales ni tasa fija.

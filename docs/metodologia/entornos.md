@@ -21,6 +21,7 @@
 | `BETTER_AUTH_URL` | localhost | URL preview | staging | prod |
 | `NEXT_PUBLIC_SITE_URL` | localhost | preview | staging | prod |
 | `NEXT_PUBLIC_WHATSAPP_PHONE` | test | test | real | real |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | test | test | real | real |
 | `APP_ENV` | local | preview | staging | production (se infiere) |
 | `UPSTASH_*` | opcional (memoria) | opcional | recomendado | requerido |
 | `UPLOADTHING_TOKEN` | dev | dev | staging | prod |

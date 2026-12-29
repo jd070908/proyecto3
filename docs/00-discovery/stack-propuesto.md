@@ -112,6 +112,7 @@ ignorado por git. La app valida el entorno con Zod al arrancar
 | `APP_ENV` | server (opcional) | Entorno lógico de API: local/test/preview/staging/production; si falta se infiere de VERCEL_ENV/NODE_ENV |
 | `NEXT_PUBLIC_SITE_URL` | client | Canonical, OG, sitemap |
 | `NEXT_PUBLIC_WHATSAPP_PHONE` | client | Número público en formato internacional |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | client | Correo público de contacto (contacto, footer y legales) |
 | `UPLOADTHING_TOKEN` | server | Subida de imágenes |
 | `UPSTASH_REDIS_REST_URL` | server | Rate limiting |
 | `UPSTASH_REDIS_REST_TOKEN` | server | Rate limiting |

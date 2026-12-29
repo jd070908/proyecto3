@@ -424,7 +424,7 @@
 
 **Respuestas del desarrollador**
 
-- **WhatsApp demo:** `04249732967` normalizado como `584249732967` en
+- **WhatsApp demo:** `04227804040` normalizado como `584227804040` en
   `NEXT_PUBLIC_WHATSAPP_PHONE` (`.env.local`, Playwright y CI).
 - **Pagos (Q-21):** se definirán más adelante teniendo en cuenta la tasa USDT;
   no se muestran métodos ni conversiones por ahora.
@@ -1516,6 +1516,40 @@ automático de major.
 
 ---
 
+### 2026-12-28 — Contacto público y correo/contraseña del owner
+
+**Hecho**
+
+- **Contacto público:** `NEXT_PUBLIC_WHATSAPP_PHONE=584227804040` (desde
+  `04227804040`) y nuevo `NEXT_PUBLIC_CONTACT_EMAIL=sesgostore@gmail.com`
+  validado con Zod y expuesto en `siteConfig`.
+- **UI:** el correo se muestra con enlace `mailto:` en `/contacto`, el footer,
+  `/legal` y las páginas legales individuales; el teléfono se actualizó en
+  `.env.local`, CI/Playwright y toda la documentación.
+- **Owner:** en la rama `production` de Neon se cambió el correo del owner a
+  `sesgostore@gmail.com`, se actualizó su contraseña en `account` (hash Better
+  Auth) y se revocaron sus sesiones activas; `.env.local` también usa ese
+  correo/contraseña para `SEED_ADMIN_*`. No se guardó la contraseña en el repo
+  ni en la documentación.
+- **Pruebas:** e2e de contacto/legales/home verifican el nuevo número y el
+  correo; CI incorpora `NEXT_PUBLIC_CONTACT_EMAIL`.
+
+**Verificación**
+
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (101),
+  `pnpm test:integration` (56), `pnpm build`, `CI=1 pnpm test:e2e` (69 con
+  `DATABASE_URL` de prueba local), `pnpm test:a11y` (10), `pnpm test:design` (11).
+- En Neon: `verifyPassword` verdadero para el hash actualizado y 1 owner activo
+  con `sesgostore@gmail.com`.
+
+**Pendientes**
+
+- Actualizar en Vercel Production `NEXT_PUBLIC_WHATSAPP_PHONE` y
+  `NEXT_PUBLIC_CONTACT_EMAIL` (y opcionalmente `CONTACT_EMAIL_TO`) y redeploy;
+  no hay acceso de Vercel en este entorno.
+
+---
+
 ## Registro de cambios de alcance
 
 | Fecha | Cambio | Motivo | Impacto |
@@ -1534,6 +1568,7 @@ automático de major.
 | 2026-12-28 | Respaldo exportable del catálogo local y scripts de transferencia a Neon (`db:export-catalog`, `db:import-catalog`) | Pedido explícito de conectar el catálogo actual a una base persistente para no perder datos al desplegar | `backups/` ignorado por Git; sin cambios de esquema; conexión a Neon pendiente de credenciales del desarrollador |
 | 2026-12-28 | Proyecto Neon `old-waterfall-01745349` vinculado con `neon init`, 5 migraciones aplicadas, catálogo y FAQs importados y owner creado | Instrucción explícita del desarrollador de configurar Neon con `prompt.md` | `.env.local` apunta a la rama `production` de Neon; `neon.ts` y deps `@neon/config`/`@neon/env` agregados; falta `DATABASE_URL` en Vercel Production |
 | 2026-12-28 | Nuevo endpoint público `/legal` con términos y políticas consolidadas y enlace en footer/sitemap | Pedido explícito de publicar los términos y políticas necesarios como nuevo endpoint | Sin cambios de datos ni dependencias; se conservan las rutas legales individuales |
+| 2026-12-28 | Contacto público actualizado a `04227804040` / `584227804040` y `sesgostore@gmail.com`; owner de Neon con ese correo y nueva contraseña | Pedido explícito del desarrollador | Nueva variable pública `NEXT_PUBLIC_CONTACT_EMAIL`; sesiones del owner revocadas; actualizar variables en Vercel |
 
 ## Enlaces
 

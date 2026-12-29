@@ -38,8 +38,10 @@
 ## Variables y operación
 
 - `NEXT_PUBLIC_WHATSAPP_PHONE`: número público en build/runtime de producción.
-  Demo actual: `04249732967` → `584249732967`; CI/Playwright usan el mismo
-  valor de prueba. Se inlinea en build.
+  Contacto actual: `04227804040` → `584227804040`; CI/Playwright usan el mismo
+  valor. Se inlinea en build.
+- `NEXT_PUBLIC_CONTACT_EMAIL`: correo público de contacto
+  (`sesgostore@gmail.com`) que se muestra en contacto, footer y legales.
 - `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`: rate limit compartido en
   producción/staging; si faltan se usa límite en memoria por instancia.
 - Límite de `/api/cart/validate`: 30 requests/60 s por IP hasheada (SHA-256).

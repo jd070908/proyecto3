@@ -7,8 +7,8 @@ checkout por WhatsApp, y un panel de administración separado del acceso públic
 > marcas, familias, productos, FAQ y auditoría; el catálogo público
 > `/catalogo` y la ficha `/perfumes/[slug]` tienen filtros, búsqueda,
 > paginación, SEO, JSON-LD y 404 HTTP real; el carrito valida en
-> `POST /api/cart/validate` y abre WhatsApp con el número demo
-> `584249732967`; `/faq` pública lee la base con `FAQPage`; `/contacto`, el
+> `POST /api/cart/validate` y abre WhatsApp con el número de contacto
+> `584227804040` (correo: `sesgostore@gmail.com`); `/faq` pública lee la base con `FAQPage`; `/contacto`, el
 > carrito y los legales informan los métodos de pago **Pago Móvil, Binance y
 > Divisa** (datos y tasa se confirman por WhatsApp); las páginas legales son
 > informativas y no incluyen datos fiscales por decisión del negocio; headers

@@ -15,11 +15,12 @@
 - **CI:** GitHub Actions con jobs `quality` (incluye `pnpm audit`), `lighthouse`,
   `e2e` y `secrets`; `db:migrate` antes de build/e2e/Lighthouse.
 - **Variables de test:** `APP_ENV=test`, `AUTH_E2E_DISABLE_RATE_LIMIT=1` y
-  `NEXT_PUBLIC_WHATSAPP_PHONE=584249732967` solo en el webServer de Playwright
+  `NEXT_PUBLIC_WHATSAPP_PHONE=584227804040` solo en el webServer de Playwright
   (también definidas en CI como placeholder de prueba).
 - **Build:** requiere base migrada (sitemap y `generateStaticParams`) y define
-  `NEXT_PUBLIC_WHATSAPP_PHONE` real para producción. En producción/staging
-  `BETTER_AUTH_URL` y `NEXT_PUBLIC_SITE_URL` deben usar `https://`.
+  `NEXT_PUBLIC_WHATSAPP_PHONE` y `NEXT_PUBLIC_CONTACT_EMAIL` reales para
+  producción. En producción/staging `BETTER_AUTH_URL` y `NEXT_PUBLIC_SITE_URL`
+  deben usar `https://`.
 - **Seguridad:** auditoría y controles en
   [seguridad.md](../../operaciones/seguridad.md); ADR-0007.
 - **Dependencias:** Dependabot semanal en `.github/dependabot.yml` (npm y

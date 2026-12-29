@@ -71,9 +71,21 @@ export default function ContactPage() {
             />
           </div>
 
+          {siteConfig.contactEmail ? (
+            <p className="mt-6 text-sm leading-relaxed text-muted">
+              También puedes escribirnos a{" "}
+              <a
+                href={`mailto:${siteConfig.contactEmail}`}
+                className="break-all text-gold underline underline-offset-4 transition-colors hover:text-gold-soft"
+              >
+                {siteConfig.contactEmail}
+              </a>
+            </p>
+          ) : null}
+
           <div className="editorial-rule mt-10 max-w-sm" aria-hidden />
           <p className="mt-5 text-[0.58rem] font-semibold tracking-[0.2em] text-muted uppercase">
-            Respuesta personal por WhatsApp · Venezuela · Precios en USD
+            Respuesta personal por WhatsApp o correo · Venezuela · Precios en USD
           </p>
         </div>
 
