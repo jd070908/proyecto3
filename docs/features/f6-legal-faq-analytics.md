@@ -10,8 +10,9 @@
 ## Resultado observable
 
 La FAQ pública se alimenta de las preguntas publicadas en el panel, muestra un
-acordeón accesible y JSON-LD `FAQPage`; el contacto usa el número de WhatsApp de
-demostración, no inventa horarios y muestra los métodos de pago confirmados;
+acordeón accesible y JSON-LD `FAQPage`; el contacto usa el número de WhatsApp
+`584227804040` y el correo `sesgostore@gmail.com`, no inventa horarios y muestra
+los métodos de pago confirmados;
 las páginas legales publican información vigente sin datos fiscales; las
 imágenes de las fragancias demo están en el catálogo; la analítica Umami se
 activa solo si está configurada; los headers de seguridad básicos están
@@ -29,13 +30,14 @@ Visitante y administrador.
 - **RF-33** — `/faq` incluye JSON-LD `FAQPage` con las preguntas publicadas.
 - **RF-35** — `/faq` muestra solo preguntas publicadas ordenadas y es navegable
   por teclado con `<details>/<summary>`.
-- **RF-16/Q-20** — El número demo `04249732967` se usa como
-  `584249732967` en los enlaces `wa.me`; el horario queda como
+- **RF-16/Q-20** — El número de contacto `04227804040` se usa como
+  `584227804040` en los enlaces `wa.me` y `sesgostore@gmail.com` se muestra en
+  contacto, footer y legales (`NEXT_PUBLIC_CONTACT_EMAIL`); el horario queda como
   `[POR CONFIRMAR]` y no se inventa.
 - **RF-34/Q-09/Q-23** — Privacidad, cookies, términos y envíos/devoluciones
   publican contenido informativo sin identidad fiscal ni datos societarios
-  (no requeridos por el desarrollador); incluyen enlace de contacto por
-  WhatsApp.
+  (no requeridos por el desarrollador); incluyen enlaces de contacto por
+  WhatsApp y correo.
 - **Q-21** — Los métodos de pago confirmados (**Pago Móvil, Binance y Divisa**)
   se muestran en `/contacto`, en el carrito y en términos; la FAQ se actualiza
   en el seed. Los datos para pagar y la tasa aplicable se confirman por
@@ -77,7 +79,7 @@ Visitante y administrador.
 | --- | --- | --- |
 | Unit | `src/lib/catalog/jsonld.test.ts` | `FAQPage` válido |
 | Integración | `src/lib/faq/faq.integration.test.ts` | Solo publicadas, orden por posición/fecha |
-| E2E | `e2e/faq.spec.ts` | FAQ pública, acordeón, JSON-LD, contacto/número demo, pagos, sin horario inventado, axe |
+| E2E | `e2e/faq.spec.ts` | FAQ pública, acordeón, JSON-LD, contacto con número/correo, pagos, sin horario inventado, axe |
 | E2E | `e2e/legal.spec.ts` | Políticas publicadas sin “documento en preparación”, métodos de pago, enlace WhatsApp y axe |
 | E2E | `e2e/cart.spec.ts` | Nota de métodos de pago en el carrito |
 | E2E | `e2e/admin-crud.spec.ts` | Editar/ocultar/publicar FAQ y ver el reflejo público |

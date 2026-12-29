@@ -22,6 +22,10 @@ const publicEnvSchema = z
         "NEXT_PUBLIC_WHATSAPP_PHONE debe tener entre 10 y 15 dígitos, sin + ni espacios",
       )
       .default(""),
+    NEXT_PUBLIC_CONTACT_EMAIL: z.preprocess(
+      emptyToUndefined,
+      z.email("NEXT_PUBLIC_CONTACT_EMAIL debe ser un correo válido").optional(),
+    ),
     NEXT_PUBLIC_UMAMI_WEBSITE_ID: z.preprocess(emptyToUndefined, z.string().optional()),
     NEXT_PUBLIC_UMAMI_SRC: z.preprocess(emptyToUndefined, z.url().optional()),
   })
@@ -65,6 +69,7 @@ const publicEnvSchema = z
 const parsed = publicEnvSchema.safeParse({
   NEXT_PUBLIC_SITE_URL: resolvePublicSiteUrl(process.env),
   NEXT_PUBLIC_WHATSAPP_PHONE: process.env.NEXT_PUBLIC_WHATSAPP_PHONE,
+  NEXT_PUBLIC_CONTACT_EMAIL: process.env.NEXT_PUBLIC_CONTACT_EMAIL,
   NEXT_PUBLIC_UMAMI_WEBSITE_ID: process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID,
   NEXT_PUBLIC_UMAMI_SRC: process.env.NEXT_PUBLIC_UMAMI_SRC,
 });

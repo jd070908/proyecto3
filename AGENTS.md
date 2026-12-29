@@ -434,7 +434,8 @@ Ramas remotas: `main`, `develop`, features y docs.
   `POST /api/cart/validate`, checkout `wa.me`, `GET /api/health` y rate limit
   con Upstash opcional + fallback en memoria.
 - **F6 entregado:** FAQ pública desde DB con `FAQPage`, contacto con WhatsApp
-  demo (`04249732967` → `584249732967`), horario sin inventar, métodos de pago
+  (`04227804040` → `584227804040`) y correo público `sesgostore@gmail.com`
+  (`NEXT_PUBLIC_CONTACT_EMAIL`), horario sin inventar, métodos de pago
   **Pago Móvil, Binance y Divisa** (datos/tasa por WhatsApp), páginas legales
   informativas sin datos fiscales, Umami condicional y headers básicos/HSTS
   prod.
@@ -569,5 +570,9 @@ Ramas remotas: `main`, `develop`, features y docs.
   términos y envíos/devoluciones reutilizando `legalDocuments`, con índice de
   anclas, canonical/index, sitemap y enlace “Términos y políticas” en el footer.
   Requisitos `LG-01..LG-05` y feature `docs/features/legal-endpoint.md`.
+- **Contacto (2026-12-28):** WhatsApp `04227804040` → `584227804040` en
+  `NEXT_PUBLIC_WHATSAPP_PHONE`; correo público `sesgostore@gmail.com` en
+  `NEXT_PUBLIC_CONTACT_EMAIL` (contacto, footer y legales). El owner de Neon usa
+  ese correo; actualizar ambas variables en Vercel Production y redeploy.
 - **Preguntas abiertas:** ver `docs/00-discovery/preguntas-abiertas.md`.
 - **Regla de oro:** si no está documentado ni confirmado, no se asume.

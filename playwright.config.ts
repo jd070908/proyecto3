@@ -40,8 +40,9 @@ export default defineConfig({
       ...serverEnv,
       APP_ENV: "test",
       AUTH_E2E_DISABLE_RATE_LIMIT: "1",
-      // Número exclusivo de pruebas; producción usa el valor real del deploy.
-      NEXT_PUBLIC_WHATSAPP_PHONE: "584249732967",
+      // Número de contacto configurado para pruebas; producción usa el valor del deploy.
+      NEXT_PUBLIC_WHATSAPP_PHONE: "584227804040",
+      NEXT_PUBLIC_CONTACT_EMAIL: "sesgostore@gmail.com",
     },
   },
 });
