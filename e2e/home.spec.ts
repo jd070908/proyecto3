@@ -34,6 +34,9 @@ test.describe("home", () => {
     await expect(
       page.getByRole("link", { name: "Términos y políticas" }),
     ).toHaveAttribute("href", "/legal");
+    await expect(
+      page.locator("footer").getByRole("link", { name: "sesgostore@gmail.com" }),
+    ).toHaveAttribute("href", "mailto:sesgostore@gmail.com");
   });
 
   test("el catálogo público muestra la selección y filtros ocultos por defecto", async ({

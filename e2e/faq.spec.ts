@@ -56,14 +56,19 @@ test.describe("FAQ pública y contacto", () => {
     }
   });
 
-  test("contacto muestra el número demo y no inventa horario", async ({ page }) => {
+  test("contacto muestra el número y correo configurados y no inventa horario", async ({
+    page,
+  }) => {
     await page.goto("/contacto");
 
     const whatsappLink = page
       .getByRole("link", { name: "Escribir por WhatsApp" })
       .filter({ visible: true })
       .first();
-    await expect(whatsappLink).toHaveAttribute("href", /wa\.me\/584249732967/);
+    await expect(whatsappLink).toHaveAttribute("href", /wa\.me\/584227804040/);
+    await expect(
+      page.locator("main").getByRole("link", { name: "sesgostore@gmail.com" }).first(),
+    ).toHaveAttribute("href", "mailto:sesgostore@gmail.com");
     await expect(
       page.getByText(/horario de atención se confirmará próximamente/i),
     ).toBeVisible();

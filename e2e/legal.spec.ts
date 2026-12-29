@@ -24,7 +24,10 @@ test.describe("páginas legales", () => {
         .getByRole("link", { name: "Escribir por WhatsApp" })
         .filter({ visible: true })
         .first();
-      await expect(whatsappLink).toHaveAttribute("href", /wa\.me\/584249732967/);
+      await expect(whatsappLink).toHaveAttribute("href", /wa\.me\/584227804040/);
+      await expect(
+        page.locator("main").getByRole("link", { name: "sesgostore@gmail.com" }).first(),
+      ).toHaveAttribute("href", "mailto:sesgostore@gmail.com");
     }
 
     await page.goto("/legal/privacidad");
@@ -79,6 +82,9 @@ test.describe("páginas legales", () => {
     ).toHaveAttribute("href", "#envios");
 
     await expect(page.getByText(/Pago Móvil, Binance y Divisa/)).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "sesgostore@gmail.com" }).first(),
+    ).toHaveAttribute("href", "mailto:sesgostore@gmail.com");
     await expect(page.locator("#privacidad")).toBeVisible();
     await expect(page.locator("#cookies")).toBeVisible();
     await expect(page.locator("#terminos")).toBeVisible();

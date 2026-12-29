@@ -44,7 +44,7 @@
 | Q-16 | ¿Analítica sin cookies (Umami) sin banner? | Sí; informar en privacidad. | F6 |
 | Q-18 | ¿Eliminar o archivar perfumes? | Archivar por defecto; borrado definitivo con confirmación. | F3 (implementado según recomendación; confirmar) |
 | Q-19 | ¿Precios con impuestos incluidos? ¿Se muestran cuotas? | Precio final en USD; cuotas solo si se acuerda. | F4 (se muestra precio final en USD; cuotas no) |
-| Q-20 | ¿Número de WhatsApp y horario de atención? | **Número demo confirmado:** `04249732967` → `584249732967` en `NEXT_PUBLIC_WHATSAPP_PHONE`. Horario: se verá más adelante. | Horario y confirmación del número definitivo antes del lanzamiento |
+| Q-20 | ¿Número de WhatsApp y horario de atención? | **Número de contacto confirmado (2026-12-28):** `04227804040` → `584227804040` en `NEXT_PUBLIC_WHATSAPP_PHONE`; correo de contacto: `sesgostore@gmail.com` en `NEXT_PUBLIC_CONTACT_EMAIL`. Horario: se verá más adelante. | Horario de atención (el número y correo ya están confirmados) |
 | Q-22 | **Envíos**: ¿qué courier (MRW, Zoom, Tealca, otro), cobertura nacional, costo y retiro en tienda? | Nacional con courier; costo a cargo del cliente; retiro si hay local. | F5/F6 |
 | Q-28 | ¿Aceptás que las imágenes de placeholder sean negras/doradas y se reemplacen antes del lanzamiento? | Sí. | F3/F4 (placeholder en uso) |
 | Q-30 | **Facturación Gemini API para Nano Banana 3:** la API key actual responde HTTP 429 con cuota free tier 0 (el modelo `gemini-nano-banana-3` es solo paid tier). ¿Se habilita facturación en el proyecto de Google AI Studio? | Habilitar facturación para generar assets de apoyo; la UI puede avanzar sin imágenes generadas. **Diferida:** el desarrollador indicó el 2026-12-15 continuar con Google Stitch y no utilizar Nano Banana. | Assets con Nano Banana 3 (no bloquea la UI) |
@@ -68,9 +68,10 @@ confirme o las cambie.
   cuotas ni conversión a bolívares.
 - **Q-28:** las imágenes de F3/F4 son metadatos con placeholder local o URL
   `https://`; la subida real queda en F4.1.
-- **Q-20 (actualizado 2026-12-14):** número demo `04249732967` configurado
-  como `584249732967`; el horario de atención queda `[POR CONFIRMAR]` y la
-  página de contacto no inventa horario.
+- **Q-20 (actualizado 2026-12-28):** número de contacto `04227804040`
+  configurado como `584227804040` y correo público `sesgostore@gmail.com`; el
+  horario de atención queda `[POR CONFIRMAR]` y la página de contacto no inventa
+  horario. El owner de producción usa el mismo correo de contacto.
 - **Q-21 (actualizado 2026-12-15):** métodos confirmados: **Pago Móvil,
   Binance y Divisa**. Se muestran en FAQ, contacto, carrito y términos; los
   datos de pago y la tasa aplicable se confirman por WhatsApp. No se publican

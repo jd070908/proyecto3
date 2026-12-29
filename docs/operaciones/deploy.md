@@ -24,7 +24,8 @@
     `production` de Neon) y `BETTER_AUTH_SECRET` (≥ 32 caracteres aleatorios,
     distinto por entorno).
   - **Recomendadas:** `NEXT_PUBLIC_WHATSAPP_PHONE` (solo dígitos, 10–15, p. ej.
-    `584249732967`), `NEXT_PUBLIC_SITE_URL` y `BETTER_AUTH_URL`
+    `584227804040`), `NEXT_PUBLIC_CONTACT_EMAIL` (correo público de contacto,
+    p. ej. `sesgostore@gmail.com`), `NEXT_PUBLIC_SITE_URL` y `BETTER_AUTH_URL`
     (`https://<dominio-real>`), `APP_ENV=production` (opcional: se infiere de
     `VERCEL_ENV`). Si faltan `NEXT_PUBLIC_SITE_URL`/`BETTER_AUTH_URL`, el build
     las deriva de `VERCEL_PROJECT_PRODUCTION_URL`/`VERCEL_URL` con `https://`.

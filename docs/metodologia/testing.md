@@ -159,7 +159,7 @@ Configuración:
   está levantado).
 - El webServer de Playwright recibe `AUTH_E2E_DISABLE_RATE_LIMIT=1` para evitar
   el límite de 3 logins/10 s de Better Auth con workers en paralelo, y
-  `NEXT_PUBLIC_WHATSAPP_PHONE=584249732967` (número exclusivo de prueba) para
+  `NEXT_PUBLIC_WHATSAPP_PHONE=584227804040` (número exclusivo de prueba) para
   poder verificar el checkout `wa.me`; producción usa el límite y el número
   reales.
 - `e2e/global-setup.ts` crea el owner `e2e-owner@sesgo.test`; no usa el email
@@ -183,7 +183,7 @@ Configuración:
   fichas no prerenderizadas deben filtrarse por `visible: true` (ERR-032).
 - Sin llamadas reales a WhatsApp: se valida la URL `wa.me` generada por el
   servidor; Playwright inicia el webServer con `NEXT_PUBLIC_WHATSAPP_PHONE` de
-  prueba (`584249732967`) y producción usa el número real. Si se corre contra un
+  prueba (`584227804040`) y producción usa el número real. Si se corre contra un
   server ya levantado, el enlace depende de su entorno.
 - Sin llamadas reales a UploadThing en CI: F4 usa placeholders/metadatos; la
   subida F4.1 (2026-12-27) se prueba con JPG generado por sharp y almacenado en

@@ -62,6 +62,16 @@ export function SiteFooter() {
               variant="outline"
               className="mt-6 size-12"
             />
+            {siteConfig.contactEmail ? (
+              <p className="mt-4 text-sm text-muted">
+                <a
+                  href={`mailto:${siteConfig.contactEmail}`}
+                  className="break-all underline underline-offset-4 transition-colors hover:text-gold"
+                >
+                  {siteConfig.contactEmail}
+                </a>
+              </p>
+            ) : null}
           </div>
         </div>
 

@@ -12,6 +12,7 @@ export const siteConfig = {
   copyrightYear: 2026,
   lastUpdated: "2026-12-13",
   whatsappPhone: publicEnv.NEXT_PUBLIC_WHATSAPP_PHONE,
+  contactEmail: publicEnv.NEXT_PUBLIC_CONTACT_EMAIL ?? null,
   nav: siteNav,
   legal: legalNav,
 } as const;
