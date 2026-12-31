@@ -39,6 +39,7 @@
 | Directorio de marcas (DM-01..06) | — | `catalog.integration.test.ts` (`productCount` y `availableCount` por marca) | `e2e/marcas.spec.ts` (enlace de home, isotipos, conteo discreto, enlaces al catálogo), `e2e/home-redesign.spec.ts`, `e2e/seo.spec.ts` (canonical/sitemap) | `e2e/marcas.spec.ts` (`@a11y`) | Server Component cacheado, sin JS cliente nuevo |
 | Transferencia local → Neon | `transfer.test.ts` (esquema Zod, conteos, referencias, base64) | `transfer.integration.test.ts` (round-trip con bytes, bloqueo sin `--replace`, rechazo de archivo manipulado) | Prueba CLI controlada contra `sesgo_perfum_test` (`--dry-run`, `--replace`) | — | — |
 | Endpoint legal `/legal` (LG-01..05) | — | — | `e2e/legal.spec.ts` (contenido, anclas, canonical/robots), `e2e/home.spec.ts` (footer), `e2e/seo.spec.ts` (sitemap), `e2e/design-quality.spec.ts` (390 px) | `e2e/legal.spec.ts` (`@a11y`) | Server Component sin JS cliente |
+| Correcciones home (CH-01..04) | — | — | `e2e/home.spec.ts` (CTA hero), `e2e/home-redesign.spec.ts` (CTA inferior Recién llegados + swipe ratón/táctil en escritorio y 390 px), `e2e/design-quality.spec.ts` | axe home | Sin librerías ni JS extra |
 | Publicar/archivar | `schemas.test.ts` | invariantes + `updateTag` vía acción | `e2e/admin-crud.spec.ts`, `e2e/seo.spec.ts` | — | — |
 | 404 de producto | — | — | `e2e/product.spec.ts` (status HTTP real) | — | — |
 | Carrito | `storage.test.ts` | `validate.integration.test.ts` | `e2e/cart.spec.ts` | axe drawer | — |

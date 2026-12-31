@@ -454,7 +454,7 @@ Ramas remotas: `main`, `develop`, features y docs.
   ADR-0007; rate limit en health/cart/auth/intents/catalog-filters, cookies
   HttpOnly, módulos server-only, validación de URLs de imagen, headers extra y
   tests de inyección SQL/secretos/cookies. Tests actuales: 101 unitarios, 56 de
-  integración, 69 e2e, 10 axe y 11 de diseño en producción (más Lighthouse).
+  integración, 70 e2e, 10 axe y 11 de diseño en producción (más Lighthouse).
 - **F7 parcial (2026-12-15):** `.lighthouserc.json`,
   `scripts/check-lighthouse-budgets.mjs`, script `test:lighthouse`, job
   `lighthouse`, `pnpm audit` en CI y Dependabot semanal; runbooks `deploy.md`,
@@ -574,5 +574,10 @@ Ramas remotas: `main`, `develop`, features y docs.
   `NEXT_PUBLIC_WHATSAPP_PHONE`; correo público `sesgostore@gmail.com` en
   `NEXT_PUBLIC_CONTACT_EMAIL` (contacto, footer y legales). El owner de Neon usa
   ese correo; actualizar ambas variables en Vercel Production y redeploy.
+- **Correcciones home (2026-12-31):** CTA del hero “Explorar fragancias” →
+  `/catalogo`; swipe táctil/ratón en `HeroProductStage` (umbral 45 px, guard de
+  clic 350 ms, `touch-action: pan-y`); botón inferior centrado “Ver catálogo
+  completo” en Recién llegados (se quitó el enlace pequeño del encabezado).
+  Requisitos `CH-01..CH-04` y feature `docs/features/ui-home-correcciones.md`.
 - **Preguntas abiertas:** ver `docs/00-discovery/preguntas-abiertas.md`.
 - **Regla de oro:** si no está documentado ni confirmado, no se asume.
