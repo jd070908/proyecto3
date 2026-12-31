@@ -98,26 +98,14 @@ export default async function HomePage() {
           >
             <Container>
               <TopographyWindow variant="recent" className="p-5 sm:p-8 lg:p-10">
-                <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
-                  <div>
-                    <p className="eyebrow">Nuevas llegadas</p>
-                    <h2
-                      id="recent-title"
-                      className="mt-4 font-display text-4xl font-normal tracking-[-0.03em] text-ivory sm:text-5xl"
-                    >
-                      Recién llegados
-                    </h2>
-                  </div>
-                  <Link
-                    href="/catalogo"
-                    className="group inline-flex items-center gap-3 text-[0.58rem] font-semibold tracking-[0.24em] text-gold uppercase transition-colors hover:text-gold-soft"
+                <div>
+                  <p className="eyebrow">Nuevas llegadas</p>
+                  <h2
+                    id="recent-title"
+                    className="mt-4 font-display text-4xl font-normal tracking-[-0.03em] text-ivory sm:text-5xl"
                   >
-                    Ver todo el catálogo
-                    <span
-                      aria-hidden
-                      className="h-px w-8 origin-left bg-gold transition-transform duration-300 group-hover:scale-x-125"
-                    />
-                  </Link>
+                    Recién llegados
+                  </h2>
                 </div>
 
                 {recentProducts.length === 0 ? (
@@ -152,6 +140,14 @@ export default async function HomePage() {
                     ))}
                   </div>
                 )}
+
+                {recentProducts.length > 0 ? (
+                  <div className="mt-8 flex flex-col items-center gap-3 text-center">
+                    <ButtonLink href="/catalogo" variant="outline">
+                      Ver catálogo completo
+                    </ButtonLink>
+                  </div>
+                ) : null}
               </TopographyWindow>
             </Container>
           </section>

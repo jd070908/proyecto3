@@ -23,6 +23,7 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | Directorio público de marcas (`/marcas`) | [directorio-marcas.md](directorio-marcas.md) | Implementado (2026-12-28); requisitos en [requisitos-directorio-marcas.md](../00-discovery/requisitos-directorio-marcas.md) |
 | Persistencia del catálogo y transferencia local → Neon | [persistencia-catalogo-neon.md](persistencia-catalogo-neon.md) | Neon vinculado y catálogo importado (2026-12-28); falta configurar Vercel Production y smoke tests |
 | Endpoint consolidado de términos y políticas (`/legal`) | [legal-endpoint.md](legal-endpoint.md) | Implementado (2026-12-28); requisitos en [requisitos-endpoint-legal.md](../00-discovery/requisitos-endpoint-legal.md) |
+| Correcciones de home: CTA hero, swipe y CTA Recién llegados | [ui-home-correcciones.md](ui-home-correcciones.md) | Implementado (2026-12-31); requisitos en [requisitos-correcciones-home.md](../00-discovery/requisitos-correcciones-home.md) |
 
 ## Trazabilidad de requisitos
 
@@ -76,6 +77,7 @@ diseño de test, casos borde y evidencia (ver [odd.md](../metodologia/odd.md)).
 | DM-01 a DM-06 | Directorio `/marcas`: botón de home redirige allí, tarjetas con isotipo (BD o fallback estático), conteo discreto de perfumes publicados (`productCount`), enlaces a `/catalogo?marca=`, canonical/sitemap y estado vacío | `catalog.integration.test.ts`, `e2e/marcas.spec.ts`, `e2e/home-redesign.spec.ts`, `e2e/seo.spec.ts`, axe | ✅ Implementado 2026-12-28 |
 | Persistencia de datos | Exportación/importación portable del catálogo local a Neon (`backups/` ignorado), validación Zod, transacción, vínculo `neon init` y carga en la rama `production` | `transfer.test.ts`, `transfer.integration.test.ts`, verificación de conteos en Neon | 🟡 Neon vinculado y catálogo importado; falta Vercel Production/smoke tests |
 | LG-01 a LG-05 | Endpoint `/legal` con privacidad, cookies, términos y envíos/devoluciones; índice de anclas, canonical, indexación, sitemap y enlace en footer | `e2e/legal.spec.ts`, `e2e/home.spec.ts`, `e2e/seo.spec.ts`, `e2e/design-quality.spec.ts`, axe | ✅ Implementado 2026-12-28 |
+| CH-01 a CH-04 | Hero CTA “Explorar fragancias” → `/catalogo`, swipe táctil/ratón en destacados y botón inferior “Ver catálogo completo” en Recién llegados | `e2e/home.spec.ts`, `e2e/home-redesign.spec.ts`, `e2e/design-quality.spec.ts` | ✅ Implementado 2026-12-31 |
 
 ## Seguridad transversal (2026-12-15)
 
