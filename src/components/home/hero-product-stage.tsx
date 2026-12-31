@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 
 import { ProductImage } from "@/components/catalog/product-image";
 import { ButtonLink } from "@/components/ui/button";
@@ -44,9 +44,20 @@ function priceLabel(product: HeroProduct): string {
   return `${product.variantCount > 1 ? "Desde " : ""}${formatUsd(product.priceFromCents)}`;
 }
 
+type SwipeGesture = {
+  pointerId: number;
+  startX: number;
+  startY: number;
+};
+
+const SWIPE_THRESHOLD_PX = 45;
+const SWIPE_CLICK_GUARD_MS = 350;
+
 export function HeroProductStage({ products, whatsappUrl }: HeroProductStageProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const swipeRef = useRef<SwipeGesture | null>(null);
+  const lastSwipeAtRef = useRef(0);
   const total = products.length;
 
   useEffect(() => {
@@ -87,6 +98,46 @@ export function HeroProductStage({ products, whatsappUrl }: HeroProductStageProp
 
   function showNext() {
     setActiveIndex((current) => (current + 1) % total);
+  }
+
+  function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (swipeRef.current) return;
+
+    swipeRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+    };
+  }
+
+  function finishSwipe(event: PointerEvent<HTMLDivElement>, cancelled = false) {
+    const gesture = swipeRef.current;
+    if (!gesture || gesture.pointerId !== event.pointerId) return;
+    swipeRef.current = null;
+
+    if (cancelled) return;
+
+    const deltaX = event.clientX - gesture.startX;
+    const deltaY = event.clientY - gesture.startY;
+    const isHorizontal = Math.abs(deltaX) >= SWIPE_THRESHOLD_PX;
+    const isMostlyHorizontal = Math.abs(deltaX) > Math.abs(deltaY) * 1.2;
+
+    if (!isHorizontal || !isMostlyHorizontal) return;
+
+    if (deltaX < 0) {
+      showNext();
+    } else {
+      showPrevious();
+    }
+    lastSwipeAtRef.current = Date.now();
+  }
+
+  function handleClickCapture(event: MouseEvent<HTMLDivElement>) {
+    if (Date.now() - lastSwipeAtRef.current < SWIPE_CLICK_GUARD_MS) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
   }
 
   return (
@@ -132,8 +183,8 @@ export function HeroProductStage({ products, whatsappUrl }: HeroProductStageProp
           </ul>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <ButtonLink href={`/perfumes/${activeProduct.slug}`} className="px-7 py-3.5">
-              Explorar fragancia
+            <ButtonLink href="/catalogo" className="px-7 py-3.5">
+              Explorar fragancias
               <ArrowRightIcon className="size-4" />
             </ButtonLink>
             <WhatsAppLink
@@ -196,8 +247,18 @@ export function HeroProductStage({ products, whatsappUrl }: HeroProductStageProp
         <div className="order-1 lg:order-2 lg:col-span-7">
           <div
             data-testid="hero-product-stage"
-            className="relative mx-auto aspect-square w-full max-w-[34rem]"
+            className="relative mx-auto aspect-square w-full max-w-[34rem] touch-pan-y select-none"
             style={{ perspective: "1200px" }}
+            onPointerDown={handlePointerDown}
+            onPointerUp={(event) => finishSwipe(event)}
+            onPointerCancel={(event) => finishSwipe(event, true)}
+            onPointerLeave={(event) => {
+              if (event.pointerType === "mouse") {
+                swipeRef.current = null;
+              }
+            }}
+            onDragStart={(event) => event.preventDefault()}
+            onClickCapture={handleClickCapture}
           >
             {products.map((product, index) => {
               const offset = slideOffset(index, safeIndex, total);
@@ -212,6 +273,7 @@ export function HeroProductStage({ products, whatsappUrl }: HeroProductStageProp
                 <Link
                   key={product.id}
                   href={`/perfumes/${product.slug}`}
+                  draggable={false}
                   tabIndex={active ? 0 : -1}
                   aria-hidden={active ? undefined : true}
                   data-testid={`hero-slide-${index}`}

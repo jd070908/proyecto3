@@ -1550,6 +1550,41 @@ automático de major.
 
 ---
 
+### 2026-12-31 — Correcciones de home: CTA del hero, swipe y CTA de Recién llegados
+
+**Hecho**
+
+- **CTA del hero:** `HeroProductStage` cambia el botón principal de “Explorar
+  fragancia” (ficha activa) a “Explorar fragancias” con `href="/catalogo"`.
+- **Swipe en destacados:** Pointer Events en `[data-testid="hero-product-stage"]`
+  con `touch-action: pan-y` y `select-none`; swipe horizontal ≥ 45 px avanza o
+  retrocede la fragancia; gestos verticales no cambian la slide; guard de clic
+  de 350 ms evita navegar tras el arrastre. Funciona con touch y ratón en
+  escritorio y móvil.
+- **Recién llegados:** se eliminó el enlace pequeño “Ver todo el catálogo” del
+  encabezado y se añadió al final de la sección un `ButtonLink` outline centrado
+  “Ver catálogo completo” → `/catalogo`, igual que el patrón de marcas.
+- **Pruebas:** `e2e/home.spec.ts` actualizado; `e2e/home-redesign.spec.ts` cubre
+  el CTA inferior y el swipe con ratón (1440 px) y táctil (incluido 390 px sin
+  navegación accidental).
+- **Documentación:** `docs/00-discovery/requisitos-correcciones-home.md`
+  (`CH-01..CH-04`), feature `docs/features/ui-home-correcciones.md`, testing y
+  AGENTS. Sin Stitch/Nano Banana nuevos (Q-30 diferida).
+
+**Verificación**
+
+- `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (101),
+  `pnpm test:integration` (56), `pnpm build`, `CI=1 pnpm test:e2e` (70),
+  `CI=1 pnpm test:a11y` (10), `CI=1 pnpm test:design` (11) y
+  `pnpm audit --prod --audit-level=high`.
+
+**Pendientes**
+
+- Redeploy en Vercel del nuevo `main`/`develop` para ver los cambios en
+  producción; resto de pendientes sin cambios.
+
+---
+
 ## Registro de cambios de alcance
 
 | Fecha | Cambio | Motivo | Impacto |
@@ -1569,6 +1604,7 @@ automático de major.
 | 2026-12-28 | Proyecto Neon `old-waterfall-01745349` vinculado con `neon init`, 5 migraciones aplicadas, catálogo y FAQs importados y owner creado | Instrucción explícita del desarrollador de configurar Neon con `prompt.md` | `.env.local` apunta a la rama `production` de Neon; `neon.ts` y deps `@neon/config`/`@neon/env` agregados; falta `DATABASE_URL` en Vercel Production |
 | 2026-12-28 | Nuevo endpoint público `/legal` con términos y políticas consolidadas y enlace en footer/sitemap | Pedido explícito de publicar los términos y políticas necesarios como nuevo endpoint | Sin cambios de datos ni dependencias; se conservan las rutas legales individuales |
 | 2026-12-28 | Contacto público actualizado a `04227804040` / `584227804040` y `sesgostore@gmail.com`; owner de Neon con ese correo y nueva contraseña | Pedido explícito del desarrollador | Nueva variable pública `NEXT_PUBLIC_CONTACT_EMAIL`; sesiones del owner revocadas; actualizar variables en Vercel |
+| 2026-12-31 | CTA del hero a “Explorar fragancias” → `/catalogo`, swipe táctil/ratón en destacados y CTA inferior “Ver catálogo completo” en Recién llegados | Pedido explícito del desarrollador | Solo UI/JS del hero; sin cambios de datos, dependencias ni API |
 
 ## Enlaces
 

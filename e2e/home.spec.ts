@@ -12,8 +12,8 @@ test.describe("home", () => {
     );
     await expect(page.getByTestId("hero-product-stage")).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Explorar fragancia" }).first(),
-    ).toBeVisible();
+      page.getByRole("link", { name: "Explorar fragancias" }).first(),
+    ).toHaveAttribute("href", "/catalogo");
     await expect(
       page.getByRole("navigation", { name: "Navegación principal" }),
     ).toBeVisible();

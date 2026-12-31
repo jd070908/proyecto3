@@ -17,7 +17,9 @@ test.describe("rediseño de home", () => {
     expect(recentCount).toBeGreaterThan(0);
     expect(recentCount).toBeLessThanOrEqual(4);
     await expect(
-      page.getByRole("link", { name: /Ver todo el catálogo/i }).first(),
+      page
+        .locator('section[aria-labelledby="recent-title"]')
+        .getByRole("link", { name: "Ver catálogo completo" }),
     ).toHaveAttribute("href", "/catalogo");
 
     await expect(page.getByRole("heading", { name: /Explora por marca/i })).toBeVisible();
@@ -34,6 +36,86 @@ test.describe("rediseño de home", () => {
     await expect(
       page.getByRole("link", { name: "Explorar todas las marcas" }),
     ).toHaveAttribute("href", "/marcas");
+  });
+
+  test("el hero explora el catálogo y permite swipe con ratón y táctil", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+
+    const hero = page.locator('section[aria-labelledby="hero-title"]');
+    await expect(hero.getByRole("link", { name: "Explorar fragancias" })).toHaveAttribute(
+      "href",
+      "/catalogo",
+    );
+
+    const stage = page.getByTestId("hero-product-stage");
+    const title = hero.locator("h2").first();
+    const slides = stage.locator('[data-testid^="hero-slide-"]');
+    await expect.poll(async () => await slides.count()).toBeGreaterThan(1);
+    const initialTitle = await title.textContent();
+
+    await stage.scrollIntoViewIfNeeded();
+    const box = await stage.boundingBox();
+    expect(box).not.toBeNull();
+    if (box) {
+      await page.mouse.move(box.x + box.width * 0.75, box.y + box.height * 0.5);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.5, {
+        steps: 6,
+      });
+      await page.mouse.up();
+    }
+
+    await expect.poll(async () => await title.textContent()).not.toBe(initialTitle);
+    await expect(page).toHaveURL(/\/$/);
+
+    await stage.dispatchEvent("pointerdown", {
+      pointerId: 17,
+      pointerType: "touch",
+      isPrimary: true,
+      button: 0,
+      clientX: 100,
+      clientY: 100,
+    });
+    await stage.dispatchEvent("pointerup", {
+      pointerId: 17,
+      pointerType: "touch",
+      isPrimary: true,
+      button: 0,
+      clientX: 220,
+      clientY: 104,
+    });
+    await expect.poll(async () => await title.textContent()).toBe(initialTitle);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.reload();
+    const mobileTitle = page
+      .locator('section[aria-labelledby="hero-title"]')
+      .locator("h2")
+      .first();
+    const mobileInitial = await mobileTitle.textContent();
+    const mobileStage = page.getByTestId("hero-product-stage");
+    await mobileStage.dispatchEvent("pointerdown", {
+      pointerId: 19,
+      pointerType: "touch",
+      isPrimary: true,
+      button: 0,
+      clientX: 300,
+      clientY: 300,
+    });
+    await mobileStage.dispatchEvent("pointerup", {
+      pointerId: 19,
+      pointerType: "touch",
+      isPrimary: true,
+      button: 0,
+      clientX: 80,
+      clientY: 302,
+    });
+    await expect
+      .poll(async () => await mobileTitle.textContent())
+      .not.toBe(mobileInitial);
   });
 
   test("el buscador vive solo en el tope del header y funciona", async ({ page }) => {
